@@ -11,4 +11,10 @@ import java.util.UUID;
 @Repository
 public interface ShowRepository extends CrudRepository<Show, UUID> {
 
+/**
+ * Checks whether a DJ has any existing shows.
+ */
+boolean existsByDjId(UUID djId);
+
+
 }

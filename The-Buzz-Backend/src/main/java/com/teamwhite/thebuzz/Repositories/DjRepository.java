@@ -40,4 +40,13 @@ public interface DjRepository extends CrudRepository<DJ, UUID> {
         String genre,
         String pfpLocation
     );
+
+/**
+ * Checks whether a user already has a DJ profile.
+ *
+ * @param userId ID of the user
+ * @return true if the user has a DJ profile
+ */
+boolean existsByUserId(UUID userId);
+
 }

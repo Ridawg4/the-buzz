@@ -1,4 +1,5 @@
 
+
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
 import com.teamwhite.thebuzz.Services.DjService;
@@ -18,7 +19,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Controller for viewing and updating DJ profiles.
+ * Controller for viewing and managing DJ profiles.
+ *
+ * Includes regular DJ and administrator operations.
  */
 @RestController
 @RequestMapping("/api/v1/dj")
@@ -26,7 +29,7 @@ public class DjController {
 
     private final DjService djService;
 
-    // Connects controller to service
+    // Constructor connects controller to service
     public DjController(DjService djService) {
         this.djService = djService;
     }
@@ -40,7 +43,8 @@ public class DjController {
     }
 
     /**
-     * Checks whether a user has an allowed permission.
+     * Checks whether a user has an explicitly
+     * allowed permission.
      */
     private boolean hasPermission(
             BuzzUser user,
@@ -57,15 +61,16 @@ public class DjController {
 
     /**
      * Retrieves all DJ profiles.
-     * Only public DJ information is returned.
+     * Returns only public information.
      */
     @GetMapping
     public ResponseEntity<List<DJProfileResponse>> getAllDJProfiles() {
 
-        List<DJProfileResponse> djs = djService.getAllDJProfiles()
-                .stream()
-                .map(this::toPublicProfile)
-                .toList();
+        List<DJProfileResponse> djs =
+                djService.getAllDJProfiles()
+                        .stream()
+                        .map(this::toPublicProfile)
+                        .toList();
 
         return ResponseEntity.ok(djs);
     }
@@ -88,7 +93,7 @@ public class DjController {
 
     /**
      * Converts a DJ entity into a public response.
-     * Does not expose the linked user ID.
+     * Excludes the linked user ID.
      */
     private DJProfileResponse toPublicProfile(DJ dj) {
 
@@ -101,7 +106,7 @@ public class DjController {
     }
 
     /**
-     * Public information returned by DJ endpoints.
+     * Public DJ profile response.
      */
     public record DJProfileResponse(
             UUID djId,
@@ -111,14 +116,15 @@ public class DjController {
     ) {}
 
     /**
-     * Allows an authenticated DJ to edit their own profile.
+     * Allows an authenticated DJ to modify
+     * their own profile.
      */
     @PutMapping("/profile")
     public ResponseEntity<String> updateProfile(
             Authentication authentication,
             @RequestBody UpdateDJProfileRequest request) {
 
-        // Verify the request has an authenticated BuzzUser
+        // Check authentication
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
                 !(authentication.getPrincipal() instanceof BuzzUser)) {
@@ -128,26 +134,18 @@ public class DjController {
                     .body("You must be logged in.");
         }
 
-        // Get authenticated user
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        // Check permission to edit a DJ profile
-        boolean canEdit = hasPermission(
-                user,
-                "CAN_MODIFY_DJ_PROFILE"
-        );
-
-        if (!canEdit) {
+        // Check permission
+        if (!hasPermission(user, "CAN_MODIFY_DJ_PROFILE")) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to edit a DJ profile.");
         }
 
         try {
-            // Convert authenticated user's ID to UUID
             UUID userId = UUID.fromString(user.getUserId());
 
-            // Update this user's DJ profile
             boolean updated = djService.updateDJProfile(
                     userId,
                     request.djName(),
@@ -165,9 +163,150 @@ public class DjController {
                     "DJ profile updated successfully!");
 
         } catch (IllegalArgumentException exception) {
-
             return ResponseEntity
                     .badRequest()
+                    .body(exception.getMessage());
+        }
+    }
+
+    /**
+     * ADMIN: Creates a DJ profile for any user.
+     */
+    @PostMapping("/admin")
+    public ResponseEntity<String> createAnyDJProfile(
+            Authentication authentication,
+            @RequestBody DJ dj) {
+
+        // Check authentication
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof BuzzUser)) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("You must be logged in.");
+        }
+
+        BuzzUser user = (BuzzUser) authentication.getPrincipal();
+
+        // Check administrator permission
+        if (!hasPermission(user, "CAN_CREATE_ANY_DJ_PROFILE")) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body("You do not have permission to create DJ profiles.");
+        }
+
+        try {
+            DJ created = djService.createAnyDJProfile(dj);
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body("DJ profile created: " + created.getDjId());
+
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(exception.getMessage());
+        }
+    }
+
+    /**
+     * ADMIN: Modifies any existing DJ profile.
+     */
+    @PutMapping("/admin/{djId}")
+    public ResponseEntity<String> modifyAnyDJProfile(
+            Authentication authentication,
+            @PathVariable UUID djId,
+            @RequestBody DJ updatedDJ) {
+
+        // Check authentication
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof BuzzUser)) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("You must be logged in.");
+        }
+
+        BuzzUser user = (BuzzUser) authentication.getPrincipal();
+
+        // Check administrator permission
+        if (!hasPermission(user, "CAN_MODIFY_ANY_DJ_PROFILE")) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body("You do not have permission to modify DJ profiles.");
+        }
+
+        try {
+            boolean updated = djService.modifyAnyDJProfile(
+                    djId,
+                    updatedDJ
+            );
+
+            if (!updated) {
+                return ResponseEntity
+                        .status(HttpStatus.NOT_FOUND)
+                        .body("DJ profile not found.");
+            }
+
+            return ResponseEntity.ok(
+                    "DJ profile updated successfully!");
+
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(exception.getMessage());
+        }
+    }
+
+    /**
+     * ADMIN: Deletes any existing DJ profile.
+     */
+    @DeleteMapping("/admin/{djId}")
+    public ResponseEntity<String> deleteAnyDJProfile(
+            Authentication authentication,
+            @PathVariable UUID djId) {
+
+        // Check authentication
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof BuzzUser)) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("You must be logged in.");
+        }
+
+        BuzzUser user = (BuzzUser) authentication.getPrincipal();
+
+        // Check administrator permission
+        if (!hasPermission(user, "CAN_DELETE_ANY_DJ_PROFILE")) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body("You do not have permission to delete DJ profiles.");
+        }
+
+        try {
+            boolean deleted = djService.deleteAnyDJProfile(djId);
+
+            if (!deleted) {
+                return ResponseEntity
+                        .status(HttpStatus.NOT_FOUND)
+                        .body("DJ profile not found.");
+            }
+
+            return ResponseEntity.ok(
+                    "DJ profile deleted successfully!");
+
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(exception.getMessage());
+
+        } catch (IllegalStateException exception) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
                     .body(exception.getMessage());
         }
     }
