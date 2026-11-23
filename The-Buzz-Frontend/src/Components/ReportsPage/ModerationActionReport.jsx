@@ -1,8 +1,9 @@
 import React, {useContext} from "react";
 import ReportHandlingPopup from "./ReportHandlingPopup.jsx";
 import ReportUserEdit from "./ReportUserEdit.jsx";
-import {UserContext} from "../Contexts/UserContext.jsx";
-import LoadingCircle from "./LoadingCircle.jsx";
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
+import LoadingCircle from "../LoadingCircle.jsx";
+import {useModeration} from "../../Contexts/ModerationContext.jsx";
 
 function ModerationActionReport({ userObject, reportId, contentType, reportObject, closeHandlingReport }) {
     const [activeAction, setActiveAction] = React.useState("");
@@ -10,7 +11,8 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
     const [textFormData, setTextFormData] = React.useState(null);
     const [imageFormData, setImageFormData] = React.useState(null);
     const [savedReport, setSavedReport] = React.useState(false);
-    const globalUser = useContext(UserContext);
+    const globalUser = useUserAuth();
+    const {submitReport} = useModeration();
 
     const changeActionType = () => {
         let actionOption = document.getElementById(reportId + "-Action-Dropdown");
@@ -41,8 +43,8 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
                 return (<></>);
             } else if (activeAction === "edit") {
                 return (<ReportUserEdit userObject={userObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
-            } else if (activeAction === "delete") {
-                return (<></>);
+            } else if (activeAction === "ban") {
+                return (<input id={reportId + "-BanLengthInput"} type="datetime-local"></input>);
             } else {
                 return (<></>);
             }
@@ -63,7 +65,7 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
         closeHandlingReport()
     }
 
-    const submitReport = () => {
+    const startSubmitReport = async () => {
         let formData = new FormData();
         let actionOption = document.getElementById(reportId + "-Action-Dropdown");
 
@@ -71,89 +73,43 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
         formData.append("originalReport", JSON.stringify(reportObject));
         formData.append("handlerId", globalUser.userId);
         formData.append("action", actionOption.value);
+
         if (explanation !== "other") {
-            formData.append("explanation", explanation);
+            let explanationOption = document.getElementById(reportId + "-Explanation-Dropdown");
+            formData.append("explanation", explanationOption.value);
         } else {
             let textArea = document.getElementById(reportId + "-Response");
-            formData.append("explanation", textArea.innerText);
+            formData.append("explanation", textArea.value);
+        }
+
+        if(actionOption.value === "ban") {
+            let banInput = document.getElementById(reportId + "-BanLengthInput");
+            formData.append("unbanDate", banInput.value);
         }
 
         if(!savedReport) {
             setSavedReport(true);
-            fetch("http://localhost:8080/api/v1/reports/submit-report", {
-                method: "POST",
-                credentials: "include",
-                body: formData
-            }).then(res => {
-                if (res.status === 202) {
-                    if(actionOption.value === "edit") {
-                        if(textFormData !== null) {
-                            alterUserAccountDetails();
-                        }
-                        if(imageFormData !== null) {
-                            alterUserProfilePicture();
-                        }
-                    } else if (actionOption.value === "delete") {
-                        deleteUserAccount();
-                    }
-                    cancelReport();
-                }
-            })
+            let result = await submitReport(formData, textFormData, imageFormData, actionOption)
+
+            if(result.success) {
+                cancelReport()
+            }
+            if(result.success) {
+                setSavedReport(false);
+                console.log("error submitting report");
+            }
         }
     }
 
-    const alterUserAccountDetails = () => {
-        fetch("http://localhost:8080/api/v1/user/modify-user", {
-            method: "POST",
-            credentials: "include",
-            body: textFormData
-        }).then(res => {
-            if (res.status === 403) {
-                console.log("Not authorized");
-            }
-            if (res.status === 400) {
-                console.log("Error modifying password | Bad Request");
-            }
-        })
-    }
+    document.addEventListener("DOMContentLoaded", () => {
+        let explanationOption = document.getElementById(reportId + "-Explanation-Dropdown");
 
-    const deleteUserAccount = () => {
-        console.log(userObject.userId)
-        fetch("http://localhost:8080/api/v1/user/delete-account?approved=true&userId=" + userObject.userId, {
-            method: "POST",
-            credentials: "include"
-        }).then(res => {
-            if(res.status === 400) {
-                res.text().then(text => {
-                    console.log("Deletion failed: Bad Request | " + text);
-                })
-            }
-            if(res.status === 500) {
-                console.log("Deletion failed from server error");
-            }
-        })
-    }
+        setExplanation(explanationOption.value)
 
-    const alterUserProfilePicture = () => {
-        fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userObject.userId, {
-            method: "POST",
-            credentials: "include",
-            body: imageFormData
-        }).then(res => {
-            if (res.status === 201) {
-                console.log("updated");
-            }
-            if (res.status === 403) {
-                console.log("Forbidden")
-            }
-            if (res.status === 400) {
-                console.log("Error modifying password | Bad Request");
-                res.text().then(text => {
-                    console.log("Error modifying password | Bad Request " + text);
-                })
-            }
-        })
-    }
+        let actionOption = document.getElementById(reportId + "-Action-Dropdown");
+
+        setActiveAction(actionOption.value)
+    })
 
 
     const isSubmitting = () => {
@@ -163,7 +119,7 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
                     <option value="nothing">No Action</option>
                     <option value="warn">Warning</option>
                     <option value="edit">Edit Account</option>
-                    <option value="delete">Delete Account</option>
+                    <option value="ban">Ban Account</option>
                 </select>
                 {showActiveAction()}
                 <select id={reportId + "-Explanation-Dropdown"} onChange={changeExplanation}>
@@ -174,7 +130,7 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
                 {showExplanationBox()}
                 <div className="ModerationActionReportOptions">
                     <button onClick={cancelReport}>Cancel Report</button>
-                    <button onClick={submitReport}>Submit Report</button>
+                    <button onClick={startSubmitReport}>Submit Report</button>
                 </div>
             </div>)
         } else {
