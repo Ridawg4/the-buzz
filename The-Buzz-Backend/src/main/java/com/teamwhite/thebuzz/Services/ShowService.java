@@ -162,6 +162,21 @@ public class ShowService {
 
         return shows;
     }
+    /**
+     * Retrieves a specific radio show by its ID.
+     */
+    @Transactional(readOnly = true)
+    public Show getShowById(UUID showId) {
+
+        if (showId == null) {
+            throw new IllegalArgumentException(
+                "Show ID cannot be null"
+            );
+        }
+
+        return showRepository.findById(showId)
+                .orElse(null);
+    }
 
     /**
      * Retrieves visible shows ordered by date and start time.

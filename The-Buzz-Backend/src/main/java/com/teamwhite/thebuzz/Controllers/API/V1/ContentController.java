@@ -9,6 +9,8 @@ import com.teamwhite.thebuzz.Services.AccountModerationService;
 import com.teamwhite.thebuzz.Services.LocalStorage;
 import com.teamwhite.thebuzz.Services.ReportService;
 import com.teamwhite.thebuzz.Services.UserService;
+import com.teamwhite.thebuzz.Services.ShowService;
+import com.teamwhite.thebuzz.model.Show;
 import com.teamwhite.thebuzz.model.AccountModeration;
 import com.teamwhite.thebuzz.model.ActiveReport;
 import com.teamwhite.thebuzz.model.BuzzUser;
@@ -24,6 +26,8 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.List;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 @RestController

@@ -1,3 +1,4 @@
+
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
 import com.teamwhite.thebuzz.Services.ShowService;
@@ -63,6 +64,22 @@ public class ShowController {
         List<Show> shows = showService.getAllShows();
 
         return ResponseEntity.ok(shows);
+    }
+
+    /**
+     * Retrieves a specific radio show by its ID.
+     */
+    @GetMapping("/{showId}")
+    public ResponseEntity<Show> getShowById(
+            @PathVariable UUID showId) {
+
+        Show show = showService.getShowById(showId);
+
+        if (show == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(show);
     }
 
     /**
