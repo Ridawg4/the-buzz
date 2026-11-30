@@ -1,11 +1,27 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
+import {useContent} from "../Contexts/ContentContext.jsx";
 
 function AudioPlayer() {
-    const [isPlaying, setIsPlaying] = useState(false);
+    // const [isPlaying, setIsPlaying] = useState(false);
+    const { urlToPlay, fetchShowAudio } = useContent()
 
-    return (<button onClick={() => setIsPlaying(!isPlaying)}>
-        {isPlaying ? "Pause" : "▶ Play Radio"}
-    </button>)
+    const playAudio = () => {
+
+    }
+
+    const pauseAudio = () => {
+
+    }
+
+    const isPlaying = () => {
+
+    }
+
+
+    return (<><audio id="audio-player" src={urlToPlay} controls={true} ></audio>
+    <button onClick={() => (
+        fetchShowAudio()
+    )}>Listen Live</button></>)
 }
 
 export default AudioPlayer;

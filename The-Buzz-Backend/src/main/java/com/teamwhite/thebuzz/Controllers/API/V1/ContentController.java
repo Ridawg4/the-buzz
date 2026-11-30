@@ -91,14 +91,14 @@ public class ContentController {
      *
      ###################################################### */
 
-    @GetMapping("audio/live")
+    @GetMapping("/audio/live")
     public ResponseEntity<Resource> getLiveAudio() throws MalformedURLException {
         ResponseEntity<Resource> resp;
 
         /* An Optional<T> is a wrapper you can create to alert the programmer that an object
           or may not be present inside. This is a slightly nicer way to handle null objects */
         Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(
-                ResourcePaths.LIVE_SEGMENTS_DIRECTORY, "live.m3u8");
+                ResourcePaths.LIVE_DIRECTORY, "live.m3u8");
 
         if(resourceOptional.isPresent()) {
             resp = new ResponseEntity<>(resourceOptional.get(), HttpStatus.OK);
@@ -113,7 +113,7 @@ public class ContentController {
         return resp;
     }
 
-    @GetMapping("audio/live/{filename}")
+    @GetMapping("audio/{filename}")
     public ResponseEntity<Resource> getLiveAudioSegment(@PathVariable String filename) throws MalformedURLException {
         ResponseEntity<Resource> resp;
 

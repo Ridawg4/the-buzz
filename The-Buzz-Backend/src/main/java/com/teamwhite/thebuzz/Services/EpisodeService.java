@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Service
 public class EpisodeService {
-    private EpisodeRepository repository;
+    private final EpisodeRepository repository;
 
     public EpisodeService(EpisodeRepository repository) {
         this.repository = repository;

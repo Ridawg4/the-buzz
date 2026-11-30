@@ -1,14 +1,18 @@
-import {createContext, useContext, useEffect, useState} from "react";
+import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
 
 const ContentContext = createContext(null);
 
 export function ContentContextProvider({ children }) {
-    // const [permissionData, setPermissionData] = useState([]);
-    // const [permissionLoadError, setPermissionLoadError] = useState({});
-    // const [isLoadingPermissionData, setIsLoadingPermissionData] = useState(true);
+    // const showUrlToPlay = useRef(null);
+    const [urlToPlay, setUrlToPlay] = useState("http://localhost:8080/api/v1/content/audio/live");
+
 
     // const { isModerator, userId } = useUserAuth();
+
+    const fetchShowAudio = (showId) => {
+        setUrlToPlay("http://localhost:8080/api/v1/content/audio/live")
+    }
 
 
 
@@ -20,7 +24,7 @@ export function ContentContextProvider({ children }) {
     //     };
     // }, [])
 
-    return (<ContentContext.Provider value={{  }} >
+    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio }} >
         {children}
     </ContentContext.Provider>);
 }

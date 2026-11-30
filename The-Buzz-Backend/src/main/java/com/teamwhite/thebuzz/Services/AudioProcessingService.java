@@ -1,30 +1,37 @@
 package com.teamwhite.thebuzz.Services;
 
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
+import com.teamwhite.thebuzz.model.Episode;
+import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 
+@Service
 public class AudioProcessingService {
+    private static EpisodeService episodeService;
+
+    public AudioProcessingService(EpisodeService episodeService) {
+        this.episodeService = episodeService;
+    }
     /**
      * Processes all prerecorded audio clips
      *
      * @param ffMpegController The FFMpeg handler that will split all .mp3 files into segments
-     * @param resourcePath The name of the folder to place the files in
+     * @param showId The ID of the show to upload this audio into
      * @param fileName The name of the file to split
      * @throws IOException If the processing fails
      */
-    public static void processPrerecordedAudioFiles(FFMpegController ffMpegController, String resourcePath, String fileName) throws IOException {
+    public static void processPrerecordedAudioFiles(FFMpegController ffMpegController, String showId, String fileNameToSplit) throws IOException {
         // Splits the audio files into separate files based on the length and the value in lengthOfSegments
-        ffMpegController.splitAudioIntoSegments(ResourcePaths.TEMP_DIRECTORY + resourcePath
-                        + ResourcePaths.SEPARATOR + fileName, 10,
-                ResourcePaths.TEMP_DIRECTORY + resourcePath
-                        + ResourcePaths.SEPARATOR + "Segments" + ResourcePaths.SEPARATOR, false);
+        Episode episode = episodeService.getEpisodeByShowId(showId);
+
+        ffMpegController.splitAudioIntoSegments(ResourcePaths.TEMP_DIRECTORY + showId + ResourcePaths.SEPARATOR + fileNameToSplit, 10,
+                episode.getShowAudioFolderPath() + "Segments" + ResourcePaths.SEPARATOR, false);
 
         // Builds the Playlist from the files present in the denoted directory
-        PlaylistBuilder.buildQueueFromFolder(ResourcePaths.TEMP_DIRECTORY + resourcePath
-                + ResourcePaths.SEPARATOR + "Segments" + ResourcePaths.SEPARATOR, "recorded.m3u8", false);
+        PlaylistBuilder.buildQueueFromFolder(episode.getShowAudioFolderPath() + "Segments" + ResourcePaths.SEPARATOR, "recorded.m3u8", false);
         // Removes the file that was uploaded
-        LocalStorage.removeFileFromLocalStorage(fileName, ResourcePaths.TEMP_DIRECTORY + resourcePath + ResourcePaths.SEPARATOR);
+        LocalStorage.removeFileFromLocalStorage(fileNameToSplit, ResourcePaths.TEMP_DIRECTORY + showId+ ResourcePaths.SEPARATOR);
     }
 
     /**
@@ -46,7 +53,7 @@ public class AudioProcessingService {
                 ResourcePaths.LIVE_SEGMENTS_DIRECTORY, true);
 
         // Builds the Playlist from the files present in the live directory
-        PlaylistBuilder.buildQueueFromFolder(ResourcePaths.LIVE_SEGMENTS_DIRECTORY, "live.m3u8", true);
+        PlaylistBuilder.buildQueueFromFolder(ResourcePaths.LIVE_DIRECTORY, "live.m3u8", true);
         // Removes the file that was uploaded
         LocalStorage.removeFileFromLocalStorage(fileName, ResourcePaths.LIVE_DIRECTORY);
 
