@@ -132,7 +132,7 @@ CREATE TABLE IF NOT EXISTS active_reports (
     content_int_id INT,
     user_who_reported BINARY(16),
     date_reported TIMESTAMP NOT NULL,
-    reason VARCHAR(50) NOT NULL
+    reason VARCHAR(150) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS handled_reports (

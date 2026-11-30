@@ -30,8 +30,6 @@ public class PermissionService {
             throw new RuntimeException("Permissions table is empty");
         }
 
-        Logger.getGlobal().info(id + ", " + Arrays.toString(entries.get(0)));
-
         Object[] currEntry = entries.get(0);
 
         return new Permissions((int) currEntry[0], (String) currEntry[1],

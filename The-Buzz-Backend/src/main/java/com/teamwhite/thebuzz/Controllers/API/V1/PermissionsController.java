@@ -45,7 +45,6 @@ public class PermissionsController {
     public ResponseEntity<String> getAllPermissionNamesAndValues(@RequestParam(required = false) String permissionId) {
         if(permissionId != null) {
             JsonObjectBuilder builder = Json.createObjectBuilder();
-            Logger.getGlobal().info("getting permissions by index");
             JsonObject permissionObject = permissionService.getPermissionById(Integer.parseInt(permissionId)).asJsonObject();
 
             try {

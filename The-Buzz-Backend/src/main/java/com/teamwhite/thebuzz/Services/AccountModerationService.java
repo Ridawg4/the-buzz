@@ -95,6 +95,11 @@ public class AccountModerationService {
         sessionService.removeAllSessionsByUserId(actedUser);
     }
 
+    public void createAccountModerationWithDefaultSeverity(String actedUser, String moderationDesc, String moderatorWhoActed) {
+        repository.createAccountModeration(actedUser, moderationDesc, Timestamp.valueOf(LocalDateTime.now()), moderatorWhoActed, "warn", Timestamp.valueOf(LocalDateTime.now()), false);
+        sessionService.removeAllSessionsByUserId(actedUser);
+    }
+
     public void acknowledgeAccountModeration(int reportId, boolean isAcknowledged) {
         repository.acknowledgeAccountModeration(reportId, isAcknowledged);
     }

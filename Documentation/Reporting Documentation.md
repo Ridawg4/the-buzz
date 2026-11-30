@@ -30,11 +30,13 @@ Reports can be handled at the discretion of the moderator that is handling the r
 
 #### Report Action (Consequence for the reported content)
 Our system gives the moderator a set of predetermined options that they can utilize to moderate all content on. The consequences for each ContentType is as follows:
+> The parenthesis holds the short code for the report.
  - ##### user-account:
    - Nothing (nothing) | The user has no consequences for the report and no action is taken.
-   - Account Warned (warn) | The user gets a warning for the content that was reported
+   - Account Warned (warn) | The user gets a warning for the content that was reported 
    - Account Modified (edit) | The users account was edited for the content that was reported
    - Account Banned (ban) | The users account was banned until the received date and time passes 
+     - > if an account ban is denoted, the system must submit an unban date in ISO_DATE_TIME format
  - ##### comment:
    - Nothing (nothing) | The comment has no consequences for the report and no action is taken.
    - Comment Edited (edit) | The comment gets edited based on the received report
@@ -48,9 +50,29 @@ Our system gives the moderator a set of predetermined options that they can util
   - Show Edited (edit) | The show gets edited based on the received report
   - Show Deleted (delete) | The show gets deleted based on the received report
 - ##### show-audio:
-    - Nothing (nothing) | The show has no consequences for the report and no action is taken.
+    - Nothing (nothing) | The show audio has no consequences for the report and no action is taken.
     - Show Audio Deleted (delete) | The show audio gets deleted based on the received report
 
 #### Explanation
 Our system has a few prefilled options, but allow for custom explanations up to 150 characters.
 
+## Ensuring Users know their content was acted upon:
+Some handled reports will need the user that created the content to acknowledge the report, which is denoted by the short codes below:
+> All ContentType besides user-account creates a warning for the user who created the content.
+- #### user-account:
+  - warn
+  - edit
+  - ban
+- #### comment:
+  - edit
+  - delete
+- #### dj-profile:
+  - edit
+  - ban
+- #### show:
+  - edit
+  - delete
+- #### show-audio:
+  - delete
+
+Those handled report types and short codes will generate a AccountModeration entry, which forces the user to acknowledge the report before they can log in. If the user is already authenticated, the user is logged out of all sessions and forced to relog in.

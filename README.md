@@ -7,7 +7,7 @@ ALL FUNCTIONALITIES:
 ANYONE CAN:
 - Play live stream - BACKEND BUILT
 - Play prerecorded streams - BACKEND BUILT
-- report content - BACKEND BUILT
+- report content - BACKEND BUILT, waiting on frontend components
 - View DJ profiles - BACKEND BUILT
 - View showtimes - BACKEND BUILT
 - View shows - BACKEND BUILT
@@ -45,21 +45,21 @@ MODERATORS CAN:
 - modify show schedule visibility
 - view account action logs
 - create account actions - DONE
-- modify account actions
-- delete account actions
+- modify account actions - CUT DUE TO TIME
+- delete account actions - CUT DUE TO TIME
 - modify account info - DONE
 - delete account info - DONE
 - create permission groups - DONE
 - modify permission groups - DONE
 - delete permission groups - DONE
 - set default permission group - DONE
-- view server runtime logs
-- view system usage statistics
-- download system usage statistics
+- view server runtime logs - CUT DUE TO TIME
+- view system usage statistics - CUT DUE TO TIME
+- download system usage statistics - CUT DUE TO TIME
 - upload stream audio - BACKEND BUILT
-- set stream audio to record or not
+- set stream audio to record or not - CUT DUE TO TIME
 - view reports - DONE
-- handle reports - Handling User Accout reports done, waiting on DJs, Comments, and Shows
+- handle reports - Handling User Accout, shows, DJ profile, and show audio reports done, waiting Comments
 SYSTEM CAN:
 - remove sessions - DONE
 - add sessions - DONE
