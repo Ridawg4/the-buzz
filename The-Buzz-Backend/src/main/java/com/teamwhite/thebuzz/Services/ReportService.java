@@ -83,7 +83,7 @@ public class ReportService {
 
     public void createHandledReport(HandledReport report, String unbanDate) {
         /**
-         * @TODO METHOD TO NOTIFY USERS OF ACCOUNT ACTIONS
+         *
          *
          * USE SuccessAuthenticationHandler and check if the user has account actions not labeled
          * as acknowledged yet and show them
@@ -114,6 +114,11 @@ public class ReportService {
                 }
                 LocalDateTime unbanDateTime = LocalDateTime.parse(unbanDate, DateTimeFormatter.ISO_DATE_TIME);
                 accountModerationService.createAccountModeration(originalReport.getContentUuidId(), report.getExplanation(), report.getHandlerId(), report.getAction(), Timestamp.valueOf(unbanDateTime));
+            }
+        }
+        if(originalReport.getContentType().equals("user-account")) {
+            if (report.getAction().equals("warn")) {
+
             }
         }
         handledReportRepository.createReport(report.getOriginalReport(), report.getHandlerId(), report.getAction(), report.getExplanation(), report.getDateHandled());

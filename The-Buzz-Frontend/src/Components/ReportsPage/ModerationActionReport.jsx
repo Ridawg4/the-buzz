@@ -55,7 +55,7 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
 
     const showExplanationBox = () => {
         if(explanation === "other") {
-            return (<textarea className="ModerationReasonTextArea" id={reportId + "-Response"} placeholder="Enter Reason here"></textarea>)
+            return (<textarea className="ModerationReasonTextArea" id={reportId + "-Response"} placeholder="Enter Reason here" maxLength="150" ></textarea>)
         } else {
             return (null)
         }
