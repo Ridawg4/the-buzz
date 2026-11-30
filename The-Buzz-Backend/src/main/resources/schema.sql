@@ -144,6 +144,13 @@ CREATE TABLE IF NOT EXISTS handled_reports (
     date_handled TIMESTAMP NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS episodes (
+    episode_id BINARY(16) NOT NULL PRIMARY KEY,
+    show_id BINARY(16) NOT NULL,
+    show_audio_folder_path VARCHAR(255) NOT NULL,
+    episode_details JSON
+);
+
 CREATE USER "credentialsReader"@"localhost" IDENTIFIED BY "testingpassword";
 CREATE USER "credentialsWriter"@"localhost" IDENTIFIED BY "testingpassword";
 

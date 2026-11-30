@@ -1,5 +1,6 @@
 package com.teamwhite.thebuzz.Services;
 
+import com.teamwhite.thebuzz.Exceptions.SetupFailureException;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import io.lindstrom.m3u8.model.MediaPlaylist;
 import io.lindstrom.m3u8.parser.MediaPlaylistParser;
@@ -287,5 +288,22 @@ public class LocalStorage {
         } catch (IOException e) {
             Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).warning(e.getMessage());
         }
+    }
+
+    public static String createFolderInEpisodeDirectory(String folderName) {
+        File dir = new File(ResourcePaths.EPISODES_DIRECTORY + folderName);
+
+        try {
+            // If the directory doesn't exist, create the directory
+            if (!dir.exists()) {
+                dir.mkdir();
+            }
+        } catch (SecurityException securityException) {
+            // If the directory cannot be created due to a security rule, throw a SetupFailure
+            throw new SetupFailureException("Failed to create directory '/The-Buzz/Episodes/" + folderName + "': "
+                    + securityException.getMessage());
+        }
+
+        return dir.getAbsolutePath();
     }
 }

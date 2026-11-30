@@ -29,6 +29,10 @@ public class ResourcePaths {
      * Ends with a file separator */
     public static final String TEMP_DIRECTORY = APPLICATION_DIRECTORY + "Temp" + SEPARATOR;
 
+    /** The reference to the Episodes directory inside the local file system
+     * Ends with a file separator */
+    public static final String EPISODES_DIRECTORY = APPLICATION_DIRECTORY + "Episodes" + SEPARATOR;
+
     public static final String PROFILE_PICTURE_DIRECTORY = APPLICATION_DIRECTORY + "Profile-Picture" + SEPARATOR;
 
     /** A reference to the Live directory inside the local file system

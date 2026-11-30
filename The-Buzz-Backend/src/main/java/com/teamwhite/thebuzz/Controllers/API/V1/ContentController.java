@@ -5,15 +5,8 @@ import com.teamwhite.thebuzz.Exceptions.NoUserFoundException;
 import com.teamwhite.thebuzz.Records.ContentTypes;
 import com.teamwhite.thebuzz.Resources.PermissionNames;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
-import com.teamwhite.thebuzz.Services.AccountModerationService;
-import com.teamwhite.thebuzz.Services.LocalStorage;
-import com.teamwhite.thebuzz.Services.ReportService;
-import com.teamwhite.thebuzz.Services.UserService;
-import com.teamwhite.thebuzz.Services.ShowService;
-import com.teamwhite.thebuzz.model.Show;
-import com.teamwhite.thebuzz.model.AccountModeration;
-import com.teamwhite.thebuzz.model.ActiveReport;
-import com.teamwhite.thebuzz.model.BuzzUser;
+import com.teamwhite.thebuzz.Services.*;
+import com.teamwhite.thebuzz.model.*;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -36,12 +29,20 @@ public class ContentController {
     private final ReportService reportService;
     private final UserService userService;
     private final AccountModerationService accountModerationService;
+    private final EpisodeService episodeService;
 
-    public ContentController(ReportService reportService, UserService userService, AccountModerationService accountModerationService) {
+    public ContentController(ReportService reportService, UserService userService, AccountModerationService accountModerationService, EpisodeService episodeService) {
         this.reportService = reportService;
         this.userService = userService;
         this.accountModerationService = accountModerationService;
+        this.episodeService = episodeService;
     }
+
+    /** ###################################################
+     *
+     * Content Reporting Endpoints
+     *
+     ###################################################### */
 
     @PostMapping("/report/report-content")
     public ResponseEntity<String> reportPost(@RequestParam String contentType,
@@ -84,8 +85,14 @@ public class ContentController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+    /** ###################################################
+     *
+     * Audio Retrieval Endpoints
+     *
+     ###################################################### */
+
     @GetMapping("audio/live")
-    public ResponseEntity<Resource> getAudio() throws MalformedURLException {
+    public ResponseEntity<Resource> getLiveAudio() throws MalformedURLException {
         ResponseEntity<Resource> resp;
 
         /* An Optional<T> is a wrapper you can create to alert the programmer that an object
@@ -106,7 +113,7 @@ public class ContentController {
         return resp;
     }
 
-    @GetMapping("audio/{filename}")
+    @GetMapping("audio/live/{filename}")
     public ResponseEntity<Resource> getLiveAudioSegment(@PathVariable String filename) throws MalformedURLException {
         ResponseEntity<Resource> resp;
 
@@ -127,14 +134,14 @@ public class ContentController {
         return resp;
     }
 
-    @GetMapping("audio/{resource}/{filename}")
-    public ResponseEntity<Resource> getAudio(@PathVariable String filename, @PathVariable String resource) throws MalformedURLException {
+    // For pre-recorded streams
+    @GetMapping("audio/recorded/{showId}")
+    public ResponseEntity<Resource> getRecordedAudio(@PathVariable String showId) throws MalformedURLException {
         ResponseEntity<Resource> resp;
+        Episode episode = episodeService.getEpisodeByShowId(showId);
 
         // Creates the Optional<T> received from local storage
-        Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(
-                ResourcePaths.TEMP_DIRECTORY + resource + ResourcePaths.SEPARATOR
-                        + "Segments" + ResourcePaths.SEPARATOR, filename);
+        Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(episode.getShowAudioFolderPath(), "recorded.m3u8");
 
         if(resourceOptional.isPresent()) {
             // If the Optional<T> is not empty, send those files
@@ -148,6 +155,34 @@ public class ContentController {
 
         return resp;
     }
+
+    // For pre-recorded streams
+    @GetMapping("audio/recorded/{showId}/{fileName}")
+    public ResponseEntity<Resource> getRecordedAudioSegment(@PathVariable String showId, @PathVariable String fileName) throws MalformedURLException {
+        ResponseEntity<Resource> resp;
+        Episode episode = episodeService.getEpisodeByShowId(showId);
+
+        // Creates the Optional<T> received from local storage
+        Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(episode.getShowAudioFolderPath(), fileName);
+
+        if(resourceOptional.isPresent()) {
+            // If the Optional<T> is not empty, send those files
+            resp = new ResponseEntity<>(resourceOptional.get(), HttpStatus.OK);
+            // Required by HTTP HLS standard, clients deny loading the files without this tag
+            resp.getHeaders().add(HttpHeaders.CONTENT_TYPE, ContentTypes.MP3);
+        } else {
+            // If file is not present, alert client of such
+            resp = new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        return resp;
+    }
+
+    /** ###################################################
+     *
+     * Account Retrieval Endpoints
+     *
+     ###################################################### */
 
     @GetMapping("user/load-profile-info")
     public ResponseEntity<String> loadUserDetails(@RequestParam String userId) {

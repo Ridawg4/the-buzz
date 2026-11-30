@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.concurrent.Executors;
 
 /**
  * Service for creating, modifying, deleting,
@@ -19,10 +20,12 @@ import java.util.Comparator;
 public class ShowService {
 
     private final ShowRepository showRepository;
+    private final EpisodeService episodeService;
 
     // Constructor connects the service to the repository
-    public ShowService(ShowRepository showRepository) {
+    public ShowService(ShowRepository showRepository, EpisodeService episodeService) {
         this.showRepository = showRepository;
+        this.episodeService = episodeService;
     }
 
     /**
@@ -38,6 +41,10 @@ public class ShowService {
         show.setIsVisible(true);
 
         showRepository.save(show);
+
+        Executors.defaultThreadFactory().newThread(() ->  {
+                episodeService.createEpisode(show.getShowId(), show.getTitle());
+        }).start();
 
         return true;
     }
