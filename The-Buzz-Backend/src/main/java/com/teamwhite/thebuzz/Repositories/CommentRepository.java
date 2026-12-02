@@ -3,6 +3,9 @@ package com.teamwhite.thebuzz.Repositories;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Map;
+
 @Repository
 public class CommentRepository {
 
@@ -44,5 +47,37 @@ public class CommentRepository {
             """;
 
         return jdbcTemplate.update(sql, commentId, userId);
+    }
+
+    // Get all comments
+    public List<Map<String, Object>> getAllComments() {
+        String sql = """
+            SELECT *
+            FROM development.comments
+            """;
+
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    // Get comments by post ID
+    public List<Map<String, Object>> getCommentsByPostId(int postId) {
+        String sql = """
+            SELECT *
+            FROM development.comments
+            WHERE post_id = ?
+            """;
+
+        return jdbcTemplate.queryForList(sql, postId);
+    }
+
+    // Get comments by user ID
+    public List<Map<String, Object>> getCommentsByUserId(String userId) {
+        String sql = """
+            SELECT *
+            FROM development.comments
+            WHERE user_id = UUID_TO_BIN(?)
+            """;
+
+        return jdbcTemplate.queryForList(sql, userId);
     }
 }
