@@ -301,9 +301,9 @@ public class ContentController {
     }
 
     // Get comments by user ID
-    @GetMapping("/comments/user/{userId}")
+    @GetMapping("/comments/user")
     public List<Map<String, Object>> getCommentsByUserId(
-            @PathVariable String userId) {
+            @RequestParam String userId) {
 
         return commentService.getCommentsByUserId(userId);
     }
