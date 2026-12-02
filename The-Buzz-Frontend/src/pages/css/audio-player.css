@@ -1,0 +1,116 @@
+#audio-player-div-expanded {
+    width: 95vw;
+    height: fit-content;
+    position: fixed;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 5px;
+    left: 2.5%;
+    bottom: 5vh;
+    background-color: #f4b942;
+    border-radius: 15px;
+}
+
+.audio-player-play-button {
+    display: flex;
+    width: max(10vh, 75px);
+    height: max(10vh, 75px);
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+
+.audio-player-play-button img {
+    width: 50%;
+    height: 50%;
+    align-self: center;
+}
+
+.episode-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 90%;
+}
+
+.episode-details h3 {
+    margin: 5px;
+}
+
+.episode-details p {
+    margin: 5px;
+    font-size: medium;
+}
+
+.audio-player-hide-button {
+    display: flex;
+    width: max(10vh, 75px);
+    height: max(10vh, 75px);
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+
+.audio-player-hide-button img {
+    width: 50%;
+    height: 50%;
+    align-self: center;
+}
+
+#audio-player-div-shrunk {
+    width: 100vw;
+    height: 5%;
+    position: fixed;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    bottom: 0;
+    background-color: #f4b942;
+}
+
+.audio-player-play-button-shrunk {
+    display: flex;
+    width: 30px;
+    height: 75%;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+
+.audio-player-play-button-shrunk img {
+    width: 100%;
+    height: 100%;
+    align-self: center;
+}
+
+.episode-details-shrunk {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: 90%;
+}
+
+.episode-details-shrunk h3 {
+    margin: 5px;
+}
+
+.episode-details-shrunk p {
+    margin: 5px;
+    font-size: medium;
+}
+
+.audio-player-hide-button-shrunk {
+    display: flex;
+    width: 30px;
+    height: 75%;
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+}
+
+.audio-player-hide-button-shrunk img {
+    width: 100%;
+    height: 100%;
+    align-self: center;
+}

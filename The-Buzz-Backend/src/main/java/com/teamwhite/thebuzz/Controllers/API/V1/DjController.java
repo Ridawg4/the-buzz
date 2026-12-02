@@ -11,12 +11,14 @@ import com.teamwhite.thebuzz.Resources.PermissionValues;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 /**
  * Controller for viewing and managing DJ profiles.
@@ -83,6 +85,26 @@ public class DjController {
             @PathVariable UUID djId) {
 
         Optional<DJ> dj = djService.getDJProfileById(djId);
+
+        return dj
+                .map(this::toPublicProfile)
+                .map(ResponseEntity::ok)
+                .orElseGet(() ->
+                        ResponseEntity.notFound().build());
+    }
+
+    /**
+     * Retrieves a specific DJ profile by ID.
+     */
+    @GetMapping("/get-user-dj")
+    public ResponseEntity<DJProfileResponse> getDJProfileByUserId(
+            @RequestParam UUID userId) {
+
+        Optional<DJ> dj = djService.getDJProfileByUserId(userId);
+
+        if(dj.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
 
         return dj
                 .map(this::toPublicProfile)
@@ -172,10 +194,10 @@ public class DjController {
     /**
      * ADMIN: Creates a DJ profile for any user.
      */
-    @PostMapping("/admin")
+    @PostMapping("/create-dj-profile")
     public ResponseEntity<String> createAnyDJProfile(
             Authentication authentication,
-            @RequestBody DJ dj) {
+            @RequestParam String djName, @RequestParam String genre) {
 
         // Check authentication
         if (authentication == null ||
@@ -190,14 +212,21 @@ public class DjController {
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
         // Check administrator permission
-        if (!hasPermission(user, "CAN_CREATE_ANY_DJ_PROFILE")) {
+        if (!PermissionValues.IF_NOT_EXCEEDED_LIMIT.equals(user.getPermissions().getPermission("CAN_CREATE_DJ_PROFILE"))) {
+            // Check administrator permission
+            Logger.getGlobal().info(user.getPermissions().getPermission("CAN_CREATE_DJ_PROFILE"));
+            if (hasPermission(user, "CAN_CREATE_ANY_DJ_PROFILE")) {
+
+            } // @TODO MOVE CHECK
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to create DJ profiles.");
         }
 
+
         try {
-            DJ created = djService.createAnyDJProfile(dj);
+            DJ newDj = new DJ(UUID.fromString(user.getUserId()), djName, genre);
+            DJ created = djService.createAnyDJProfile(newDj);
 
             return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -263,10 +292,10 @@ public class DjController {
     /**
      * ADMIN: Deletes any existing DJ profile.
      */
-    @DeleteMapping("/admin/{djId}")
+    @DeleteMapping("/delete-dj-profile")
+    @PreAuthorize("hasAnyAuthority('CAN_DELETE_DJ_PROFILE', 'CAN_DELETE_ANY_DJ_PROFILE')")
     public ResponseEntity<String> deleteAnyDJProfile(
-            Authentication authentication,
-            @PathVariable UUID djId) {
+            Authentication authentication) {
 
         // Check authentication
         if (authentication == null ||
@@ -280,15 +309,21 @@ public class DjController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
+        if (PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_DJ_PROFILE"))) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_IMPLEMENTED)
+                    .body("Admins cannot delete profiles at this time.");
+        }
+
         // Check administrator permission
-        if (!hasPermission(user, "CAN_DELETE_ANY_DJ_PROFILE")) {
+        if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_DJ_PROFILE"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to delete DJ profiles.");
         }
 
         try {
-            boolean deleted = djService.deleteAnyDJProfile(djId);
+            boolean deleted = djService.deleteDJProfileByUserId(UUID.fromString(user.getUserId()));
 
             if (!deleted) {
                 return ResponseEntity

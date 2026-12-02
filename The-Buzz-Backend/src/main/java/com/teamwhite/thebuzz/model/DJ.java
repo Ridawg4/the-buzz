@@ -38,6 +38,22 @@ public class DJ {
     public DJ() {
     }
 
+    public DJ(UUID userId, String djName, String genre) {
+        this.djId = UUID.randomUUID();
+        this.userId = userId;
+        this.djName = djName;
+        this.genre = genre;
+        this.djPfpLocation = "/";
+    }
+
+    public DJ(String djId, String userId, String djName, String genre, String djPfpLocation) {
+        this.djId = UUID.fromString(djId);
+        this.userId = UUID.fromString(userId);
+        this.djName = djName;
+        this.genre = genre;
+        this.djPfpLocation = djPfpLocation;
+    }
+
     // DJ ID
     public UUID getDjId() {
         return djId;
@@ -81,5 +97,9 @@ public class DJ {
 
     public void setDjPfpLocation(String djPfpLocation) {
         this.djPfpLocation = djPfpLocation;
+    }
+
+    public String toString() {
+        return "userId: " + userId.toString() + ", djId: " + djId.toString() + ", djName: " + djName + ", pfpLoc: " + djPfpLocation;
     }
 }

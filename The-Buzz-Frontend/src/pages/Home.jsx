@@ -17,7 +17,6 @@ function Home() {
         <h2>Listen Live</h2>
         <p>WSBU 88.3 FM</p>
 
-        <AudioPlayer/>
       </section>
 
       <section id="schedule" className="content-section">

@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 /**
  * Service for managing DJ profiles.
@@ -99,6 +100,32 @@ public class DjService {
         }
 
         return djRepository.findById(djId);
+    }
+
+    /**
+     * Retrieves a DJ profile by its userId.
+     */
+    @Transactional(readOnly = true)
+    public Optional<DJ> getDJProfileByUserId(UUID userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "DJ ID cannot be null"
+            );
+        }
+
+        List<Object[]> entries = djRepository.getDjProfileByUserId(userId.toString());
+
+        if(entries.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Object[] currEntry = entries.get(0);
+
+        DJ newDj = new DJ((String) currEntry[0], (String) currEntry[1],
+                (String) currEntry[2], (String) currEntry[3], (String) currEntry[4]);
+
+        return Optional.of(newDj);
     }
 
     /**
@@ -228,6 +255,46 @@ public class DjService {
 
         // Delete DJ profile
         djRepository.deleteById(djId);
+
+        return true;
+    }
+
+    /**
+     * Deletes any DJ profile.
+     *
+     * Prevents deletion when the DJ has existing shows.
+     */
+    @Transactional
+    public boolean deleteDJProfileByUserId(UUID userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "DJ ID cannot be null"
+            );
+        }
+
+        // Check whether DJ exists
+        if (!djRepository.existsByUserId(userId)) {
+            return false;
+        }
+        Optional<DJ> potentialDj = getDJProfileByUserId(userId);
+
+        if(potentialDj.isEmpty()) {
+            throw new IllegalStateException(
+                    "DJ profile exists but cannot be retrieved"
+            );
+        }
+
+        // Prevent deletion if DJ has shows
+        if (showRepository.existsByDjId(potentialDj.get().getDjId())) {
+            throw new IllegalStateException(
+                    "Cannot delete DJ profile because " +
+                            "the DJ has existing shows"
+            );
+        }
+
+        // Delete DJ profile
+        djRepository.deleteById(potentialDj.get().getDjId());
 
         return true;
     }

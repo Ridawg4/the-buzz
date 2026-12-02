@@ -13,6 +13,9 @@ import Admin from "./pages/Admin.jsx";
 import ReportsList from "./pages/Moderation/ReportsList.jsx";
 import {ModerationContextProvider} from "./Contexts/ModerationContext.jsx";
 import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
+import AudioPlayer from "./Components/AudioPlayer.jsx";
+import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
+import DjAdmin from "./pages/DjAdmin.jsx";
 
 function App() {
     const [isError, setIsError] = useState(false);
@@ -46,14 +49,22 @@ function App() {
 				<Routes>
                     <Route path="/" element={<ContentContextProvider>
                         <Home />
+                        <AudioPlayer />
                     </ContentContextProvider>} />
                     <Route path="/djs" element={<ContentContextProvider>
                         <DJs />
+                        <AudioPlayer />
                     </ContentContextProvider>} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/account" element={<Account />} />
 
+                    {/* DJ ADMIN PAGES */}
+                    <Route path="/admin/djs" element={<DjActionsContextProvider>
+                        <DjAdmin/>
+                    </DjActionsContextProvider>} />
+
+                    {/* ADMIN PAGES */}
                     <Route path="/admin" element={<ModerationContextProvider>
                             <Admin />
                         </ModerationContextProvider>} />

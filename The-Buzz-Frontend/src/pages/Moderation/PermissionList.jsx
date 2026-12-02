@@ -69,7 +69,7 @@ function PermissionList() {
                 if(permissionLoadError.success !== null && permissionLoadError.success === false ) {
                     return <p>You are not authorized to access this resource</p>
                 }
-                return (<div className="centerdiv"><LoadingCircle/></div>)
+                // return (<div className="centerdiv"><LoadingCircle/></div>)
             }
         } else {
             return (<div className="centerdiv"><LoadingCircle/></div>)
