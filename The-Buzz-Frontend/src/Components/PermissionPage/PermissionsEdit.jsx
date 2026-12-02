@@ -32,9 +32,9 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
         })
     }
 
-    useEffect(() => {
-        setRetrievedPermissions([...permissionVals]);
-    }, [isLoadingAllPermissionValues, permissionVals]);
+    // useEffect(() => {
+    //     setRetrievedPermissions([...permissionVals]);
+    // }, [isLoadingAllPermissionValues, permissionVals]);
 
     // @TODO Make getting all permission entries, this current file for editing those, setting default
     // permission groups, and creating permission entries
@@ -52,7 +52,7 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
                         <input type="text" defaultValue={permissionDesc} id="permission-description-input" />
                     </label>
                     {permissionKeys.map((key, index) => (
-                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions[index]} allKeys = {Array.from(allPermissionKeys)} allVals = {Array.from(allPermissionVals)} setValue={setRetrievedPermissions} />
+                        <PermissionEditBox keyName={key} key={key} value={permissionVals[index]} allKeys = {Array.from(allPermissionKeys)} allVals = {Array.from(allPermissionVals)} setValue={setRetrievedPermissions} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitChanges}>Save Permissions</button>

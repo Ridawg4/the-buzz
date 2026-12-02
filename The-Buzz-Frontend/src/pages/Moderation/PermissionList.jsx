@@ -22,12 +22,14 @@ function PermissionList() {
     const prepareForEditing = (permissionId, permissionName, permissionDesc) => {
         setPemissionEditingName(permissionName)
         setPemissionEditingDesc(permissionDesc)
+        setEditPermissionId(permissionId);
         getPermissionValues(permissionId);
         console.log("In permission list: " + permissionId)
         setIsEditing(permissionId)
     }
 
     const removeEditing = () => {
+        setEditPermissionId(-1);
         setIsEditing(-1)
     }
 
@@ -39,7 +41,7 @@ function PermissionList() {
     const newPermission = () => {
         let nonUsedIndex = permissionData[permissionData.length - 1].permission_id + 1
         setIsCreating(nonUsedIndex)
-        setEditPermissionId(null);
+        setEditPermissionId(permissionData[permissionData.length - 1].permission_id + 1);
         getPermissionValues();
         isNewPermission.current = true;
     }
@@ -69,10 +71,12 @@ function PermissionList() {
                 if(permissionLoadError.success !== null && permissionLoadError.success === false ) {
                     return <p>You are not authorized to access this resource</p>
                 }
-                // return (<div className="centerdiv"><LoadingCircle/></div>)
+                if(permissionLoadError.success === undefined) {
+                    return (<div className="centerdiv"><LoadingCircle/></div>)
+                }
             }
         } else {
-            return (<div className="centerdiv"><LoadingCircle/></div>)
+            return <p>You are not authorized to access this resource</p>
         }
     }
 

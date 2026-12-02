@@ -8,6 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.SessionManagementConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -53,7 +54,10 @@ class SecurityConfiguration {
             // Should only create a session if its required, but it considers every endpoint
             // as needing one, so I don't know how it's different
                     httpSecuritySessionManagementConfigurer
-                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED);
+                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                            .sessionFixation((sessionFixation) -> {
+                                sessionFixation.none();
+                            });
                 })
                 // Disables cross site request forgery for all endpoints
                 // This is not the correct solution, but makes testing easier

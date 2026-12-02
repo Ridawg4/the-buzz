@@ -9,6 +9,7 @@ function PermissionListItem({ permissionId, permissionName, permissionDesc, crea
 
     const editItem = () => {
         setEditPermissionId(permissionId);
+        console.log("editing item, setEditPermissionId=" + permissionId);
         editPage(permissionId, permissionName, permissionDesc);
     }
 

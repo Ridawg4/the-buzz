@@ -1,4 +1,4 @@
-import {createContext, useContext, useEffect, useState} from "react";
+import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
 
 const ModerationContext = createContext(null);
@@ -13,7 +13,7 @@ export function ModerationContextProvider({ children }) {
     const [isLoadingPermissionData, setIsLoadingPermissionData] = useState(true);
     const [isLoadingUserData, setIsLoadingUserData] = useState(true);
     const [isLoadingReportData, setIsLoadingReportData] = useState(true);
-    const [editPermissionId, setEditPermissionId] = useState(null);
+    const editPermissionId = useRef(null);
 
     const [ permissionKeys, setPermissionKeys ] = useState([]);
     const [ permissionVals, setPermissionVals ] = useState([]);
@@ -23,24 +23,44 @@ export function ModerationContextProvider({ children }) {
     // const { isModerator, userId } = useUserAuth();
 
     const getPermissions = async () => {
+        if(editPermissionId.current === null || editPermissionId.current === -1) {
             return await fetch("http://localhost:8080/api/v1/permissions", {
                 method: "GET",
                 credentials: "include",
+                redirect: "error"
             }).then((response) => {
-                if(response.status === 200) {
+                console.log("get all permission lists");
+                if (response.status === 200) {
                     return response.json()
                         .then((data) => {
                             setPermissionData(data.permissions)
                             setIsLoadingUserData(false);
                             return {success: true};
                         });
-                } else if(response.status === 403) {
-                    setUserLoadError({success: false,
-                        error: "not authorized"})
-                    return {success: false,
-                        error: "not authorized"};
+                } else if (response.status === 403) {
+                    setUserLoadError({
+                        success: false,
+                        error: "not authorized"
+                    })
+                    return {
+                        success: false,
+                        error: "not authorized"
+                    };
                 }
+            }).catch((error) => {
+                console.log("user not authenticated");
+                setUserLoadError({
+                    success: false,
+                    error: "not authenticated"
+                })
+                return {
+                    success: false,
+                    error: "not authenticated"
+                };
             })
+        } else {
+            return {success: true};
+        }
     }
 
     const getUsers = async () => {
@@ -160,32 +180,13 @@ export function ModerationContextProvider({ children }) {
     }
 
     const getPermissionValues = async (permissionId) => {
-            if(editPermissionId === null) {
+            if(editPermissionId.current === null) {
+                console.log("edit permission id is null");
                 return await fetch("http://localhost:8080/api/v1/permissions/defaults", {
                     method: "GET",
                     credentials: "include",
                 }).then((response) => {
-                    return response.json().then((data) => {
-                        let permissionData = JSON.parse(data.permission).permission_data
-                        let defaultPermissionData = JSON.parse(data.default_permissions)
-
-                        setPermissionKeys(Object.keys(permissionData))
-                        setPermissionVals(Object.values(permissionData))
-
-                        setAllPermissionKeys(Object.keys(defaultPermissionData))
-                        setAllPermissionVals(Object.values(defaultPermissionData))
-
-                        setIsLoadingAllPermissionValues(false)
-
-                        return {success: true};
-                    })
-                })
-            } else {
-                if(permissionId !== null && permissionId !== undefined) {
-                    return await fetch("http://localhost:8080/api/v1/permissions/defaults?permissionId=" + permissionId, {
-                        method: "GET",
-                        credentials: "include",
-                    }).then((response) => {
+                    if(response.status === 200) {
                         return response.json().then((data) => {
                             let permissionData = JSON.parse(data.permission).permission_data
                             let defaultPermissionData = JSON.parse(data.default_permissions)
@@ -200,27 +201,39 @@ export function ModerationContextProvider({ children }) {
 
                             return {success: true};
                         })
-                    })
-                }
-                return await fetch("http://localhost:8080/api/v1/permissions/defaults?permissionId=" + editPermissionId, {
-                    method: "GET",
-                    credentials: "include",
-                }).then((response) => {
-                    return response.json().then((data) => {
-                        let permissionData = JSON.parse(data.permission).permission_data
-                        let defaultPermissionData = JSON.parse(data.default_permissions)
-
-                        setPermissionKeys(Object.keys(permissionData))
-                        setPermissionVals(Object.values(permissionData))
-
-                        setAllPermissionKeys(Object.keys(defaultPermissionData))
-                        setAllPermissionVals(Object.values(defaultPermissionData))
-
-                        setIsLoadingAllPermissionValues(false)
-
-                        return {success: true};
-                    })
+                    } else if (response.status === 403  || response.status === 401) {
+                        return {success: false, error: "not authorized"};
+                    }
                 })
+            } else {
+                if(permissionId !== null && permissionId !== undefined) {
+                    return await fetch("http://localhost:8080/api/v1/permissions/defaults?permissionId=" + permissionId, {
+                        method: "GET",
+                        credentials: "include",
+                    }).then((response) => {
+                        if(response.status === 200) {
+                        return response.json().then((data) => {
+                            let permissionData = JSON.parse(data.permission).permission_data
+                            let defaultPermissionData = JSON.parse(data.default_permissions)
+                            console.log(permissionData)
+
+                            setPermissionKeys(Object.keys(permissionData))
+                            setPermissionVals(Object.values(permissionData))
+
+                            setAllPermissionKeys(Object.keys(defaultPermissionData))
+                            setAllPermissionVals(Object.values(defaultPermissionData))
+
+                            setIsLoadingAllPermissionValues(false)
+
+                            return {success: true};
+                        })
+                        } else if (response.status === 403 || response.status === 401) {
+                            return {success: false, error: "not authorized"};
+                        }
+                    })
+                } else {
+                    return {success: false, error: "permissionId is null or undefined"};
+                }
             }
     }
 
@@ -236,7 +249,7 @@ export function ModerationContextProvider({ children }) {
                     setIsLoadingAllPermissionValues(false)
                 }
             } else {
-                // setPermissionLoadError({success: false, error: "forbidden"})
+                setPermissionLoadError({success: false, error: "forbidden"})
             }}, 5000)
 
         if (location.pathname === "/admin/permissions") {
@@ -293,7 +306,11 @@ export function ModerationContextProvider({ children }) {
             clearInterval(permissionValuesInterval);
             clearTimeout(timeoutInterval);
         };
-    }, [reportData])
+    }, [reportData, editPermissionId])
+
+    const setEditPermissionId = (permissionId) => {
+        editPermissionId.current = permissionId;
+    }
 
     return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, getPermissionValues }} >
         {children}
