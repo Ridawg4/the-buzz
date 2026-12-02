@@ -10,6 +10,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/comment")
 public class CommentController {
@@ -75,5 +78,11 @@ public class CommentController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    // Get all comments
+    @GetMapping("/get-all-comments")
+    public List<Map<String, Object>> getAllComments() {
+        return commentService.getAllComments();
     }
 }
