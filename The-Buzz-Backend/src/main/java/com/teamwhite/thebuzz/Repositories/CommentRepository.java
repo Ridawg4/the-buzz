@@ -75,9 +75,11 @@ public class CommentRepository {
         String sql = """
             SELECT *
             FROM development.comments
-            WHERE user_id = UUID_TO_BIN(?)
+            WHERE user_id = ?
             """;
 
-        return jdbcTemplate.queryForList(sql, userId);
+        byte[] binaryUserId = java.util.Base64.getDecoder().decode(userId);
+
+        return jdbcTemplate.queryForList(sql, binaryUserId);
     }
 }
