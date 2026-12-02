@@ -3,6 +3,9 @@ package com.teamwhite.thebuzz.Services;
 import com.teamwhite.thebuzz.Repositories.CommentRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
+
 @Service
 public class CommentService {
 
@@ -47,5 +50,20 @@ public class CommentService {
             commentId,
             userId
         ) > 0;
+    }
+
+    // Get all comments
+    public List<Map<String, Object>> getAllComments() {
+        return commentRepository.getAllComments();
+    }
+
+    // Get comments by post ID
+    public List<Map<String, Object>> getCommentsByPostId(int postId) {
+        return commentRepository.getCommentsByPostId(postId);
+    }
+
+    // Get comments by user ID
+    public List<Map<String, Object>> getCommentsByUserId(String userId) {
+        return commentRepository.getCommentsByUserId(userId);
     }
 }
