@@ -312,7 +312,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, getPermissionValues }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, getPermissionValues, setAllPermissionVals }} >
         {children}
     </ModerationContext.Provider>);
 }

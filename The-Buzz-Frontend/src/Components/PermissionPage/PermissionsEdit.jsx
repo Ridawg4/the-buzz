@@ -1,17 +1,18 @@
 import PermissionEditBox from "./PermissionEditBox.jsx";
-import {useContext, useEffect, useState} from "react";
+import {useRef, useContext, useEffect, useState} from "react";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 
 function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEditing, isNew = false} ) {
-    const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
-    const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues} = useModeration();
+    const editedPermissions = useRef([]);
+    const [editedPermission, setEditedPermission] = useState([]);
+    const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setAllPermissionVals} = useModeration();
 
     const submitChanges = () => {
         const permissions = {};
         const permissionObject = {};
 
         for(let i = 0; i < permissionKeys.length; i++) {
-            permissions[permissionKeys[i]] = retrievedPermissions[i]
+            permissions[permissionKeys[i]] = editedPermission[i]
         }
         permissionObject.permission_id = permissionId
         permissionObject.permission_data = permissions
@@ -20,7 +21,6 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
         form.append("permissionObject", JSON.stringify(permissionObject))
         form.append("permissionName", document.getElementById("permission-name-input").value)
         form.append("permissionDesc", document.getElementById("permission-description-input").value)
-
         fetch("http://localhost:8080/api/v1/permissions/update-permission-group", {
             method: "POST",
             credentials: "include",
@@ -32,9 +32,11 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
         })
     }
 
-    // useEffect(() => {
-    //     setRetrievedPermissions([...permissionVals]);
-    // }, [isLoadingAllPermissionValues, permissionVals]);
+    const setNewSetOfPermissionValues = (newValues, indexOfKey) => {
+        setEditedPermission(newValues);
+        console.log(newValues);
+    }
+
 
     // @TODO Make getting all permission entries, this current file for editing those, setting default
     // permission groups, and creating permission entries
@@ -52,7 +54,10 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
                         <input type="text" defaultValue={permissionDesc} id="permission-description-input" />
                     </label>
                     {permissionKeys.map((key, index) => (
-                        <PermissionEditBox keyName={key} key={key} value={permissionVals[index]} allKeys = {Array.from(allPermissionKeys)} allVals = {Array.from(allPermissionVals)} setValue={setRetrievedPermissions} />
+                        ((editedPermission === undefined || editedPermission.length === 0)) ?
+                        <PermissionEditBox keyName={key} key={key} value={permissionVals[index]} allKeys = {Array.from(allPermissionKeys)} allVals = {Array.from(allPermissionVals)} updatedPermissions={editedPermission} setValue={setNewSetOfPermissionValues} />
+                            :
+                            <PermissionEditBox keyName={key} key={key} value={editedPermission[index]} allKeys = {Array.from(allPermissionKeys)} allVals = {Array.from(allPermissionVals)} updatedPermissions={editedPermission} setValue={setNewSetOfPermissionValues} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitChanges}>Save Permissions</button>

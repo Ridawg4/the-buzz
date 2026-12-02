@@ -20,6 +20,8 @@ import ReportsList from "./pages/Moderation/ReportsList.jsx";
 
 import {ModerationContextProvider} from "./Contexts/ModerationContext.jsx";
 import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
+import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
+import DjAdmin from "./pages/DjAdmin.jsx";
 
 function App() {
 
@@ -91,6 +93,13 @@ function App() {
                             <ModerationContextProvider>
                                 <Admin />
                             </ModerationContextProvider>
+                        } />
+
+                        {/* Administration page */}
+                        <Route path="/admin/djs" element={
+                            <DjActionsContextProvider>
+                                <DjAdmin />
+                            </DjActionsContextProvider>
                         } />
 
                         {/* Permissions page */}

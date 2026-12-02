@@ -13,12 +13,6 @@ function Home() {
         <span>YOUR MUSIC. YOUR STATION.</span>
       </section>
 
-      <section id="listen" className="radio-player">
-        <h2>Listen Live</h2>
-        <p>WSBU 88.3 FM</p>
-
-      </section>
-
       <section id="schedule" className="content-section">
         <h2>Upcoming Shows</h2>
         <p>Check out our radio schedule!</p>

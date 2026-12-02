@@ -5,7 +5,8 @@ const PermissionEditBox = memo(function PermissionEditBox({
                                                               value,
                                                               allKeys,
                                                               allVals,
-                                                              setValue
+                                                              setValue,
+                                                              updatedPermissions
                                                           }) {
 
     const updatePermission = () => {
@@ -20,7 +21,7 @@ const PermissionEditBox = memo(function PermissionEditBox({
         let currSelectBox = document.getElementById(keyName);
 
         updateFullValArray[indexOfKey] = currSelectBox.value;
-        setValue(updateFullValArray);
+        setValue(updateFullValArray, indexOfKey);
         console.log(updateFullValArray);
     }
 
@@ -31,14 +32,15 @@ const PermissionEditBox = memo(function PermissionEditBox({
 
         if (indexOfKey === -1) return [];
 
-        return allVals[indexOfKey].map((permission) => (
-            <option
-                key={`${keyName}-${permission}`}
-                value={permission}
-            >
-                {permission}
-            </option>
-        ));
+        console.log(value)
+            return allVals[indexOfKey].map((permission) => (
+                <option
+                    key={`${keyName}-${permission}`}
+                    value={permission}
+                >
+                    {permission}
+                </option>
+            ));
     }, [keyName, indexOfKey, allVals]);
 
     return (

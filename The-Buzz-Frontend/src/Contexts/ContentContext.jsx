@@ -11,7 +11,9 @@ export function ContentContextProvider({ children }) {
     // const { isModerator, userId } = useUserAuth();
 
     const fetchShowAudio = (showId) => {
-        setUrlToPlay("http://localhost:8080/api/v1/content/audio/live")
+        if(showId === null || showId === undefined) {
+            setUrlToPlay("http://localhost:8080/api/v1/content/audio/live")
+        }
     }
 
 
