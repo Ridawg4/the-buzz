@@ -39,7 +39,6 @@ export function DjActionsContextProvider({ children }) {
                 }
             })
         }
-        console.log(userId);
     }
 
     useEffect(() => {

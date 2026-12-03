@@ -81,12 +81,9 @@ function AudioPlayer() {
             } else {
                 return (<div className="audio-progress-container-shrunk">
 
-                    <progress className="audio-progress"
-                              value={audioCurrTime}
-                              max={audioLength}
-                              aria-label="Playback progress"
-                    >
-                    </progress>
+                    <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
+                           type="range" onMouseUp={scrubAudio} max={audioLength}
+                           minLength={0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
                         <span id="audio-curr-time">{audioCurrTime}</span>

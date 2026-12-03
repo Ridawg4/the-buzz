@@ -4,6 +4,8 @@ import LoadingCircle from "../Components/LoadingCircle.jsx";
 import DjCreateProfile from "../Components/DjAdminPage/DjCreateProfile.jsx";
 import Navbar from "../Components/Navigation/Navbar.jsx";
 import {useUserAuth} from "../Contexts/UserContext.jsx";
+import DjActionsList from "../Components/DjAdminPage/DjActionsList.jsx";
+import DjActionsListItem from "../Components/DjAdminPage/DjActionsListItem.jsx";
 
 function DjAdmin() {
     // const [loading, setLoading] = useState(true);
@@ -16,7 +18,12 @@ function DjAdmin() {
             return (<LoadingCircle />)
         } else {
             if(djProfileExists) {
-                return (<p>account exists</p>)
+                return (
+                    <div className="actions-page">
+                        <DjActionsList>
+                            <DjActionsListItem actionName="Shows" />
+                        </DjActionsList>
+                    </div>)
             } else {
                 return (<DjCreateProfile />)
             }
