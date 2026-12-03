@@ -6,23 +6,56 @@ import Navbar from "../Components/Navigation/Navbar.jsx";
 import {useUserAuth} from "../Contexts/UserContext.jsx";
 import DjActionsList from "../Components/DjAdminPage/DjActionsList.jsx";
 import DjActionsListItem from "../Components/DjAdminPage/DjActionsListItem.jsx";
+import "../pages/css/djAdminPage.css"
+import djTurntableIcon from "../assets/djTurntableIcon.svg";
+import ShowListModal from "../Components/DjAdminPage/ShowListModal.jsx";
 
 function DjAdmin() {
     // const [loading, setLoading] = useState(true);
     const { loadingDjProfileStatus, djProfileExists } = useDjActions();
+    const [isActionListHidden, setIsActionListHidden] = useState("");
+    const [djPageModalSelected, setDjPageModalSelected] = useState("none");
     const { userId } = useUserAuth();
+
+    const  setHiddenActionList = () => {
+        if(isActionListHidden === "") {
+            setIsActionListHidden("hidden");
+        } else {
+            setIsActionListHidden("");
+        }
+    }
+
+    const selectDjActionModal = () => {
+        if(djPageModalSelected === "none") {
+            return (<div className="action-widget"></div>)
+        }
+        if(djPageModalSelected === "shows") {
+            return (<ShowListModal />)
+        }
+        if(djPageModalSelected === "dj-profile") {
+            return (<div className="action-widget"></div>)
+        }
+    }
 
 
     const isLoading = () => {
         if(loadingDjProfileStatus) {
-            return (<LoadingCircle />)
+            return (<div className="centerdiv"><LoadingCircle /></div>)
         } else {
             if(djProfileExists) {
                 return (
                     <div className="actions-page">
-                        <DjActionsList>
-                            <DjActionsListItem actionName="Shows" />
+                        <DjActionsList setIsHidden={setHiddenActionList} additionalClassName={isActionListHidden}>
+                            <DjActionsListItem ident="shows" actionName="Shows" actionImg={djTurntableIcon}
+                                               additionalClassName={isActionListHidden}
+                                               setActiveModal={setDjPageModalSelected}
+                                               selectedItem={djPageModalSelected}/>
+                            <DjActionsListItem actionName="DJ Profile" actionImg={djTurntableIcon}
+                                               additionalClassName={isActionListHidden}
+                                               setActiveModal={setDjPageModalSelected}
+                                               ident="dj-profile" selectedItem={djPageModalSelected}/>
                         </DjActionsList>
+                        {selectDjActionModal()}
                     </div>)
             } else {
                 return (<DjCreateProfile />)
