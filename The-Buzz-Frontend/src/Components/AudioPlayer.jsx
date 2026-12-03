@@ -12,18 +12,21 @@ function AudioPlayer() {
     const { urlToPlay } = useContent()
     const [isExpanded, setIsExpanded] = useState(true);
     const audioBarRef = useRef(null);
-    const previousTimeStamp = useRef(-1);
+    const scrubbableProgressInput = useRef(null);
+    const [audioLength, setAudioLength] = useState(-1);
+    const [audioCurrTime, setAudioCurrTime] = useState(-2);
+    const scrubbingAudioRef = useRef(false);
+    const isLoading = useRef(true);
 
     const playAudio = () => {
-        let audioBlock = document.getElementById("audio-player");
-
+        let audioBlock = audioBarRef.current;
         setPlayButtonIcon(pauseIcon)
         audioBlock.play()
         setIsPlaying(true)
     }
 
     const pauseAudio = () => {
-        let audioBlock = document.getElementById("audio-player");
+        let audioBlock = audioBarRef.current;
 
         setPlayButtonIcon(playIcon)
         audioBlock.pause()
@@ -42,41 +45,52 @@ function AudioPlayer() {
 
     })
 
+    const scrubAudio = (event) => {
+        // event.preventDefault()
+        console.log(scrubbableProgressInput.current.value)
+        // setAudioCurrTime(scrubbableProgressInput.current.value)
+        scrubbingAudioRef.current = false;
+        audioBarRef.current.fastSeek(scrubbableProgressInput.current.value)
+    }
+
+    const scrubbingDown = () => {
+        scrubbingAudioRef.current = true;
+    }
+
     const isStreamLive = () => {
         if(isExpanded) {
-            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(!urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
                 return null
             } else {
                 return (<div className="audio-progress-container">
 
-                    <progress className="audio-progress"
-                              value={audioBarRef.current}
-                              max="100"
-                              aria-label="Playback progress">
-                    </progress>
+                        <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
+                               type="range" onMouseUp={scrubAudio} max={audioLength}
+                               minLength={0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
-                        <span id="audio-curr-time">100</span>
-                        <span id="audio-length">{5}</span>
-                    </div>
+                    <span id="audio-curr-time">{audioCurrTime}</span>
+                    <span id="audio-length">{audioLength}</span>
+                </div>
 
-                </div>)
+            </div>)
             }
         } else {
-            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(!urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
                 return null
             } else {
                 return (<div className="audio-progress-container-shrunk">
 
                     <progress className="audio-progress"
-                              value={audioBarRef.current}
-                              max="100"
-                              aria-label="Playback progress">
+                              value={audioCurrTime}
+                              max={audioLength}
+                              aria-label="Playback progress"
+                    >
                     </progress>
 
                     <div className="audio-timestamps">
-                        <span id="audio-curr-time">100</span>
-                        <span id="audio-length">{5}</span>
+                        <span id="audio-curr-time">{audioCurrTime}</span>
+                        <span id="audio-length">{audioLength}</span>
                     </div>
 
                 </div>)
@@ -85,8 +99,13 @@ function AudioPlayer() {
     }
 
     const updateTime = (event) => {
-        console.log("updateTime", event.timeStamp)
+        setAudioCurrTime(Math.trunc(audioBarRef.current.currentTime))
         // let audioTime = document.getElementById("audio-curr-time")
+        if(!scrubbingAudioRef.current) {
+            scrubbableProgressInput.current.value = audioCurrTime
+
+            console.log("updating audio progress")
+        }
 
         // audioTime.innerText = audioBarRef.current.currentTime
     }
@@ -107,6 +126,14 @@ function AudioPlayer() {
         }
     }
 
+    const loadAudio = (event) => {
+        let audioBlock = audioBarRef.current;
+        console.log(event)
+        setAudioLength(audioBlock.duration);
+        setAudioCurrTime(0);
+        isLoading.current = false;
+    }
+
     const showHideAudioControls = () => {
         let audioControlBar = document.getElementById("audio-player-div");
 
@@ -114,7 +141,7 @@ function AudioPlayer() {
     }
 
     const audioPlayerComponent = () => {
-        return (<audio onPlay={playAudio} onPause={pauseAudio} ref={audioBarRef} id="audio-player" onTimeUpdate={updateTime} src={urlToPlay} controls={false}></audio>)
+        return (<audio onCanPlay={loadAudio} onPlay={playAudio} onPause={pauseAudio} ref={audioBarRef} id="audio-player" onTimeUpdate={updateTime} src={urlToPlay} controls={false}></audio>)
     }
 
 
@@ -122,7 +149,7 @@ function AudioPlayer() {
         return (
             <div id="audio-player-div-expanded">
                 {audioPlayerComponent()}
-                <button className="audio-player-play-button" onClick={togglePlay}>
+                <button disabled={isLoading.current} className="audio-player-play-button" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
                 {getEpisodeDetails()}
@@ -135,7 +162,7 @@ function AudioPlayer() {
         return (
             <div id="audio-player-div-shrunk">
                 {audioPlayerComponent()}
-                <button className="audio-player-play-button-shrunk" onClick={togglePlay}>
+                <button disabled={isLoading.current} className="audio-player-play-button-shrunk" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
                 {getEpisodeDetails()}

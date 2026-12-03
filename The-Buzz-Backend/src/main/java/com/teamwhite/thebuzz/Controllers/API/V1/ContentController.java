@@ -140,7 +140,7 @@ public class ContentController {
 
         // Creates the Optional<T> received from local storage
         Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(
-                ResourcePaths.TEMP_DIRECTORY + resource + ResourcePaths.SEPARATOR
+                ResourcePaths.EPISODES_DIRECTORY + resource + ResourcePaths.SEPARATOR
                         + "Segments" + ResourcePaths.SEPARATOR, filename);
 
         if(resourceOptional.isPresent()) {
