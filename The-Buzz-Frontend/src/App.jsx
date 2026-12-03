@@ -22,6 +22,7 @@ import {ModerationContextProvider} from "./Contexts/ModerationContext.jsx";
 import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
 import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
 import DjAdmin from "./pages/DjAdmin.jsx";
+import AudioPlayer from "./Components/AudioPlayer.jsx";
 
 function App() {
 
@@ -63,6 +64,7 @@ function App() {
                         <Route path="/" element={
                             <ContentContextProvider>
                                 <Home />
+                                <AudioPlayer />
                             </ContentContextProvider>
                         } />
 
@@ -70,6 +72,7 @@ function App() {
                         <Route path="/djs" element={
                             <ContentContextProvider>
                                 <DJs />
+                                <AudioPlayer />
                             </ContentContextProvider>
                         } />
 
@@ -77,6 +80,7 @@ function App() {
                         <Route path="/shows" element={
                             <ContentContextProvider>
                                 <Shows />
+                                <AudioPlayer />
                             </ContentContextProvider>
                         } />
 

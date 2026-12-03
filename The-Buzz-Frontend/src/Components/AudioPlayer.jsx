@@ -84,8 +84,8 @@ function AudioPlayer() {
         }
     }
 
-    const updateTime = () => {
-        console.log("updateTime", event)
+    const updateTime = (event) => {
+        console.log("updateTime", event.timeStamp)
         // let audioTime = document.getElementById("audio-curr-time")
 
         // audioTime.innerText = audioBarRef.current.currentTime
