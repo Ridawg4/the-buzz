@@ -4,14 +4,19 @@ import com.teamwhite.thebuzz.Repositories.ShowRepository;
 import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.Show;
 
+import jakarta.json.Json;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonArrayBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.sql.Time;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.Executors;
+import java.util.logging.Logger;
 
 /**
  * Service for creating, modifying, deleting,
@@ -40,7 +45,11 @@ public class ShowService {
 
         // New shows are visible by default
 
-        showRepository.save(show);
+        try {
+            showRepository.save(show);
+        } catch (Exception e) {
+            Logger.getGlobal().info("Saving failed");
+        }
 
         Executors.defaultThreadFactory().newThread(() ->  {
                 episodeService.createEpisode(show.getShowId(), show.getTitle());
@@ -189,7 +198,7 @@ public class ShowService {
      * Retrieves a specific radio show by its ownerID.
      */
     @Transactional(readOnly = true)
-    public Show getShowByUserId(UUID userId) {
+    public JsonArray getShowsByUserId(UUID userId) {
 
         if (userId == null) {
             throw new IllegalArgumentException(
@@ -209,16 +218,22 @@ public class ShowService {
             return null;
         }
 
-        if(results.size() > 1) {
-            throw new IllegalStateException("User owns more than one show");
+        Show[] shows = new Show[results.size()];
+
+        for(int i = 0; i < shows.length; i++) {
+            Object[] currShow = results.get(i);
+
+            shows[i] = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
+                    (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalTime) currShow[4],
+                    (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7]);
         }
-        Object[] currShow = results.get(0);
 
-        Show retreivedShow = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
-                (String) currShow[2], UUID.fromString((String) currShow[3]), (Time) currShow[4],
-                (Time) currShow[5], (int) currShow[6], (boolean) currShow[7]);
+        JsonArrayBuilder arrBuilder = Json.createArrayBuilder();
+        for(Show show : shows) {
+            arrBuilder.add(show.asJsonObject());
+        }
 
-        return retreivedShow;
+        return arrBuilder.build();
     }
 
     /**

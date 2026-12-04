@@ -4,18 +4,17 @@ import LoadingCircle from "../LoadingCircle.jsx";
 import CreateShow from "./CreateShow.jsx";
 
 function ShowListModal() {
-    const {loadUserDjShows, createShow} = useDjActions()
-    const [ownedShows, setOwnedShows] = useState([])
+    const {loadUserDjShows, createShow, showsOwned} = useDjActions()
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
         let ownedShowsTimeout = setTimeout(() => {
             let result = loadUserDjShows()
-            if(result.success) {
-                setOwnedShows(result.shows);
-            }
-            console.log(ownedShows);
-            setIsLoading(false)
+            result.then((result) => {
+                if(result.success) {
+                    setIsLoading(false)
+                }
+            })
         }, 5000)
 
         return () => clearTimeout(ownedShowsTimeout)
@@ -44,7 +43,7 @@ function ShowListModal() {
         </div>)
     }
     return (<div className="action-widget center-children-vertical">
-        {(ownedShows.length > 0) ? <p>Shows exist</p> : <CreateShow createShow={createShowListing} />}
+        {(showsOwned.length > 0) ? <p>Shows exist</p> : <CreateShow createShow={createShowListing} />}
     </div>)
 }
 

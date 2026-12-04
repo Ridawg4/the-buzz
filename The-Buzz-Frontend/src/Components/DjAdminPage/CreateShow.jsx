@@ -5,8 +5,8 @@ function CreateShow({createShow}) {
         let showName = document.getElementById("showName").value;
         let showDesc = document.getElementById("showDesc").value;
         let showWeekDate = document.getElementById("showWeekDate").value;
-        let showStartTime = document.getElementById("showStartTime").value;
-        let showEndTime = document.getElementById("showEndTime").value;
+        let showStartTime = document.getElementById("showStartTime").value + ":00";
+        let showEndTime = document.getElementById("showEndTime").value + ":00";
 
         let showObject = {name: showName, desc: showDesc, weekDate: showWeekDate,
             startTime: showStartTime, endTime: showEndTime};
@@ -21,7 +21,7 @@ function CreateShow({createShow}) {
                     <input id="showName" type="text" placeholder="Show name"></input>
                 </div>
                 <div className="show-form-input">
-                    <label htmlFor="showDesc">Show Name</label>
+                    <label htmlFor="showDesc">Show Description</label>
                     <textarea id="showDesc" placeholder="Show description"></textarea>
                 </div>
                 <div className="show-form-input">

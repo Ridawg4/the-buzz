@@ -18,7 +18,7 @@ public interface ShowRepository extends CrudRepository<Show, UUID> {
      */
     boolean existsByDjId(UUID djId);
 
-    @Query(value="SELECT * FROM shows WHERE dj_id = UUID_TO_BIN(?1)", nativeQuery = true)
+    @Query(value="SELECT BIN_TO_UUID(show_id), title, description, BIN_TO_UUID(dj_id), start_time, end_time, show_date, is_visible FROM shows WHERE dj_id = UUID_TO_BIN(?1)", nativeQuery = true)
     public List<Object[]> getShowByDjId(String djId);
 
 

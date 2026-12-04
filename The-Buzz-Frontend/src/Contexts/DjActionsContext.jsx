@@ -47,13 +47,14 @@ export function DjActionsContextProvider({ children }) {
             credentials: 'include',
         }).then(result => {
             if(result.status === 404) {
+                setShowsOwned([]);
                 return {success: true,
                 shows: []};
             } else {
                 return result.json().then((json) => {
-                    console.log(json);
+                    setShowsOwned(json);
                     return {success: true,
-                        shows: []};
+                        shows: json};
                 })
             }
         }).catch((error) => {
@@ -102,7 +103,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, loadUserDjDetails])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned }} >
         {children}
     </DjActionsContent.Provider>);
 }

@@ -5,8 +5,12 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -49,13 +53,13 @@ public class Show {
     public Show() {}
 
     public Show(UUID showId, String title, String description, UUID djId,
-                Time startTime, Time endTime, int showDate, boolean isVisible) {
+                LocalTime startTime, LocalTime endTime, short showDate, boolean isVisible) {
         this.showId = showId;
         this.title = title;
         this.description = description;
         this.djId = djId;
-        this.startTime = startTime;
-        this.endTime = endTime;
+        this.startTime = Time.valueOf(startTime);
+        this.endTime = Time.valueOf(endTime);
         this.showDate = showDate;
         this.isVisible = isVisible;
     }
@@ -134,5 +138,22 @@ public class Show {
 
     public void setIsVisible(Boolean isVisible) {
         this.isVisible = isVisible;
+    }
+
+    public JsonObject asJsonObject() {
+        JsonObjectBuilder builder = Json.createObjectBuilder();
+
+        if(isVisible) {
+            return builder.add("showId", showId.toString())
+                    .add("title", title)
+                    .add("description", description)
+                    .add("djId", djId.toString())
+                    .add("startTime", startTime.toString())
+                    .add("endTime", endTime.toString())
+                    .add("showWeekDay", showDate)
+                    .build();
+        } else {
+            return null;
+        }
     }
 }

@@ -19,7 +19,7 @@ public interface EpisodeRepository extends CrudRepository<Episode, UUID> {
     @Transactional
     @Modifying
     @Query(value="INSERT INTO episodes VALUES (UUID_TO_BIN(?1), UUID_TO_BIN(?2), ?3, ?4)", nativeQuery=true)
-    public List<Object[]> createEpisode(String episodeId, String showId, String showAudioFolderPath, String episodeDetailsJsonString);
+    public void createEpisode(String episodeId, String showId, String showAudioFolderPath, String episodeDetailsJsonString);
 
     @Transactional
     @Modifying

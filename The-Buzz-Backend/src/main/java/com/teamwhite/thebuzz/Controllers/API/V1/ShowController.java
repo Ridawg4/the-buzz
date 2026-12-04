@@ -10,15 +10,18 @@ import com.teamwhite.thebuzz.model.SessionPermissions;
 import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Resources.PermissionNames;
 
+import jakarta.json.JsonArray;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.Date;
 import java.sql.Time;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
  * Controller for creating, modifying, deleting,
@@ -92,16 +95,16 @@ public class ShowController {
      * Retrieves a specific radio show by its ID.
      */
     @GetMapping("/owned-shows")
-    public ResponseEntity<Show> getShowByUserId(
+    public ResponseEntity<String> getShowByUserId(
             @RequestParam UUID userId) {
 
-        Show show = showService.getShowByUserId(userId);
+        JsonArray shows = showService.getShowsByUserId(userId);
 
-        if (show == null) {
+        if (shows == null) {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(show);
+        return ResponseEntity.ok(shows.toString());
     }
 
     /**
@@ -144,7 +147,7 @@ public class ShowController {
                     .body("You do not have permission to create show listings.");
         }
 
-        try {
+
             Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
 
             if(potentialDjProfile.isEmpty()) {
@@ -152,16 +155,23 @@ public class ShowController {
                         .status(HttpStatus.BAD_REQUEST)
                         .body("You do not have a DJ profile to create this show under");
             }
+        Show newShow;
+            try {
+                newShow = new Show(showName, showDesc, potentialDjProfile.get().getDjId(),
+                        Time.valueOf(showStartTime), Time.valueOf(showEndTime), Date.valueOf(showWeekDate).toLocalDate().getDayOfWeek().getValue());
+            } catch(Exception e) {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Failed to create show. Reason: " + e.getMessage());
+            }
 
-            Show newShow = new Show(showName, showDesc, potentialDjProfile.get().getDjId(),
-                    Time.valueOf(showStartTime), Time.valueOf(showEndTime), Integer.parseInt(showWeekDate));
-
+        try {
             boolean created = showService.createShow(newShow);
 
             if (!created) {
                 return ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("Failed to create show.");
+                        .body("Failed to create show. Reason: Show was not persisted to storage");
             }
 
             return ResponseEntity
