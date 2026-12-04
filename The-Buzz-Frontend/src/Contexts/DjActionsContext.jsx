@@ -7,6 +7,7 @@ export function DjActionsContextProvider({ children }) {
     const { userId } = useUserAuth();
     const [djProfileExists, setDjProfileExists] = useState(false);
     const [loadingDjProfileStatus, setLoadingDjProfileStatus] = useState(true);
+    const [showsOwned, setShowsOwned] = useState([]);
 
     const submitCreateDjProfileRequest = async (form) => {
         let formData = new FormData();
@@ -41,6 +42,25 @@ export function DjActionsContextProvider({ children }) {
         }
     }
 
+    const loadUserDjShows = async () => {
+        return await fetch("http://localhost:8080/api/v1/shows/owned-shows?userId=" + userId, {
+            credentials: 'include',
+        }).then(result => {
+            if(result.status === 404) {
+                return {success: true,
+                shows: []};
+            } else {
+                return result.json().then((json) => {
+                    console.log(json);
+                    return {success: true,
+                        shows: []};
+                })
+            }
+        }).catch((error) => {
+            return {success: false};
+        })
+    }
+
     useEffect(() => {
         let loadUserDjInterval = setInterval(() => {
             if(loadingDjProfileStatus) {
@@ -53,7 +73,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, loadUserDjDetails])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows }} >
         {children}
     </DjActionsContent.Provider>);
 }

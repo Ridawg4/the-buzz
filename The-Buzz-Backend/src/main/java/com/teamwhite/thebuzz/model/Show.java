@@ -3,6 +3,7 @@ package com.teamwhite.thebuzz.model;
 
 import java.sql.Date;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
@@ -44,7 +45,18 @@ public class Show {
     @Column(name = "is_visible")
     private Boolean isVisible = true;
 
-    public Show() {
+    public Show() {}
+
+    public Show(UUID showId, String title, String description, UUID djId,
+                LocalDateTime startTime, LocalDateTime endTime, Date showDate, boolean isVisible) {
+        this.showId = showId;
+        this.title = title;
+        this.description = description;
+        this.djId = djId;
+        this.startTime = Timestamp.valueOf(startTime);
+        this.endTime = Timestamp.valueOf(endTime);
+        this.showDate = showDate;
+        this.isVisible = isVisible;
     }
 
     public UUID getShowId() {

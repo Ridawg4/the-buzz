@@ -83,6 +83,22 @@ public class ShowController {
     }
 
     /**
+     * Retrieves a specific radio show by its ID.
+     */
+    @GetMapping("/owned-shows")
+    public ResponseEntity<Show> getShowByUserId(
+            @RequestParam UUID userId) {
+
+        Show show = showService.getShowByUserId(userId);
+
+        if (show == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(show);
+    }
+
+    /**
      * Retrieves visible shows ordered by
      * their scheduled date and start time.
      */

@@ -1,15 +1,15 @@
 package com.teamwhite.thebuzz.Services;
 
 import com.teamwhite.thebuzz.Repositories.ShowRepository;
+import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.Show;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.sql.Date;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.concurrent.Executors;
 
 /**
@@ -21,11 +21,13 @@ public class ShowService {
 
     private final ShowRepository showRepository;
     private final EpisodeService episodeService;
+    private final DjService djService;
 
     // Constructor connects the service to the repository
-    public ShowService(ShowRepository showRepository, EpisodeService episodeService) {
+    public ShowService(ShowRepository showRepository, EpisodeService episodeService, DjService djService) {
         this.showRepository = showRepository;
         this.episodeService = episodeService;
+        this.djService = djService;
     }
 
     /**
@@ -183,6 +185,42 @@ public class ShowService {
 
         return showRepository.findById(showId)
                 .orElse(null);
+    }
+
+    /**
+     * Retrieves a specific radio show by its ownerID.
+     */
+    @Transactional(readOnly = true)
+    public Show getShowByUserId(UUID userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "Show ID cannot be null"
+            );
+        }
+
+        Optional<DJ> potentialDj = djService.getDJProfileByUserId(userId);
+
+        if(potentialDj.isEmpty()) {
+            return null;
+        }
+
+        List<Object[]> results = showRepository.getShowByDjId(potentialDj.get().getDjId().toString());
+
+        if(results.isEmpty()) {
+            return null;
+        }
+
+        if(results.size() > 1) {
+            throw new IllegalStateException("User owns more than one show");
+        }
+        Object[] currShow = results.get(0);
+
+        Show retreivedShow = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
+                (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalDateTime) currShow[4],
+                (LocalDateTime) currShow[5], (Date) currShow[6], (boolean) currShow[7]);
+
+        return retreivedShow;
     }
 
     /**

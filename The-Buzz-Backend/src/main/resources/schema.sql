@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS  shows (
     start_time TIMESTAMP,
     end_time TIMESTAMP,
     show_date DATE,
+    is_visible BOOLEAN DEFAULT FALSE,
 
     FOREIGN KEY (dj_id)
         REFERENCES djs(dj_id)
