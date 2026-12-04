@@ -2,6 +2,7 @@
 package com.teamwhite.thebuzz.model;
 
 import java.sql.Date;
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -34,13 +35,13 @@ public class Show {
     private UUID djId;
 
     @Column(name = "start_time")
-    private Timestamp startTime;
+    private Time startTime;
 
     @Column(name = "end_time")
-    private Timestamp endTime;
+    private Time endTime;
 
     @Column(name = "show_date")
-    private Date showDate;
+    private int showDate;
 
     @Column(name = "is_visible")
     private Boolean isVisible = true;
@@ -48,13 +49,13 @@ public class Show {
     public Show() {}
 
     public Show(UUID showId, String title, String description, UUID djId,
-                LocalDateTime startTime, LocalDateTime endTime, Date showDate, boolean isVisible) {
+                Time startTime, Time endTime, int showDate, boolean isVisible) {
         this.showId = showId;
         this.title = title;
         this.description = description;
         this.djId = djId;
-        this.startTime = Timestamp.valueOf(startTime);
-        this.endTime = Timestamp.valueOf(endTime);
+        this.startTime = startTime;
+        this.endTime = endTime;
         this.showDate = showDate;
         this.isVisible = isVisible;
     }
@@ -91,27 +92,27 @@ public class Show {
         this.djId = djId;
     }
 
-    public Timestamp getStartTime() {
+    public Time getStartTime() {
         return startTime;
     }
 
-    public void setStartTime(Timestamp startTime) {
+    public void setStartTime(Time startTime) {
         this.startTime = startTime;
     }
 
-    public Timestamp getEndTime() {
+    public Time getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(Timestamp endTime) {
+    public void setEndTime(Time endTime) {
         this.endTime = endTime;
     }
 
-    public Date getShowDate() {
+    public int getShowDate() {
         return showDate;
     }
 
-    public void setShowDate(Date showDate) {
+    public void setShowDate(int showDate) {
         this.showDate = showDate;
     }
 

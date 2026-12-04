@@ -58,9 +58,9 @@ CREATE TABLE IF NOT EXISTS  shows (
     title VARCHAR(255) NOT NULL,
     description VARCHAR(1000),
     dj_id BINARY(16) NOT NULL,
-    start_time TIMESTAMP,
-    end_time TIMESTAMP,
-    show_date DATE,
+    start_time TIME,
+    end_time TIME,
+    show_date SMALLINT,
     is_visible BOOLEAN DEFAULT FALSE,
 
     FOREIGN KEY (dj_id)

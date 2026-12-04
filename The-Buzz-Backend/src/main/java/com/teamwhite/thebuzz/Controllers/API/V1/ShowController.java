@@ -118,6 +118,7 @@ public class ShowController {
             Authentication authentication,
             @RequestBody Show show) {
 
+
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
                 !(authentication.getPrincipal() instanceof BuzzUser)) {

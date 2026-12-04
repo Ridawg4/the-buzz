@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.sql.Time;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.Executors;
@@ -217,8 +218,8 @@ public class ShowService {
         Object[] currShow = results.get(0);
 
         Show retreivedShow = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
-                (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalDateTime) currShow[4],
-                (LocalDateTime) currShow[5], (Date) currShow[6], (boolean) currShow[7]);
+                (String) currShow[2], UUID.fromString((String) currShow[3]), (Time) currShow[4],
+                (Time) currShow[5], (int) currShow[6], (boolean) currShow[7]);
 
         return retreivedShow;
     }
@@ -288,7 +289,7 @@ public class ShowService {
             );
         }
 
-        if (show.getShowDate() == null) {
+        if (show.getShowDate() == -1) {
             throw new IllegalArgumentException(
                 "Show date cannot be null"
             );

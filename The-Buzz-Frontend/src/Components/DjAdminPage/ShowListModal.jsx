@@ -1,6 +1,7 @@
 import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import {useEffect, useState} from "react";
 import LoadingCircle from "../LoadingCircle.jsx";
+import CreateShow from "./CreateShow.jsx";
 
 function ShowListModal() {
     const {loadUserDjShows} = useDjActions()
@@ -26,8 +27,8 @@ function ShowListModal() {
             <LoadingCircle />
         </div>)
     }
-    return (<div className="action-widget">
-        {(ownedShows.length > 0) ? <p>Shows exist</p> : <p>Must create a show</p>}
+    return (<div className="action-widget center-children-vertical">
+        {(ownedShows.length > 0) ? <p>Shows exist</p> : <CreateShow />}
     </div>)
 }
 
