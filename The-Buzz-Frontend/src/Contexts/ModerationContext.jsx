@@ -179,78 +179,11 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
-    const getPermissionValues = async (permissionId) => {
-            if(editPermissionId.current === null) {
-                console.log("edit permission id is null");
-                return await fetch("http://localhost:8080/api/v1/permissions/defaults", {
-                    method: "GET",
-                    credentials: "include",
-                }).then((response) => {
-                    if(response.status === 200) {
-                        return response.json().then((data) => {
-                            let permissionData = JSON.parse(data.permission).permission_data
-                            let defaultPermissionData = JSON.parse(data.default_permissions)
-
-                            setPermissionKeys(Object.keys(permissionData))
-                            setPermissionVals(Object.values(permissionData))
-
-                            setAllPermissionKeys(Object.keys(defaultPermissionData))
-                            setAllPermissionVals(Object.values(defaultPermissionData))
-
-                            setIsLoadingAllPermissionValues(false)
-
-                            return {success: true};
-                        })
-                    } else if (response.status === 403  || response.status === 401) {
-                        return {success: false, error: "not authorized"};
-                    }
-                })
-            } else {
-                if(permissionId !== null && permissionId !== undefined) {
-                    return await fetch("http://localhost:8080/api/v1/permissions/defaults?permissionId=" + permissionId, {
-                        method: "GET",
-                        credentials: "include",
-                    }).then((response) => {
-                        if(response.status === 200) {
-                        return response.json().then((data) => {
-                            let permissionData = JSON.parse(data.permission).permission_data
-                            let defaultPermissionData = JSON.parse(data.default_permissions)
-                            console.log(permissionData)
-
-                            setPermissionKeys(Object.keys(permissionData))
-                            setPermissionVals(Object.values(permissionData))
-
-                            setAllPermissionKeys(Object.keys(defaultPermissionData))
-                            setAllPermissionVals(Object.values(defaultPermissionData))
-
-                            setIsLoadingAllPermissionValues(false)
-
-                            return {success: true};
-                        })
-                        } else if (response.status === 403 || response.status === 401) {
-                            return {success: false, error: "not authorized"};
-                        }
-                    })
-                } else {
-                    return {success: false, error: "permissionId is null or undefined"};
-                }
-            }
-    }
-
     useEffect(() => {
         let permissionDataInterval;
         let userDataInterval;
         let reportDataInterval;
         let permissionValuesInterval;
-        let timeoutInterval = setTimeout(async () => {
-            let data = await getPermissionValues();
-            if (data.success) {
-                if (!isLoadingAllPermissionValues) {
-                    setIsLoadingAllPermissionValues(false)
-                }
-            } else {
-                setPermissionLoadError({success: false, error: "forbidden"})
-            }}, 5000)
 
         if (location.pathname === "/admin/permissions") {
             permissionDataInterval = setInterval(async () => {
@@ -261,16 +194,6 @@ export function ModerationContextProvider({ children }) {
                     setPermissionLoadError({success: false, error: "forbidden"})
                 }
             }, 5000)
-            permissionValuesInterval = setInterval(async () => {
-                let data = await getPermissionValues();
-                if (data.success) {
-                    if (!isLoadingAllPermissionValues) {
-                        setIsLoadingAllPermissionValues(false)
-                    }
-                } else {
-                    // setPermissionLoadError({success: false, error: "forbidden"})
-                }
-            }, 30000)
         }
         if (location.pathname === "/admin/users") {
             permissionDataInterval = setInterval(async () => {
@@ -304,7 +227,6 @@ export function ModerationContextProvider({ children }) {
             clearInterval(userDataInterval);
             clearInterval(reportDataInterval);
             clearInterval(permissionValuesInterval);
-            clearTimeout(timeoutInterval);
         };
     }, [reportData, editPermissionId])
 
@@ -312,7 +234,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, getPermissionValues, setAllPermissionVals }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, setAllPermissionVals }} >
         {children}
     </ModerationContext.Provider>);
 }

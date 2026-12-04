@@ -61,6 +61,35 @@ export function DjActionsContextProvider({ children }) {
         })
     }
 
+    const createShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.name === "" || show.desc === "" || show.weekDate === ""
+            || show.startTime === "" || show.endTime === "") {
+            console.log("show is missing a field");
+        }
+
+        let form = new FormData();
+        form.append("showName", show.name);
+        form.append("showDesc", show.desc);
+        form.append("showWeekDate", show.weekDate);
+        form.append("showStartTime", show.startTime);
+        form.append("showEndTime", show.endTime);
+
+        return await fetch("http://localhost:8080/api/v1/shows/create-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                return {success: true}
+            } else {
+                return {success: false}
+            }
+        })
+    }
+
     useEffect(() => {
         let loadUserDjInterval = setInterval(() => {
             if(loadingDjProfileStatus) {
@@ -73,7 +102,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, loadUserDjDetails])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow }} >
         {children}
     </DjActionsContent.Provider>);
 }

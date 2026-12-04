@@ -38,10 +38,7 @@ public class ShowService {
 
         validateShow(show);
 
-        show.setShowId(UUID.randomUUID());
-
         // New shows are visible by default
-        show.setIsVisible(true);
 
         showRepository.save(show);
 

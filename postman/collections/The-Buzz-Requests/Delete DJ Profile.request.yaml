@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/v1/dj/delete-dj-profile
+method: DELETE
+order: 4502961960694456

@@ -23,7 +23,6 @@ function PermissionList() {
         setPemissionEditingName(permissionName)
         setPemissionEditingDesc(permissionDesc)
         setEditPermissionId(permissionId);
-        getPermissionValues(permissionId);
         console.log("In permission list: " + permissionId)
         setIsEditing(permissionId)
     }

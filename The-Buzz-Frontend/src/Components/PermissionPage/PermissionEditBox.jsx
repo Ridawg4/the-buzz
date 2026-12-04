@@ -1,47 +1,31 @@
-import { memo, useMemo } from "react";
+import {useState} from "react";
 
-const PermissionEditBox = memo(function PermissionEditBox({
-                                                              keyName,
-                                                              value,
-                                                              allKeys,
-                                                              allVals,
-                                                              setValue,
-                                                              updatedPermissions
-                                                          }) {
+function PermissionEditBox({ keyName, value, allKeys, allVals}) {
+    const [isLoading, setIsLoading] = useState(true);
+    const [options, setOptions] = useState([]);
 
-    const updatePermission = () => {
-        const selectBox = document.getElementsByClassName("permissionSelectBox");
-        let updateFullValArray = [];
+    const optionsList = () => {
+        const indexOfKey = allKeys.indexOf(keyName);
 
-        for(const currSelectBox of selectBox) {
-            updateFullValArray.push(currSelectBox.value);
-        }
+        // if (indexOfKey === -1) return [];
 
-        let indexOfKey = allKeys.indexOf(keyName);
-        let currSelectBox = document.getElementById(keyName);
+        if(isLoading) {
+            console.log("Regenerating options for:", keyName);
+            setIsLoading(false)
+            console.log(allVals[indexOfKey])
 
-        updateFullValArray[indexOfKey] = currSelectBox.value;
-        setValue(updateFullValArray, indexOfKey);
-        console.log(updateFullValArray);
-    }
-
-    const indexOfKey = allKeys.indexOf(keyName);
-
-    const permissionOptions = useMemo(() => {
-        console.log("Regenerating options for:", keyName);
-
-        if (indexOfKey === -1) return [];
-
-        console.log(value)
-            return allVals[indexOfKey].map((permission) => (
+            setOptions(allVals[indexOfKey].map((value) => (
                 <option
-                    key={`${keyName}-${permission}`}
-                    value={permission}
+                    key={keyName + "-" + value}
+                    value={value}
                 >
-                    {permission}
+                    {value}
                 </option>
-            ));
-    }, [keyName, indexOfKey, allVals]);
+            )));
+        } else {
+            return (options)
+        }
+    };
 
     return (
         <div>
@@ -50,13 +34,12 @@ const PermissionEditBox = memo(function PermissionEditBox({
             <select
                 id={keyName}
                 className="permissionSelectBox"
-                value={value}
-                onChange={updatePermission}
+                defaultValue={value}
             >
-                {permissionOptions}
+                {optionsList()}
             </select>
         </div>
     );
-});
+};
 
 export default PermissionEditBox;

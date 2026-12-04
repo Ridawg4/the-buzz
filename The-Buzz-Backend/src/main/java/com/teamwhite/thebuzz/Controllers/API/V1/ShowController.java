@@ -1,8 +1,10 @@
 
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
+import com.teamwhite.thebuzz.Services.DjService;
 import com.teamwhite.thebuzz.Services.ShowService;
 import com.teamwhite.thebuzz.model.BuzzUser;
+import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.Show;
 import com.teamwhite.thebuzz.model.SessionPermissions;
 import com.teamwhite.thebuzz.Resources.PermissionValues;
@@ -13,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.Time;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
 
@@ -25,10 +29,12 @@ import java.util.List;
 public class ShowController {
 
     private final ShowService showService;
+    private final DjService djService;
 
     // Constructor connects controller to service
-    public ShowController(ShowService showService) {
+    public ShowController(ShowService showService, DjService djService) {
         this.showService = showService;
+        this.djService = djService;
     }
 
     /**
@@ -113,10 +119,12 @@ public class ShowController {
     /**
      * Creates a new radio show listing.
      */
-    @PostMapping
+    @PostMapping("/create-show")
     public ResponseEntity<String> createShow(
-            Authentication authentication,
-            @RequestBody Show show) {
+            @RequestParam String showName, @RequestParam String showDesc,
+            @RequestParam String showWeekDate, @RequestParam String showStartTime,
+            @RequestParam String showEndTime,
+            Authentication authentication) {
 
 
         if (authentication == null ||
@@ -130,19 +138,25 @@ public class ShowController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        boolean canCreate = hasPermission(
-                user,
-                "CAN_CREATE_SHOW_LISTING"
-        );
-
-        if (!canCreate) {
+        if (!PermissionValues.IF_NOT_EXCEEDED_LIMIT.equals(user.getPermissions().getPermission("CAN_CREATE_SHOW_LISTING"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to create show listings.");
         }
 
         try {
-            boolean created = showService.createShow(show);
+            Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
+
+            if(potentialDjProfile.isEmpty()) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body("You do not have a DJ profile to create this show under");
+            }
+
+            Show newShow = new Show(showName, showDesc, potentialDjProfile.get().getDjId(),
+                    Time.valueOf(showStartTime), Time.valueOf(showEndTime), Integer.parseInt(showWeekDate));
+
+            boolean created = showService.createShow(newShow);
 
             if (!created) {
                 return ResponseEntity

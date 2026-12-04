@@ -8,8 +8,8 @@ function CreateShow({createShow}) {
         let showStartTime = document.getElementById("showStartTime").value;
         let showEndTime = document.getElementById("showEndTime").value;
 
-        let showObject = {showName: showName, showDesc: showDesc, showWeekDate: showWeekDate,
-            showStartTime: showStartTime, showEndTime: showEndTime};
+        let showObject = {name: showName, desc: showDesc, weekDate: showWeekDate,
+            startTime: showStartTime, endTime: showEndTime};
 
         createShow(showObject)
     }
