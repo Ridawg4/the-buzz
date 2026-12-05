@@ -23,10 +23,10 @@ ALL USERS CAN:
 - delete account - DONE
 DJs CAN:
 - see DJ system panels - BACKEND BUILT
-- create DJ profile
-- modify DJ profile - BACKEND BUILT
-- delete DJ profile
-- create show listing - BACKEND BUILT
+- create DJ profile - DONE
+- modify DJ profile - DONE
+- delete DJ profile - DONE
+- create show listing - DONE
 - modify show listing - BACKEND BUILT
 - delete show listing - BACKEND BUILT
 - upload prerecorded show audio - BACKEND BUILT

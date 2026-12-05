@@ -364,7 +364,7 @@ public class DjController {
     /**
      * ADMIN: Deletes any existing DJ profile.
      */
-    @DeleteMapping("/delete-dj-profile")
+    @PostMapping("/delete-dj-profile")
     @PreAuthorize("hasAnyAuthority('CAN_DELETE_DJ_PROFILE', 'CAN_DELETE_ANY_DJ_PROFILE')")
     public ResponseEntity<String> deleteAnyDJProfile(
             Authentication authentication) {
@@ -395,6 +395,7 @@ public class DjController {
         }
 
         try {
+
             boolean deleted = djService.deleteDJProfileByUserId(UUID.fromString(user.getUserId()));
 
             if (!deleted) {

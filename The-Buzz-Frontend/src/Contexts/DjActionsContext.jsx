@@ -26,6 +26,19 @@ export function DjActionsContextProvider({ children }) {
         setLoadingDjProfileStatus(true)
     }
 
+    const deleteDjProfile = async () => {
+        await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+            method: "POST",
+            credentials: "include",
+        }).then((response) => {
+            if (response.ok) {
+                // loadUserDjDetails()
+                setDjProfileExists(false);
+            }
+        })
+        setLoadingDjProfileStatus(true)
+    }
+
     const checkForUserDjProfile = async () => {
         if(userId !== null) {
             await fetch("http://localhost:8080/api/v1/dj/get-user-dj?userId=" + userId, {
@@ -131,7 +144,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, checkForUserDjProfile])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails, deleteDjProfile }} >
         {children}
     </DjActionsContent.Provider>);
 }

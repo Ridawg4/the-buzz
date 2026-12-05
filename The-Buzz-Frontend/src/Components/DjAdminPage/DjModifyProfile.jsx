@@ -1,13 +1,21 @@
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
 import DjProfilePictureEditBox from "./DjProfilePictureEditBox.jsx";
 import DjProfileInputBox from "./DjProfileInputBox.jsx";
 
 function DjModifyProfile() {
-    const { loadUserDjDetails } = useDjActions()
+    const { loadUserDjDetails, deleteDjProfile } = useDjActions()
     const [isLoading, setIsLoading] = useState(true);
     const [receivedDjProfile, setReceivedDjProfile] = useState({});
+
+    const verifyAccountDeletion = () => {
+        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "grid";
+    }
+
+    const closePopup = () => {
+        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "none";
+    }
 
     useEffect(() => {
         let loadDjProfile = setTimeout(() => {
@@ -35,6 +43,17 @@ function DjModifyProfile() {
                     <DjProfilePictureEditBox djId={receivedDjProfile.djId} id="dj-profile-picture" />
                     <DjProfileInputBox djId={receivedDjProfile.djId} labelName="DJ Name" defaultText={receivedDjProfile.djName} inputId="djProfileEditName" />
                     <DjProfileInputBox djId={receivedDjProfile.djId} labelName="Genre" defaultText={receivedDjProfile.genre} inputId="djProfileEditGenre" />
+                    <div className="options">
+                        <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete Account</button>
+                    </div>
+                </div>
+                <div id="Account-Deletion-Confirmation-Popup">
+                    <h4>Woah there!</h4>
+                    <p>This action will permanently delete your user account and all settings related to your account</p>
+                    <div id="options">
+                        <button onClick = {closePopup}>Cancel</button>
+                        <button onClick = {deleteDjProfile}>Delete Account</button>
+                    </div>
                 </div>
             </div>);
         }
