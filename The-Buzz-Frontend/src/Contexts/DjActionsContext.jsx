@@ -220,6 +220,94 @@ export function DjActionsContextProvider({ children }) {
         })
     }
 
+    const uploadEpisodeAudio = async (form, show) => {
+        return await fetch("http://localhost:8080/api/v1/audio/upload-show-audio?showId=" + show.showId, {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.status === 202) {
+                setMessage("Audio was uploaded successfully!", "success")
+                return {success: true}
+            } else {
+                setMessage()
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+            return {success: false}
+        })
+    }
+
+    const deleteShowAudio = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.showId === "") {
+            console.log("showId is missing");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+        console.log(show)
+
+        console.log(form);
+
+        return await fetch("http://localhost:8080/api/v1/shows/delete-show-audio", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                setMessage("Show audio was deleted", "success")
+                return {success: true}
+            } else {
+                setMessage();
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+        })
+    }
+
+    const modifyShowVisibility = async (show, isVisible) => {
+        let form = new FormData();
+        form.append("showId", show.showId);
+        form.append("visibility", isVisible);
+
+        return await fetch("http://localhost:8080/api/v1/shows/change-show-visibility", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if(response.status === 403) {
+                setMessage("You are not authorized to modify show visibility", "error")
+                return {success: false}
+            }
+            if(response.ok) {
+                setMessage("Show visibility modified successfully", "success")
+                return {success: true}
+            } else {
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error, "error")
+            return {success: false}
+        })
+    }
+
+    const changeShowsOwnedVisibility = (show, isVisible) => {
+        let modifiedOwnedShows = [...showsOwned]
+
+        for(let i = 0; i < modifiedOwnedShows.length; i++) {
+            if(modifiedOwnedShows[i].showId === show.showId) {
+                modifiedOwnedShows[i].isVisible = isVisible;
+            }
+        }
+
+        setShowsOwned(modifiedOwnedShows);
+    }
+
     useEffect(() => {
         let loadUserDjInterval = setInterval(() => {
             if(loadingDjProfileStatus) {
@@ -232,7 +320,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, checkForUserDjProfile])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails, deleteDjProfile, editShow, deleteShow }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails, deleteDjProfile, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility }} >
         {children}
     </DjActionsContent.Provider>);
 }

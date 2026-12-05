@@ -67,7 +67,7 @@ function Account() {
                 <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete Account</button>
             </div>
         </div>
-            <div id="Account-Deletion-Confirmation-Popup">
+            <div className="deletion-Confirmation-Popup" id="Account-Deletion-Confirmation-Popup">
                 <h4>Woah there!</h4>
                 <p>This action will permanently delete your user account and all settings related to your account</p>
                 <div id="options">

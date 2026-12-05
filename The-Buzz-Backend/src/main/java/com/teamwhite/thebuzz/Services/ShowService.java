@@ -94,10 +94,10 @@ public class ShowService {
     }
 
     /**
-     * Hides a show from the public schedule.
+     * Changes the visibility of a show
      */
     @Transactional
-    public boolean hideShow(UUID showId) {
+    public boolean changeVisibility(UUID showId, boolean visibility) {
 
         if (showId == null) {
             throw new IllegalArgumentException(
@@ -112,33 +112,7 @@ public class ShowService {
             return false;
         }
 
-        existingShow.setIsVisible(false);
-
-        showRepository.save(existingShow);
-
-        return true;
-    }
-
-    /**
-     * Makes a hidden show visible again.
-     */
-    @Transactional
-    public boolean showShow(UUID showId) {
-
-        if (showId == null) {
-            throw new IllegalArgumentException(
-                "Show ID cannot be null"
-            );
-        }
-
-        Show existingShow = showRepository.findById(showId)
-                .orElse(null);
-
-        if (existingShow == null) {
-            return false;
-        }
-
-        existingShow.setIsVisible(true);
+        existingShow.setIsVisible(visibility);
 
         showRepository.save(existingShow);
 
@@ -162,6 +136,7 @@ public class ShowService {
         }
 
         showRepository.deleteById(showId);
+        episodeService.deleteEpisode(showId);
 
         return true;
     }
@@ -227,10 +202,11 @@ public class ShowService {
                     (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalTime) currShow[4],
                     (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7]);
         }
+        Logger.getGlobal().info(userId.toString() + " has " + shows.length + " shows");
 
         JsonArrayBuilder arrBuilder = Json.createArrayBuilder();
         for(Show show : shows) {
-            arrBuilder.add(show.asJsonObject());
+            arrBuilder.add(show.asJsonObject(true));
         }
 
         return arrBuilder.build();

@@ -209,6 +209,21 @@
     margin: 0 0 0 15px;
 }
 
+.show-container {
+    display: flex;
+    flex-direction: row;
+    height: fit-content;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    margin: 25px;
+    border-radius: 5px;
+    border: black solid 1px;
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+}
+
 .show-creation-widget {
     display: flex;
     flex-direction: column;
@@ -218,4 +233,36 @@
 .action-header.editing {
     display: flex;
     flex-direction: row;
+}
+
+.edit-show-actions-group {
+    display: flex;
+    flex-direction: row;
+}
+
+.show-form-audio-upload {
+    display: flex;
+    width: 150px;
+    height: 150px;
+    border-radius: 15px;
+    transition: 150ms ease;
+}
+
+.show-form-audio-upload:hover {
+    display: flex;
+    position: relative;
+    width: 150px;
+    height: 150px;
+    background: #f4b942;
+    transition: 150ms ease;
+}
+
+#upload-audio-div {
+    position: relative;
+    display: flex;
+    opacity: 0;
+    width: 150px;
+    height: 150px;
+    top: 0;
+    left: -100%;
 }

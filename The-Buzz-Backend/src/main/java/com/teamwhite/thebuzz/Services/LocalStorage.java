@@ -194,6 +194,7 @@ public class LocalStorage {
      */
     public static boolean removeFilesFromLocalStorage(String filePath) {
         File dir = new File(filePath);
+        Logger.getGlobal().info("Attempting to delete folder at: " + filePath);
 
         if(dir.exists()) {
             for(File file : Objects.requireNonNull(dir.listFiles())) {
@@ -201,7 +202,8 @@ public class LocalStorage {
                     // @TODO will need error handling in chance that files arent deleted
             }
         } else {
-
+            Logger.getGlobal().info(filePath + ": Does not exist");
+            return false;
         }
         return true;
     }
@@ -301,6 +303,29 @@ public class LocalStorage {
         } catch (SecurityException securityException) {
             // If the directory cannot be created due to a security rule, throw a SetupFailure
             throw new SetupFailureException("Failed to create directory '/The-Buzz/Episodes/" + folderName + "': "
+                    + securityException.getMessage());
+        }
+
+        return dir.getAbsolutePath();
+    }
+
+    /**
+     *
+     * @param directory MUST INCLUDE FILE SYSTEM SEPARATOR AT END
+     * @param folderName
+     * @return
+     */
+    public static String createFolderInDirectory(String directory, String folderName) {
+        File dir = new File(directory + folderName);
+
+        try {
+            // If the directory doesn't exist, create the directory
+            if (!dir.exists()) {
+                dir.mkdir();
+            }
+        } catch (SecurityException securityException) {
+            // If the directory cannot be created due to a security rule, throw a SetupFailure
+            throw new SetupFailureException("Failed to create directory '" + directory + "/" + folderName + "': "
                     + securityException.getMessage());
         }
 

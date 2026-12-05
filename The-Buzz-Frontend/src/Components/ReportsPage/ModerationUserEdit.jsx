@@ -5,12 +5,14 @@ import AccountDetailsInputBox from "../AccountPage/AccountDetailsInputBox.jsx";
 import AccountDetailsProfilePictureInput from "../AccountPage/AccountDetailsProfilePictureInput.jsx";
 import AccountPasswordInputBox from "../AccountPage/AccountPasswordInputBox.jsx";
 import LogoutButton from "../LogoutButton.jsx";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function Account( {userId, username, email, joinDate, fullName, userDesc, endEditing} ) {
     const navigate = useNavigate();
+    const {setMessage}  = useMessage()
 
     const verifyAccountDeletion = () => {
-        // document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "flex";
+        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "flex";
     }
 
     const closePopup = () => {
@@ -23,12 +25,10 @@ function Account( {userId, username, email, joinDate, fullName, userDesc, endEdi
             credentials: "include"
         }).then(res => {
             if(res.status === 200) {
-                setUserId(null)
-                navigate("/login")
+                setMessage("Successfully deleted account", "success");
             }
             if(res.status === 401) {
-                setUserId(null)
-                navigate("/login")
+                setMessage()
             }
             if(res.status === 400) {
                 res.text().then(text => {
@@ -70,7 +70,7 @@ function Account( {userId, username, email, joinDate, fullName, userDesc, endEdi
                 <button onClick={cancelChanges}>Cancel</button>
                 <button onClick = {verifyAccountDeletion}>Delete Account</button>
             </div>
-            <div id="Account-Deletion-Confirmation-Popup">
+            <div className="deletion-Confirmation-Popup" id="Account-Deletion-Confirmation-Popup">
                 <h4>Woah there!</h4>
                 <p>This action will permanently delete your user account and all settings related to your account</p>
                 <div id="options">

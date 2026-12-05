@@ -59,14 +59,14 @@ function AudioPlayer() {
 
     const isStreamLive = () => {
         if(isExpanded) {
-            if(!urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
                 return null
             } else {
                 return (<div className="audio-progress-container">
 
                         <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
                                type="range" onMouseUp={scrubAudio} max={audioLength}
-                               minLength={0} onMouseDown={scrubbingDown}></input>
+                               minLength={0} defaultValue={0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
                     <span id="audio-curr-time">{audioCurrTime}</span>
@@ -76,14 +76,14 @@ function AudioPlayer() {
             </div>)
             }
         } else {
-            if(!urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
                 return null
             } else {
                 return (<div className="audio-progress-container-shrunk">
 
                     <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
                            type="range" onMouseUp={scrubAudio} max={audioLength}
-                           minLength={0} onMouseDown={scrubbingDown}></input>
+                           minLength={0} defaultValue={0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
                         <span id="audio-curr-time">{audioCurrTime}</span>

@@ -163,9 +163,24 @@ public class Show {
                     .add("startTime", startTime.toString())
                     .add("endTime", endTime.toString())
                     .add("showWeekDay", showDate)
+                    .add("isVisible", isVisible)
                     .build();
         } else {
             return null;
         }
+    }
+
+    public JsonObject asJsonObject(boolean isAdmin) {
+        JsonObjectBuilder builder = Json.createObjectBuilder();
+
+            return builder.add("showId", showId.toString())
+                    .add("title", title)
+                    .add("description", description)
+                    .add("djId", djId.toString())
+                    .add("startTime", startTime.toString())
+                    .add("endTime", endTime.toString())
+                    .add("showWeekDay", showDate)
+                    .add("isVisible", isVisible)
+                    .build();
     }
 }

@@ -25,4 +25,9 @@ public interface EpisodeRepository extends CrudRepository<Episode, UUID> {
     @Modifying
     @Query(value="UPDATE episodes SET episode_details = ?2 WHERE episode_id = UUID_TO_BIN(?1)", nativeQuery=true)
     public void updateEpisodeDetailsByEpisodeId(String episodeId, String episodeDetailsJsonString);
+
+    @Transactional
+    @Modifying
+    @Query(value="DELETE FROM episodes WHERE show_id = UUID_TO_BIN(?1)", nativeQuery=true)
+    public void deleteEpisodeByShowId(String showId);
 }

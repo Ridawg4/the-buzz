@@ -5,10 +5,13 @@
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
 import com.teamwhite.thebuzz.Records.ContentTypes;
+import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import com.teamwhite.thebuzz.Services.AudioProcessingService;
+import com.teamwhite.thebuzz.Services.EpisodeService;
 import com.teamwhite.thebuzz.Services.FFMpegController;
 import com.teamwhite.thebuzz.Services.LocalStorage;
+import com.teamwhite.thebuzz.model.BuzzUser;
 import org.springframework.boot.actuate.web.exchanges.HttpExchange;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -17,12 +20,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
@@ -31,6 +36,7 @@ import java.util.logging.Logger;
 public class AudioEncoderController {
     private static String[] lastThreeLiveSegmentFiles =  {"", "", ""};
     private static final FFMpegController ffMpegController = new FFMpegController();
+
 
     @PostMapping("/upload-live-segments")
     @PreAuthorize("hasAnyAuthority('CAN_UPLOAD_LIVE_STREAM_SEGMENTS')")

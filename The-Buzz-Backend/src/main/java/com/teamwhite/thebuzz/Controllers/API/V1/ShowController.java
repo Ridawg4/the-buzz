@@ -2,6 +2,7 @@
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
 import com.teamwhite.thebuzz.Services.DjService;
+import com.teamwhite.thebuzz.Services.EpisodeService;
 import com.teamwhite.thebuzz.Services.ShowService;
 import com.teamwhite.thebuzz.model.BuzzUser;
 import com.teamwhite.thebuzz.model.DJ;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Permission;
 import java.sql.Date;
 import java.sql.Time;
 import java.util.Optional;
@@ -33,11 +35,13 @@ public class ShowController {
 
     private final ShowService showService;
     private final DjService djService;
+    private final EpisodeService episodeService;
 
     // Constructor connects controller to service
-    public ShowController(ShowService showService, DjService djService) {
+    public ShowController(ShowService showService, DjService djService, EpisodeService episodeService) {
         this.showService = showService;
         this.djService = djService;
+        this.episodeService = episodeService;
     }
 
     /**
@@ -259,62 +263,13 @@ public class ShowController {
     }
 
     /**
-     * Hides a show from the public schedule.
-     * The show remains stored in the database.
-     */
-    @PutMapping("/{showId}/hide")
-    public ResponseEntity<String> hideShow(
-            Authentication authentication,
-            @PathVariable UUID showId) {
-
-        if (authentication == null ||
-                !authentication.isAuthenticated() ||
-                !(authentication.getPrincipal() instanceof BuzzUser)) {
-
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("You must be logged in.");
-        }
-
-        BuzzUser user = (BuzzUser) authentication.getPrincipal();
-
-        boolean canChangeVisibility = hasPermission(
-                user,
-                PermissionNames.CAN_MODIFY_SHOW_SCHEDULE_VISIBILITY
-        );
-
-        if (!canChangeVisibility) {
-            return ResponseEntity
-                    .status(HttpStatus.FORBIDDEN)
-                    .body("You do not have permission to change show visibility.");
-        }
-
-        try {
-            boolean hidden = showService.hideShow(showId);
-
-            if (!hidden) {
-                return ResponseEntity
-                        .status(HttpStatus.NOT_FOUND)
-                        .body("Show not found.");
-            }
-
-            return ResponseEntity.ok(
-                    "Show hidden from the public schedule successfully!");
-
-        } catch (IllegalArgumentException exception) {
-            return ResponseEntity
-                    .badRequest()
-                    .body(exception.getMessage());
-        }
-    }
-
-    /**
      * Makes a hidden show visible on the public schedule again.
      */
-    @PutMapping("/{showId}/show")
+    @PostMapping("/change-show-visibility")
     public ResponseEntity<String> showShow(
             Authentication authentication,
-            @PathVariable UUID showId) {
+            @RequestParam UUID showId,
+            @RequestParam String visibility) {
 
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
@@ -327,19 +282,14 @@ public class ShowController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        boolean canChangeVisibility = hasPermission(
-                user,
-                PermissionNames.CAN_MODIFY_SHOW_SCHEDULE_VISIBILITY
-        );
-
-        if (!canChangeVisibility) {
+        if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_MODIFY_SHOW_SCHEDULE_VISIBILITY"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to change show visibility.");
         }
 
         try {
-            boolean visible = showService.showShow(showId);
+            boolean visible = showService.changeVisibility(showId, Boolean.getBoolean(visibility));
 
             if (!visible) {
                 return ResponseEntity
@@ -348,7 +298,8 @@ public class ShowController {
             }
 
             return ResponseEntity.ok(
-                    "Show is visible on the public schedule again!");
+                    ( Boolean.getBoolean(visibility)) ? "Show is visible on the public schedule again!" :
+                            "Show is hidden on the public schedule again!");
 
         } catch (IllegalArgumentException exception) {
             return ResponseEntity
@@ -389,6 +340,54 @@ public class ShowController {
                 return ResponseEntity
                         .status(HttpStatus.NOT_FOUND)
                         .body("Show not found.");
+            }
+
+            return ResponseEntity.ok(
+                    "Show deleted successfully!");
+
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(exception.getMessage());
+        }
+    }
+
+    @PostMapping("/delete-show-audio")
+    public ResponseEntity<String> deleteShowAudio(
+            Authentication authentication,
+            @RequestParam String showId) {
+
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof BuzzUser)) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("You must be logged in.");
+        }
+
+        BuzzUser user = (BuzzUser) authentication.getPrincipal();
+
+        if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_PRERECORDED_SHOW_AUDIO"))) {
+            Logger.getGlobal().info("doesnt have the right to delete show audio");
+            if (PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_PRERECORDED_SHOW_AUDIO"))) {
+                return ResponseEntity
+                        .status(HttpStatus.NOT_IMPLEMENTED)
+                        .body("Admins cannot currently delete show audio.");
+            }
+
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body("You do not have permission to delete show audio.");
+        }
+
+        try {
+            boolean deleted = episodeService.deleteEpisodeAudio(showId);
+
+            if (!deleted) {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Show audio not found");
             }
 
             return ResponseEntity.ok(

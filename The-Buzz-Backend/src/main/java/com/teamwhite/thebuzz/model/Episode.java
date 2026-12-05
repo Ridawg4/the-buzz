@@ -1,5 +1,6 @@
 package com.teamwhite.thebuzz.model;
 
+import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.persistence.Entity;
@@ -50,7 +51,7 @@ public class Episode {
     }
 
     public String getShowAudioFolderPath() {
-        return showAudioFolderPath;
+        return showAudioFolderPath + ResourcePaths.SEPARATOR;
     }
 
     public JsonObject getEpisodeDetails() {

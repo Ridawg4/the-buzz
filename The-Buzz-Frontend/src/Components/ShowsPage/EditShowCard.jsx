@@ -18,12 +18,9 @@ function EditShowCard({ show, live = false, editShowCallback }) {
         editShowCallback(show)
     }
 
-    const deleteShow = () => {
-
-    }
-
     return (
-        <article className="show-card" onClick={() => editShow()}>
+        <article className={(show.isVisible) ? "show-card" : "show-card hidden"} onClick={() => editShow()}>
+            <p>{(show.isVisible) ? null : "Show is hidden from the schedule"}</p>
 
             {/* Show image */}
             <div className="show-photo">

@@ -1,16 +1,45 @@
 import {daysOfWeek} from "../DaysOfWeek.js";
 import React, {useRef, useState} from "react";
-import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
+import uploadIcon from "../../assets/uploadIcon.svg"
+import LoadingCircle from "../LoadingCircle.jsx";
 
-function CreateShow({show, setModifiedEditedShow, confirmDeleteShow}) {
+function EditShow({show, setModifiedEditedShow, confirmDeleteShow, confirmDeleteEpisode, uploadEpisodeAudio, modifyShowVisibility}) {
     const editedShowRef = useRef(structuredClone(show));
+    const audioUploadRef = useRef(null);
+    const [audioIsUploading, setAudioIsUploading] = useState(false);
+    const [isListingVisible, setIsListingVisible] = useState(show.isVisible);
 
-    const verifyAccountDeletion = () => {
-        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "grid";
+    const verifyShowDeletion = () => {
+        document.getElementById("Show-Deletion-Confirmation-Popup").style.display = "grid";
     }
 
-    const closePopup = () => {
-        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "none";
+    const verifyEpisodeDeletion = () => {
+        document.getElementById("Episode-Deletion-Confirmation-Popup").style.display = "grid";
+    }
+
+    const closeShowPopup = () => {
+        document.getElementById("Show-Deletion-Confirmation-Popup").style.display = "none";
+    }
+
+    const closeEpisodePopup = () => {
+        document.getElementById("Episode-Deletion-Confirmation-Popup").style.display = "none";
+    }
+
+    const startUploadEpisodeAudio = async () => {
+        let file = audioUploadRef.current.files[0]
+        console.log(audioUploadRef.current.files[0])
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        setAudioIsUploading(true)
+        let result = await uploadEpisodeAudio(formData, show)
+
+        if(result.success) {
+            setAudioIsUploading(false)
+        } else {
+            setAudioIsUploading(false)
+        }
     }
 
     const updateModifiedEditedShow = (event) => {
@@ -35,7 +64,28 @@ function CreateShow({show, setModifiedEditedShow, confirmDeleteShow}) {
         setModifiedEditedShow(editedShowRef.current)
     }
 
-        return(<div className="show-creation-widget">
+    const flipShowVisibility = async () => {
+        let result = await modifyShowVisibility(show, !show.isVisible);
+
+        if(result.success) {
+            setIsListingVisible(!isListingVisible);
+        }
+    }
+
+    const isActivelyUploadingAudio = () => {
+        if(audioIsUploading) {
+            return (<LoadingCircle />)
+        } else {
+            return (<>
+                <img src={uploadIcon} />
+                <input type="file" id="upload-audio-div" onChange={startUploadEpisodeAudio} ref={audioUploadRef}/>
+            </>)
+        }
+    }
+
+        return(<div className="edit-show-actions-group">
+            <div className="show-container">
+            <label htmlFor="show-form-input">Show Details</label>
             <form>
                 <div className="show-form-input">
                     <label htmlFor="showName">Show Name</label>
@@ -62,18 +112,49 @@ function CreateShow({show, setModifiedEditedShow, confirmDeleteShow}) {
                     <input onInput={updateModifiedEditedShow} id="showEndTime" step={300} type="time" defaultValue={show.endTime}></input>
                 </div>
         </form>
-            <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete Show</button>
-            <div id="Account-Deletion-Confirmation-Popup">
+        </div>
+            <div className="show-container">
+                <label htmlFor="upload-audio-div">Episodes Options</label>
+                <div className="show-form-audio-upload">
+                    {isActivelyUploadingAudio()}
+                </div>
+            </div>
+            <div className="show-container">
+                <label htmlFor="options">Show Options</label>
+                <div className="options">
+                    <button onClick = {flipShowVisibility}>{(isListingVisible) ? "Hide show listing" : "Show show listing"}</button>
+                    <button className="deleteAccountButton" onClick = {verifyShowDeletion}>Delete Show</button>
+                    <button className="deleteAccountButton" onClick = {verifyEpisodeDeletion}>Delete Episode</button>
+
+                </div>
+            </div>
+            <div className="deletion-Confirmation-Popup" id="Show-Deletion-Confirmation-Popup">
                 <h4>Woah there!</h4>
-                <p>This action will permanently delete your show and all episodes recorded</p>
+                <p>This action will permanently delete your show and all settings related to your show</p>
                 <div id="options">
-                    <button onClick = {closePopup}>Cancel</button>
+                    <button onClick = {closeShowPopup}>Cancel</button>
                     <button onClick = {() => {
                         confirmDeleteShow(show)
                     }}>Delete Show</button>
                 </div>
             </div>
+            <div className="deletion-Confirmation-Popup" id="Episode-Deletion-Confirmation-Popup">
+                <h4>Woah there!</h4>
+                <p>This action will permanently delete your episode recording</p>
+                <div id="options">
+                    <button onClick = {closeEpisodePopup}>Cancel</button>
+                    <button onClick = {async () => {
+                        let result = await confirmDeleteEpisode(show)
+
+                        if(result) {
+                            closeEpisodePopup()
+                        } else {
+                            closeEpisodePopup()
+                        }
+                    }}>Delete Episode</button>
+                </div>
+            </div>
         </div>)
 }
 
-export default CreateShow;
+export default EditShow;

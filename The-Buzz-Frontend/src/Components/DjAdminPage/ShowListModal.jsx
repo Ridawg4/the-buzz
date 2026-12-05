@@ -6,7 +6,7 @@ import EditShowCard from "../ShowsPage/EditShowCard.jsx";
 import EditShow from "./EditShow.jsx";
 
 function ShowListModal() {
-    const {loadUserDjShows, createShow, showsOwned, editShow, deleteShow} = useDjActions()
+    const {loadUserDjShows, createShow, showsOwned, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility} = useDjActions()
     const [isLoading, setIsLoading] = useState(true)
     const [creatingShow, setCreatingShow] = useState(false)
     const [editingShow, setEditingShow] = useState(false)
@@ -93,6 +93,19 @@ function ShowListModal() {
         }
     }
 
+    const flipShowVisibility = async (show, isVisible) => {
+        let result = await modifyShowVisibility(show, isVisible)
+
+        if(result.success) {
+            changeShowsOwnedVisibility(show, isVisible)
+        }
+        return result;
+    }
+
+    const confirmDeleteEpisode = async (show) => {
+        let result = await deleteShowAudio(show)
+    }
+
     if(isLoading) {
         return (<div className="action-widget loading">
             <LoadingCircle />
@@ -115,7 +128,9 @@ function ShowListModal() {
                 <h3>Editing: {editedShowObject.title}</h3>
                 <button onClick={saveChanges}>Save Changes</button>
             </div>
-            <EditShow show={editedShowObject} setModifiedEditedShow={setModifiedEditedShow} confirmDeleteShow={confirmDeleteShow}/>
+            <EditShow show={editedShowObject} setModifiedEditedShow={setModifiedEditedShow}
+                      confirmDeleteShow={confirmDeleteShow} uploadEpisodeAudio={uploadEpisodeAudio}
+            confirmDeleteEpisode={confirmDeleteEpisode} modifyShowVisibility={flipShowVisibility}/>
         </div>)
     }
     return (

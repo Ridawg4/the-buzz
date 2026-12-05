@@ -50,6 +50,10 @@
     width: fit-content;
 }
 
+.show-card.hidden {
+    background-color: #d8d8d8;
+}
+
 /* LIVE SHOW CARD */
 
 .live-shows-grid .show-card {

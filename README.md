@@ -22,15 +22,15 @@ ALL USERS CAN:
 - modify account info - DONE
 - delete account - DONE
 DJs CAN:
-- see DJ system panels - BACKEND BUILT
+- see DJ system panels - DONE
 - create DJ profile - DONE
 - modify DJ profile - DONE
 - delete DJ profile - DONE
 - create show listing - DONE
-- modify show listing - ALMOST DONE, NEED TO INTEGRATE MAKING IT HIDDEN OR VISIBLE
+- modify show listing - DONE
 - delete show listing - DONE
-- upload prerecorded show audio - BACKEND BUILT
-- delete prerecorded show audio
+- upload prerecorded show audio - DONE
+- delete prerecorded show audio - DONE
 MODERATORS CAN:
 - see ALL system panels - DONE
 - modify ANY DJ profile
