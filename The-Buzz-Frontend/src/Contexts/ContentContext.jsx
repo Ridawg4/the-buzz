@@ -4,7 +4,6 @@ import {useUserAuth} from "./UserContext.jsx";
 const ContentContext = createContext(null);
 
 export function ContentContextProvider({ children }) {
-    // const showUrlToPlay = useRef(null);
     const [urlToPlay, setUrlToPlay] = useState("http://localhost:8080/api/v1/content/audio/live");
 
 

@@ -1,5 +1,6 @@
-import {createContext, useContext, useEffect, useRef, useState} from "react";
+import React, {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
+import ErrorPopup from "../Components/ErrorPopup.jsx";
 
 const DjActionsContent = createContext(null);
 
@@ -35,6 +36,13 @@ export function DjActionsContextProvider({ children }) {
                 // loadUserDjDetails()
                 setDjProfileExists(false);
             }
+            if(response.status === 409) {
+                response.text().then(text => {
+                    setError(text)
+                })
+            }
+        }).catch((error) => {
+            setError(error)
         })
         setLoadingDjProfileStatus(true)
     }
@@ -47,7 +55,8 @@ export function DjActionsContextProvider({ children }) {
                 if(result.status === 404) {
                     setDjProfileExists(false)
                     setLoadingDjProfileStatus(false);
-                    return result.json().then((data) => {
+                    return result.text().then((data) => {
+                        setError(data)
                         return {success:false};
                     })
                 } else if(result.status === 200) {
@@ -57,6 +66,8 @@ export function DjActionsContextProvider({ children }) {
                         return {success:true, djProfile: data};
                     })
                 }
+            }).catch((error) => {
+                setError(error)
             })
         }
     }
@@ -76,9 +87,11 @@ export function DjActionsContextProvider({ children }) {
                 }
                 return {success:false};
             }).catch((error) => {
+                setError(error)
                 return {success:false, error: error};
             })
         } else {
+            setError("Request is missing userId")
             return {success:false};
         }
     }
@@ -99,6 +112,7 @@ export function DjActionsContextProvider({ children }) {
                 })
             }
         }).catch((error) => {
+            setError(error)
             return {success: false};
         })
     }
@@ -129,6 +143,8 @@ export function DjActionsContextProvider({ children }) {
             } else {
                 return {success: false}
             }
+        }).catch((error) => {
+            setError(error)
         })
     }
 

@@ -3,6 +3,7 @@ import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
 import DjProfilePictureEditBox from "./DjProfilePictureEditBox.jsx";
 import DjProfileInputBox from "./DjProfileInputBox.jsx";
+import ErrorPopup from "../ErrorPopup.jsx";
 
 function DjModifyProfile() {
     const { loadUserDjDetails, deleteDjProfile } = useDjActions()
