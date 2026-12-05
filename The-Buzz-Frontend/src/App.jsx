@@ -23,7 +23,7 @@ import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
 import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
 import DjAdmin from "./pages/DjAdmin.jsx";
 import AudioPlayer from "./Components/AudioPlayer.jsx";
-import {ErrorContextProvider} from "./Contexts/ErrorContext.jsx";
+import {MessageContextProvider} from "./Contexts/MessageContext.jsx";
 
 function App() {
 
@@ -51,7 +51,7 @@ function App() {
 
     return (
         <BrowserRouter>
-            <ErrorContextProvider>
+            <MessageContextProvider>
                 <UserContextProvider>
 
                     <div className="app">
@@ -134,7 +134,7 @@ function App() {
                     </div>
 
                 </UserContextProvider>
-            </ErrorContextProvider>
+            </MessageContextProvider>
         </BrowserRouter>
     );
 }

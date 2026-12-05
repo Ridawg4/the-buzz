@@ -76,6 +76,18 @@ public class Show {
         this.isVisible = true;
     }
 
+    public Show(UUID showId, String title, String description, UUID djId,
+                Time startTime, Time endTime, int showDate) {
+        this.showId = UUID.randomUUID();
+        this.title = title;
+        this.description = description;
+        this.djId = djId;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.showDate = showDate;
+        this.isVisible = true;
+    }
+
     public UUID getShowId() {
         return showId;
     }

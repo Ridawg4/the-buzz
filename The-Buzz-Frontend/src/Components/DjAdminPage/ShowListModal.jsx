@@ -6,11 +6,12 @@ import EditShowCard from "../ShowsPage/EditShowCard.jsx";
 import EditShow from "./EditShow.jsx";
 
 function ShowListModal() {
-    const {loadUserDjShows, createShow, showsOwned} = useDjActions()
+    const {loadUserDjShows, createShow, showsOwned, editShow, deleteShow} = useDjActions()
     const [isLoading, setIsLoading] = useState(true)
     const [creatingShow, setCreatingShow] = useState(false)
     const [editingShow, setEditingShow] = useState(false)
     const [editedShowObject, setEditedShowObject] = useState({})
+    const [modifiedEditedShow, setModifiedEditedShow] = useState({})
 
     useEffect(() => {
         let ownedShowsTimeout = setTimeout(() => {
@@ -25,8 +26,9 @@ function ShowListModal() {
         return () => clearTimeout(ownedShowsTimeout)
     }, [])
 
-    const editShow = (show) => {
+    const initEditShowPanel = (show) => {
         setEditedShowObject(show)
+        setModifiedEditedShow(show)
 
         setEditingShow(true)
     }
@@ -52,14 +54,43 @@ function ShowListModal() {
         setCreatingShow(true)
     }
 
-    const cancelEdits = () => {
+    const closeEditing = () => {
         setEditedShowObject({})
         setEditingShow(false)
     }
 
-    const saveChanges = () => {
-        // setEditedShowObject({})
-        // setEditingShow(false)
+    const saveChanges = async () => {
+        let result = await editShow(modifiedEditedShow)
+
+        if(result.success) {
+            setIsLoading(true)
+            let ownedShowsTimeout = setTimeout(() => {
+                let result = loadUserDjShows()
+                if(result.success) {
+                    // setOwnedShows(result.shows);
+                }
+                console.log(showsOwned);
+                closeEditing()
+                setIsLoading(false)
+            }, 5000)
+        }
+    }
+
+    const confirmDeleteShow = async (show) => {
+        let result = await deleteShow(show)
+
+        if(result.success) {
+            setIsLoading(true)
+            let ownedShowsTimeout = setTimeout(() => {
+                let result = loadUserDjShows()
+                if(result.success) {
+                    // setOwnedShows(result.shows);
+                }
+                console.log(showsOwned);
+                closeEditing()
+                setIsLoading(false)
+            }, 5000)
+        }
     }
 
     if(isLoading) {
@@ -67,7 +98,7 @@ function ShowListModal() {
             <LoadingCircle />
         </div>)
     }
-    if(showsOwned.length < 0) {
+    if(showsOwned.length <= 0) {
         return (<div className="action-widget center-children-vertical">
             <CreateShow createShow={createShowListing} />
         </div>)
@@ -80,11 +111,11 @@ function ShowListModal() {
     if(editingShow) {
         return (<div className="action-widget column-display">
             <div className="action-header editing">
-                <button onClick={cancelEdits}>Back</button>
+                <button onClick={closeEditing}>Back</button>
                 <h3>Editing: {editedShowObject.title}</h3>
                 <button onClick={saveChanges}>Save Changes</button>
             </div>
-            <EditShow show={editedShowObject} />
+            <EditShow show={editedShowObject} setModifiedEditedShow={setModifiedEditedShow} confirmDeleteShow={confirmDeleteShow}/>
         </div>)
     }
     return (
@@ -95,7 +126,7 @@ function ShowListModal() {
                 <button onClick={showCreateShowScreen}>Create Show</button>
             </div>
             <div className="showList"> {showsOwned.map((showObject, index) => (
-                <EditShowCard show={showObject} editShowCallback={editShow}/>
+                <EditShowCard key={showObject.showId} show={showObject} editShowCallback={initEditShowPanel}/>
             ))}
             </div>
         </div>)

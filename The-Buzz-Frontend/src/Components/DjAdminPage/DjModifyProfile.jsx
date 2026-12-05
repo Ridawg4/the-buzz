@@ -3,7 +3,7 @@ import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
 import DjProfilePictureEditBox from "./DjProfilePictureEditBox.jsx";
 import DjProfileInputBox from "./DjProfileInputBox.jsx";
-import ErrorPopup from "../ErrorPopup.jsx";
+import MessagePopup from "../MessagePopup.jsx";
 
 function DjModifyProfile() {
     const { loadUserDjDetails, deleteDjProfile } = useDjActions()
@@ -45,15 +45,15 @@ function DjModifyProfile() {
                     <DjProfileInputBox djId={receivedDjProfile.djId} labelName="DJ Name" defaultText={receivedDjProfile.djName} inputId="djProfileEditName" />
                     <DjProfileInputBox djId={receivedDjProfile.djId} labelName="Genre" defaultText={receivedDjProfile.genre} inputId="djProfileEditGenre" />
                     <div className="options">
-                        <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete Account</button>
+                        <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete DJ Profile</button>
                     </div>
                 </div>
                 <div id="Account-Deletion-Confirmation-Popup">
                     <h4>Woah there!</h4>
-                    <p>This action will permanently delete your user account and all settings related to your account</p>
+                    <p>This action will permanently delete your DJ profile and all details set</p>
                     <div id="options">
                         <button onClick = {closePopup}>Cancel</button>
-                        <button onClick = {deleteDjProfile}>Delete Account</button>
+                        <button onClick = {deleteDjProfile}>Delete DJ Profile</button>
                     </div>
                 </div>
             </div>);

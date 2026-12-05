@@ -1,11 +1,11 @@
 import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
-import {useError} from "./ErrorContext.jsx";
+import {useMessage} from "./MessageContext.jsx";
 
 const ModerationContext = createContext(null);
 
 export function ModerationContextProvider({ children }) {
-    const { setError } = useError();
+    const { setMessage } = useMessage();
     const [permissionData, setPermissionData] = useState([]);
     const [permissionLoadError, setPermissionLoadError] = useState({});
     const [userData, setUserData] = useState([]);
@@ -74,7 +74,7 @@ export function ModerationContextProvider({ children }) {
                 })
             }
             if(response.status === 403) {
-                setError("You are not permitted to see this content")
+                setMessage("You are not permitted to see this content")
                 return {success: false, error: "not authorized"};
             }
         })
@@ -94,7 +94,7 @@ export function ModerationContextProvider({ children }) {
                         return {success: true};
                     })
                 } if(response.status === 403) {
-                    setError("You are not permitted to see this content")
+                    setMessage("You are not permitted to see this content")
                     return {success: false, error: "not authorized"};
                 }
             })
@@ -117,7 +117,7 @@ export function ModerationContextProvider({ children }) {
                 }
                 return {success: true};
             } else {
-                setError()
+                setMessage()
                 return {success: false, error: "unknown error"};
             }
         })
@@ -130,11 +130,11 @@ export function ModerationContextProvider({ children }) {
             body: textFormData
         }).then(res => {
             if (res.status === 403) {
-                setError("You cannot modify this user")
+                setMessage("You cannot modify this user")
                 console.log("Not authorized");
             }
             if (res.status === 400) {
-                setError("There was an issue with your request")
+                setMessage("There was an issue with your request")
                 console.log("Error modifying password | Bad Request");
             }
         })
@@ -150,11 +150,11 @@ export function ModerationContextProvider({ children }) {
                 console.log("updated");
             }
             if (res.status === 403) {
-                setError("You cannot modify this user")
+                setMessage("You cannot modify this user")
                 console.log("Forbidden")
             }
             if (res.status === 400) {
-                setError("There was an issue with your request")
+                setMessage("There was an issue with your request")
                 console.log("Error modifying password | Bad Request");
                 res.text().then(text => {
                     console.log("Error modifying password | Bad Request " + text);
@@ -179,7 +179,7 @@ export function ModerationContextProvider({ children }) {
                         return userObject;
                     })
             } else {
-                setError()
+                setMessage()
                 return undefined;
             }
         })

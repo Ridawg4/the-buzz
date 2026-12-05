@@ -27,8 +27,8 @@ DJs CAN:
 - modify DJ profile - DONE
 - delete DJ profile - DONE
 - create show listing - DONE
-- modify show listing - BACKEND BUILT
-- delete show listing - BACKEND BUILT
+- modify show listing - ALMOST DONE, NEED TO INTEGRATE MAKING IT HIDDEN OR VISIBLE
+- delete show listing - DONE
 - upload prerecorded show audio - BACKEND BUILT
 - delete prerecorded show audio
 MODERATORS CAN:

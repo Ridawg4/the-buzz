@@ -1,12 +1,12 @@
 import React, {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
-import {useError} from "./ErrorContext.jsx";
+import {useMessage} from "./MessageContext.jsx";
 
 const DjActionsContent = createContext(null);
 
 export function DjActionsContextProvider({ children }) {
     const { userId } = useUserAuth();
-    const { setError } = useError();
+    const { setMessage } = useMessage();
     const [djProfileExists, setDjProfileExists] = useState(false);
     const [loadingDjProfileStatus, setLoadingDjProfileStatus] = useState(true);
     const [showsOwned, setShowsOwned] = useState([]);
@@ -39,11 +39,11 @@ export function DjActionsContextProvider({ children }) {
             }
             if(response.status === 409) {
                 response.text().then(text => {
-                    setError(text)
+                    setMessage(text)
                 })
             }
         }).catch((error) => {
-            setError(error)
+            setMessage(error)
         })
         setLoadingDjProfileStatus(true)
     }
@@ -57,7 +57,7 @@ export function DjActionsContextProvider({ children }) {
                     setDjProfileExists(false)
                     setLoadingDjProfileStatus(false);
                     return result.text().then((data) => {
-                        setError(data)
+                        setMessage(data)
                         return {success:false};
                     })
                 } else if(result.status === 200) {
@@ -68,7 +68,7 @@ export function DjActionsContextProvider({ children }) {
                     })
                 }
             }).catch((error) => {
-                setError(error)
+                setMessage(error)
             })
         }
     }
@@ -88,11 +88,11 @@ export function DjActionsContextProvider({ children }) {
                 }
                 return {success:false};
             }).catch((error) => {
-                setError(error)
+                setMessage(error)
                 return {success:false, error: error};
             })
         } else {
-            setError("Request is missing userId")
+            setMessage("Request is missing userId")
             return {success:false};
         }
     }
@@ -115,7 +115,7 @@ export function DjActionsContextProvider({ children }) {
                 })
             }
         }).catch((error) => {
-            setError(error)
+            setMessage(error)
             return {success: false};
         })
     }
@@ -142,12 +142,81 @@ export function DjActionsContextProvider({ children }) {
             body: form
         }).then((response) => {
             if (response.ok) {
+                setMessage("Show was created!", "success")
                 return {success: true}
             } else {
+                setMessage()
                 return {success: false}
             }
         }).catch((error) => {
-            setError(error)
+            setMessage(error)
+        })
+    }
+
+    const editShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.title === "" || show.description === "" || show.showWeekDay === ""
+            || show.startTime === "" || show.endTime === "") {
+            console.log("show is missing a field");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+        form.append("title", show.title);
+        form.append("description", show.description);
+        form.append("dayOfWeek", show.showWeekDay);
+        form.append("startTime", show.startTime);
+        form.append("endTime", show.endTime);
+
+        console.log(show)
+        console.log(form);
+
+        return await fetch("http://localhost:8080/api/v1/shows/modify-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                setMessage("Show was modified!", "success")
+                return {success: true}
+            } else {
+                setMessage();
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+        })
+    }
+
+    const deleteShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.showId === "") {
+            console.log("showId is missing");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+
+        console.log(form);
+
+        return await fetch("http://localhost:8080/api/v1/shows/delete-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                setMessage("Show was deleted", "success")
+                return {success: true}
+            } else {
+                setMessage();
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
         })
     }
 
@@ -163,7 +232,7 @@ export function DjActionsContextProvider({ children }) {
         };
     }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, checkForUserDjProfile])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails, deleteDjProfile }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails, deleteDjProfile, editShow, deleteShow }} >
         {children}
     </DjActionsContent.Provider>);
 }

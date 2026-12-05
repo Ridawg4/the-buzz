@@ -1,10 +1,10 @@
 import {createContext, useContext, useEffect, useState} from "react";
-import {useError} from "./ErrorContext.jsx";
+import {useMessage} from "./MessageContext.jsx";
 
 const UserContext = createContext(null);
 
 export function UserContextProvider({ children }) {
-    const { setError } = useError();
+    const { setMessage } = useMessage();
     const [userId, setUserId] = useState(null);
     const [ isDj, setIsDj ] = useState(false);
     const [ isModerator, setIsModerator ] = useState(false);
@@ -40,7 +40,7 @@ const checkUserAuth = async () => {
                             if (res.status === 401) {
                                 setUserId(null)
                                 setIsLoading(false)
-                                setError("User has been logged out")
+                                setMessage("User has been logged out")
                                 return {success: false}
                             }
                         }
@@ -91,7 +91,7 @@ const checkUserAuth = async () => {
                         }
                     })
             }
-            setError("An unknown error has occurred")
+            setMessage("An unknown error has occurred")
             return {success: false,
                 error: "Unknown auth error"};
         });
@@ -105,7 +105,7 @@ const checkUserAuth = async () => {
             console.log(res)
             if (res.status !== 201) {
                 // setGlobalError(true);
-                setError("Signup has failed")
+                setMessage("Signup has failed")
             } else {
                 // directToLogin()
             }
@@ -191,7 +191,7 @@ const checkUserAuth = async () => {
             }
             if(res.status === 401) {
                 setUserId(null)
-                setError("Not logged in")
+                setMessage("Not logged in")
                 return {success: false,
                 error: "User is not authenticated"}
             }
@@ -200,13 +200,13 @@ const checkUserAuth = async () => {
                     return text;
                 })
                 error.then(text => {
-                    setError("Account deletion failed: " + text)
+                    setMessage("Account deletion failed: " + text)
                 })
                 return {success: false,
                     error: "Bad request | " + error}
             }
             if(res.status === 500) {
-                setError()
+                setMessage()
                 return {success: false,
                     error: "Internal Server Error"}
             }
@@ -218,21 +218,21 @@ const checkUserAuth = async () => {
             {credentials: "include",}
         ).then((response) => {
             if (response.status === 403) {
-                setError("You cannot access this information")
+                setMessage("You cannot access this information")
                 return {
                     success: false,
                     error: "user is not authorized to access this information"
                 };
             }
             if (response.status === 401) {
-                setError("No user is authenticated")
+                setMessage("No user is authenticated")
                 return {
                     success: false,
                     error: "user is not authenticated"
                 };
             }
             if (response.status === 500) {
-                setError()
+                setMessage()
                 return {
                     success: false,
                     error: "internal server error"

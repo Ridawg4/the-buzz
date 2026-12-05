@@ -52,7 +52,7 @@ public class ShowService {
         }
 
         Executors.defaultThreadFactory().newThread(() ->  {
-                episodeService.createEpisode(show.getShowId(), show.getTitle());
+                episodeService.createEpisode(show.getShowId());
         }).start();
 
         return true;

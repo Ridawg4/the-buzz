@@ -44,8 +44,8 @@ public class EpisodeService {
         repository.updateEpisodeDetailsByEpisodeId(episodeId, episodeDetails.toString());
     }
 
-    public void createEpisode(UUID showId, String showName) {
-        String path = LocalStorage.createFolderInEpisodeDirectory(showName);
+    public void createEpisode(UUID showId) {
+        String path = LocalStorage.createFolderInEpisodeDirectory(showId.toString());
 
         repository.createEpisode(UUID.randomUUID().toString(), showId.toString(), path, JsonObject.EMPTY_JSON_OBJECT.toString());
     }

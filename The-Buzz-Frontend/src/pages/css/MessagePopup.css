@@ -1,0 +1,30 @@
+.message-popup {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    bottom: 5%;
+    right: 5%;
+    width: 300px;
+    height: fit-content;
+    background-color: #ededed;
+    z-index: 999;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.message-popup h3{
+    height: fit-content;
+    margin: 0 0 5px 0;
+}
+
+.message-popup.error {
+    background-color: #df4848;
+}
+
+.message-popup.success {
+    background-color: #8cdf48;
+}
+
+.message-popup.warning {
+    background-color: #f4b942;
+}

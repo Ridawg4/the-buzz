@@ -179,6 +179,7 @@ public class ShowController {
                     .body("Show created successfully!");
 
         } catch (IllegalArgumentException exception) {
+            Logger.getGlobal().info(exception.getMessage());
             return ResponseEntity
                     .badRequest()
                     .body(exception.getMessage());
@@ -188,11 +189,15 @@ public class ShowController {
     /**
      * Modifies an existing radio show listing.
      */
-    @PutMapping("/{showId}")
+    @PostMapping("/modify-show")
     public ResponseEntity<String> updateShow(
             Authentication authentication,
-            @PathVariable UUID showId,
-            @RequestBody Show updatedShow) {
+            @RequestParam UUID showId,
+            @RequestParam String title,
+            @RequestParam String description,
+            @RequestParam String startTime,
+            @RequestParam String endTime,
+            @RequestParam String dayOfWeek) {
 
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
@@ -205,21 +210,35 @@ public class ShowController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        boolean canModify = hasPermission(
-                user,
-                "CAN_MODIFY_SHOW_LISTING"
-        );
-
-        if (!canModify) {
+        if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_MODIFY_SHOW_LISTING"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to modify show listings.");
         }
 
+        Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
+
+        if(potentialDjProfile.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("You do not have a DJ profile to create this show under");
+        }
+
+        DJ djProfile = potentialDjProfile.get();
+
+        if(!showService.getShowById(showId).getDjId().equals(djProfile.getDjId())) {
+            if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_SHOW_LISTING"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to modify other peoples show listings.");
+            }
+        }
+
         try {
             boolean updated = showService.updateShow(
                     showId,
-                    updatedShow
+                    new Show(title, description, potentialDjProfile.get().getDjId(),
+                            Time.valueOf(startTime), Time.valueOf(endTime), Integer.parseInt(dayOfWeek))
             );
 
             if (!updated) {
@@ -232,6 +251,7 @@ public class ShowController {
                     "Show updated successfully!");
 
         } catch (IllegalArgumentException exception) {
+            Logger.getGlobal().info(exception.getMessage());
             return ResponseEntity
                     .badRequest()
                     .body(exception.getMessage());
@@ -340,10 +360,10 @@ public class ShowController {
     /**
      * Deletes an existing radio show listing.
      */
-    @DeleteMapping("/{showId}")
+    @PostMapping("/delete-show")
     public ResponseEntity<String> deleteShow(
             Authentication authentication,
-            @PathVariable UUID showId) {
+            @RequestParam UUID showId) {
 
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
@@ -356,12 +376,7 @@ public class ShowController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        boolean canDelete = hasPermission(
-                user,
-                "CAN_DELETE_SHOW_LISTING"
-        );
-
-        if (!canDelete) {
+        if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_SHOW_LISTING"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to delete show listings.");
