@@ -158,7 +158,7 @@ public class ShowController {
         Show newShow;
             try {
                 newShow = new Show(showName, showDesc, potentialDjProfile.get().getDjId(),
-                        Time.valueOf(showStartTime), Time.valueOf(showEndTime), Date.valueOf(showWeekDate).toLocalDate().getDayOfWeek().getValue());
+                        Time.valueOf(showStartTime), Time.valueOf(showEndTime), Integer.parseInt(showWeekDate));
             } catch(Exception e) {
                 return ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)

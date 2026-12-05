@@ -8,6 +8,7 @@ import DjActionsList from "../Components/DjAdminPage/DjActionsList.jsx";
 import DjActionsListItem from "../Components/DjAdminPage/DjActionsListItem.jsx";
 import "../pages/css/djAdminPage.css"
 import djTurntableIcon from "../assets/djTurntableIcon.svg";
+import djProfileIcon from "../assets/djProfileIcon.svg";
 import ShowListModal from "../Components/DjAdminPage/ShowListModal.jsx";
 import DjModifyProfile from "../Components/DjAdminPage/DjModifyProfile.jsx";
 
@@ -51,7 +52,7 @@ function DjAdmin() {
                                                additionalClassName={isActionListHidden}
                                                setActiveModal={setDjPageModalSelected}
                                                selectedItem={djPageModalSelected}/>
-                            <DjActionsListItem actionName="DJ Profile" actionImg={djTurntableIcon}
+                            <DjActionsListItem actionName="DJ Profile" actionImg={djProfileIcon}
                                                additionalClassName={isActionListHidden}
                                                setActiveModal={setDjPageModalSelected}
                                                ident="dj-profile" selectedItem={djPageModalSelected}/>

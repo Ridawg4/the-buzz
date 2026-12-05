@@ -1,9 +1,11 @@
 import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
+import {useError} from "./ErrorContext.jsx";
 
 const ModerationContext = createContext(null);
 
 export function ModerationContextProvider({ children }) {
+    const { setError } = useError();
     const [permissionData, setPermissionData] = useState([]);
     const [permissionLoadError, setPermissionLoadError] = useState({});
     const [userData, setUserData] = useState([]);
@@ -15,12 +17,7 @@ export function ModerationContextProvider({ children }) {
     const [isLoadingReportData, setIsLoadingReportData] = useState(true);
     const editPermissionId = useRef(null);
 
-    const [ permissionKeys, setPermissionKeys ] = useState([]);
-    const [ permissionVals, setPermissionVals ] = useState([]);
-    const [ allPermissionKeys, setAllPermissionKeys ] = useState([]);
-    const [ allPermissionVals, setAllPermissionVals ] = useState([]);
     const [isLoadingAllPermissionValues, setIsLoadingAllPermissionValues] = useState(true);
-    // const { isModerator, userId } = useUserAuth();
 
     const getPermissions = async () => {
         if(editPermissionId.current === null || editPermissionId.current === -1) {
@@ -33,6 +30,7 @@ export function ModerationContextProvider({ children }) {
                 if (response.status === 200) {
                     return response.json()
                         .then((data) => {
+                            console.log("permissions received")
                             setPermissionData(data.permissions)
                             setIsLoadingUserData(false);
                             return {success: true};
@@ -76,6 +74,7 @@ export function ModerationContextProvider({ children }) {
                 })
             }
             if(response.status === 403) {
+                setError("You are not permitted to see this content")
                 return {success: false, error: "not authorized"};
             }
         })
@@ -95,6 +94,7 @@ export function ModerationContextProvider({ children }) {
                         return {success: true};
                     })
                 } if(response.status === 403) {
+                    setError("You are not permitted to see this content")
                     return {success: false, error: "not authorized"};
                 }
             })
@@ -117,6 +117,7 @@ export function ModerationContextProvider({ children }) {
                 }
                 return {success: true};
             } else {
+                setError()
                 return {success: false, error: "unknown error"};
             }
         })
@@ -129,16 +130,18 @@ export function ModerationContextProvider({ children }) {
             body: textFormData
         }).then(res => {
             if (res.status === 403) {
+                setError("You cannot modify this user")
                 console.log("Not authorized");
             }
             if (res.status === 400) {
+                setError("There was an issue with your request")
                 console.log("Error modifying password | Bad Request");
             }
         })
     }
 
     const alterUserProfilePicture = async (imageFormData) => {
-        fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userObject.userId, {
+        fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userData.userId, {
             method: "POST",
             credentials: "include",
             body: imageFormData
@@ -147,9 +150,11 @@ export function ModerationContextProvider({ children }) {
                 console.log("updated");
             }
             if (res.status === 403) {
+                setError("You cannot modify this user")
                 console.log("Forbidden")
             }
             if (res.status === 400) {
+                setError("There was an issue with your request")
                 console.log("Error modifying password | Bad Request");
                 res.text().then(text => {
                     console.log("Error modifying password | Bad Request " + text);
@@ -174,6 +179,7 @@ export function ModerationContextProvider({ children }) {
                         return userObject;
                     })
             } else {
+                setError()
                 return undefined;
             }
         })
@@ -183,11 +189,13 @@ export function ModerationContextProvider({ children }) {
         let permissionDataInterval;
         let userDataInterval;
         let reportDataInterval;
-        let permissionValuesInterval;
 
         if (location.pathname === "/admin/permissions") {
+            console.log("in permissions page")
+            getPermissions()
             permissionDataInterval = setInterval(async () => {
                 let data = await getPermissions();
+                console.log(data);
                 if (data.success) {
                     setIsLoadingPermissionData(false)
                 } else {
@@ -196,6 +204,7 @@ export function ModerationContextProvider({ children }) {
             }, 5000)
         }
         if (location.pathname === "/admin/users") {
+            getPermissions()
             permissionDataInterval = setInterval(async () => {
                 let data = await getPermissions();
                 if (data.success) {
@@ -226,15 +235,14 @@ export function ModerationContextProvider({ children }) {
             clearInterval(permissionDataInterval);
             clearInterval(userDataInterval);
             clearInterval(reportDataInterval);
-            clearInterval(permissionValuesInterval);
         };
-    }, [reportData, editPermissionId])
+    }, [location.pathname])
 
     const setEditPermissionId = (permissionId) => {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, setEditPermissionId, setAllPermissionVals }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId }} >
         {children}
     </ModerationContext.Provider>);
 }

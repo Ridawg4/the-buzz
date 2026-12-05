@@ -2,10 +2,15 @@ import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import {useEffect, useState} from "react";
 import LoadingCircle from "../LoadingCircle.jsx";
 import CreateShow from "./CreateShow.jsx";
+import EditShowCard from "../ShowsPage/EditShowCard.jsx";
+import EditShow from "./EditShow.jsx";
 
 function ShowListModal() {
     const {loadUserDjShows, createShow, showsOwned} = useDjActions()
     const [isLoading, setIsLoading] = useState(true)
+    const [creatingShow, setCreatingShow] = useState(false)
+    const [editingShow, setEditingShow] = useState(false)
+    const [editedShowObject, setEditedShowObject] = useState({})
 
     useEffect(() => {
         let ownedShowsTimeout = setTimeout(() => {
@@ -20,31 +25,80 @@ function ShowListModal() {
         return () => clearTimeout(ownedShowsTimeout)
     }, [])
 
+    const editShow = (show) => {
+        setEditedShowObject(show)
+
+        setEditingShow(true)
+    }
+
     const createShowListing = async (show) => {
         let result = await createShow(show);
+        setCreatingShow(false)
 
         if(result.success) {
             setIsLoading(true)
             let ownedShowsTimeout = setTimeout(() => {
                 let result = loadUserDjShows()
                 if(result.success) {
-                    setOwnedShows(result.shows);
+                    // setOwnedShows(result.shows);
                 }
-                console.log(ownedShows);
+                console.log(showsOwned);
                 setIsLoading(false)
             }, 5000)
         }
     }
 
+    const showCreateShowScreen = () => {
+        setCreatingShow(true)
+    }
+
+    const cancelEdits = () => {
+        setEditedShowObject({})
+        setEditingShow(false)
+    }
+
+    const saveChanges = () => {
+        // setEditedShowObject({})
+        // setEditingShow(false)
+    }
 
     if(isLoading) {
         return (<div className="action-widget loading">
             <LoadingCircle />
         </div>)
     }
-    return (<div className="action-widget center-children-vertical">
-        {(showsOwned.length > 0) ? <p>Shows exist</p> : <CreateShow createShow={createShowListing} />}
-    </div>)
+    if(showsOwned.length < 0) {
+        return (<div className="action-widget center-children-vertical">
+            <CreateShow createShow={createShowListing} />
+        </div>)
+    }
+    if(creatingShow) {
+        return (<div className="action-widget center-children-vertical">
+            <CreateShow createShow={createShowListing} hasAtLeastOneShow={true} closeModal={setCreatingShow} />
+        </div>)
+    }
+    if(editingShow) {
+        return (<div className="action-widget column-display">
+            <div className="action-header editing">
+                <button onClick={cancelEdits}>Back</button>
+                <h3>Editing: {editedShowObject.title}</h3>
+                <button onClick={saveChanges}>Save Changes</button>
+            </div>
+            <EditShow show={editedShowObject} />
+        </div>)
+    }
+    return (
+        <div className="action-widget column-display">
+            <div className="action-header">
+                <h3>Shows</h3>
+                <p>Click a show listing to edit</p>
+                <button onClick={showCreateShowScreen}>Create Show</button>
+            </div>
+            <div className="showList"> {showsOwned.map((showObject, index) => (
+                <EditShowCard show={showObject} editShowCallback={editShow}/>
+            ))}
+            </div>
+        </div>)
 }
 
 export default ShowListModal;

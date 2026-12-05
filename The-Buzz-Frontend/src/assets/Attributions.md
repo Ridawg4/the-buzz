@@ -15,4 +15,7 @@ playIcon -> Multimedia, Play Icon SVG Vector: Buninux - https://www.svgrepo.com/
 
 pauseIcon -> Multimedia, Pause Icon SVG Vector: Buninux - https://www.svgrepo.com/svg/438149/multimedia-pause-icon | Public Domain
 
+djProfileIcon -> Communication, Account, Profile: Buninux - https://www.svgrepo.com/svg/438132/communication-account-profile-person-user-icon | Public Domain
+
+
 djTurntableIcon -> Dj Turntable Vinyl Disc: wishforge.games - https://www.svgrepo.com/svg/383654/dj-turntable-vinyl-disc | CC BY

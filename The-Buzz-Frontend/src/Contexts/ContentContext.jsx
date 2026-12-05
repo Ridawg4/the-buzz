@@ -1,9 +1,11 @@
 import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
+import {useError} from "./ErrorContext.jsx";
 
 const ContentContext = createContext(null);
 
 export function ContentContextProvider({ children }) {
+    const { setError } = useError();
     const [urlToPlay, setUrlToPlay] = useState("http://localhost:8080/api/v1/content/audio/live");
 
 

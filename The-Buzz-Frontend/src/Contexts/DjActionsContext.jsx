@@ -1,11 +1,12 @@
 import React, {createContext, useContext, useEffect, useRef, useState} from "react";
 import {useUserAuth} from "./UserContext.jsx";
-import ErrorPopup from "../Components/ErrorPopup.jsx";
+import {useError} from "./ErrorContext.jsx";
 
 const DjActionsContent = createContext(null);
 
 export function DjActionsContextProvider({ children }) {
     const { userId } = useUserAuth();
+    const { setError } = useError();
     const [djProfileExists, setDjProfileExists] = useState(false);
     const [loadingDjProfileStatus, setLoadingDjProfileStatus] = useState(true);
     const [showsOwned, setShowsOwned] = useState([]);
@@ -101,12 +102,14 @@ export function DjActionsContextProvider({ children }) {
             credentials: 'include',
         }).then(result => {
             if(result.status === 404) {
+                console.log("User has no shows")
                 setShowsOwned([]);
                 return {success: true,
                 shows: []};
             } else {
                 return result.json().then((json) => {
                     setShowsOwned(json);
+                    console.log("User has shows")
                     return {success: true,
                         shows: json};
                 })

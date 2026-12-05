@@ -1,6 +1,18 @@
 // Reusable component for displaying individual shows
+import {getDayOfWeek} from "../DaysOfWeek.js";
 
 function ShowCard({ show, live = false }) {
+
+    const convertTimeToAMPM = (time) => {
+        let date = new Date();
+        date.setHours(time.split(":")[0], show.startTime.split(":")[1], 0)
+
+        return date.toLocaleTimeString(undefined, {
+            hour12: true,
+            minute: '2-digit',
+            hour: '2-digit'
+        });
+    }
     return (
         <article className="show-card">
 
@@ -22,18 +34,22 @@ function ShowCard({ show, live = false }) {
                     </span>
                 )}
 
-                <h3>{show.name}</h3>
+                <h3>{show.title}</h3>
 
                 <p className="show-host">
                     Hosted by: {show.host}
                 </p>
 
-                <p className="show-genre">
-                    {show.genre}
+                <p className="show-schedule">
+                    Starts at:  {convertTimeToAMPM(show.startTime)}
                 </p>
 
                 <p className="show-schedule">
-                    {show.schedule}
+                    Ends at:  {convertTimeToAMPM(show.endTime)}
+                </p>
+
+                <p className="show-schedule">
+                    Plays on:  {getDayOfWeek(show.showWeekDay)}
                 </p>
 
                 <p className="show-description">

@@ -10,7 +10,15 @@ export function ErrorContextProvider({ children }) {
     const [isErrorVisible, setIsErrorVisible] = useState(false);
 
     const setError = (error) => {
-        setErrorObject({message: error.message, severity: "error"})
+        if(error === null || error === undefined) {
+            setErrorObject({message: "An unknown error has occurred", severity: "error"})
+        } else {
+            if (typeof error === "string") {
+                setErrorObject({message: error, severity: "error"})
+            } else {
+                setErrorObject({message: error.message, severity: "error"})
+            }
+        }
         setIsErrorVisible(true)
     }
 
@@ -22,7 +30,7 @@ export function ErrorContextProvider({ children }) {
 }
 
 export function useError() {
-    const context = useContext(errorContext);
+    const context = useContext(ErrorContext);
     if(context === null){
         throw new Error("errorContext must be defined");
     }

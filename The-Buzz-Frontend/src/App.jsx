@@ -23,6 +23,7 @@ import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
 import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
 import DjAdmin from "./pages/DjAdmin.jsx";
 import AudioPlayer from "./Components/AudioPlayer.jsx";
+import {ErrorContextProvider} from "./Contexts/ErrorContext.jsx";
 
 function App() {
 
@@ -50,88 +51,90 @@ function App() {
 
     return (
         <BrowserRouter>
-            <UserContextProvider>
+            <ErrorContextProvider>
+                <UserContextProvider>
 
-                <div className="app">
+                    <div className="app">
 
-                    {showLogoutError()}
+                        {showLogoutError()}
 
-                    {/* Page routes */}
+                        {/* Page routes */}
 
-                    <Routes>
+                        <Routes>
 
-                        {/* Home page */}
-                        <Route path="/" element={
-                            <ContentContextProvider>
-                                <Home />
-                                <AudioPlayer />
-                            </ContentContextProvider>
-                        } />
+                            {/* Home page */}
+                            <Route path="/" element={
+                                <ContentContextProvider>
+                                    <Home />
+                                    <AudioPlayer />
+                                </ContentContextProvider>
+                            } />
 
-                        {/* DJs page */}
-                        <Route path="/djs" element={
-                            <ContentContextProvider>
-                                <DJs />
-                                <AudioPlayer />
-                            </ContentContextProvider>
-                        } />
+                            {/* DJs page */}
+                            <Route path="/djs" element={
+                                <ContentContextProvider>
+                                    <DJs />
+                                    <AudioPlayer />
+                                </ContentContextProvider>
+                            } />
 
-                        {/* Shows page */}
-                        <Route path="/shows" element={
-                            <ContentContextProvider>
-                                <Shows />
-                                <AudioPlayer />
-                            </ContentContextProvider>
-                        } />
+                            {/* Shows page */}
+                            <Route path="/shows" element={
+                                <ContentContextProvider>
+                                    <Shows />
+                                    <AudioPlayer />
+                                </ContentContextProvider>
+                            } />
 
-                        {/* Authentication pages */}
-                        <Route path="/login" element={<Login />} />
+                            {/* Authentication pages */}
+                            <Route path="/login" element={<Login />} />
 
-                        <Route path="/signup" element={<Signup />} />
+                            <Route path="/signup" element={<Signup />} />
 
-                        {/* Account page */}
-                        <Route path="/account" element={<Account />} />
+                            {/* Account page */}
+                            <Route path="/account" element={<Account />} />
 
-                        {/* Administration page */}
-                        <Route path="/admin" element={
-                            <ModerationContextProvider>
-                                <Admin />
-                            </ModerationContextProvider>
-                        } />
+                            {/* Administration page */}
+                            <Route path="/admin" element={
+                                <ModerationContextProvider>
+                                    <Admin />
+                                </ModerationContextProvider>
+                            } />
 
-                        {/* Administration page */}
-                        <Route path="/admin/djs" element={
-                            <DjActionsContextProvider>
-                                <DjAdmin />
-                            </DjActionsContextProvider>
-                        } />
+                            {/* Administration page */}
+                            <Route path="/admin/djs" element={
+                                <DjActionsContextProvider>
+                                    <DjAdmin />
+                                </DjActionsContextProvider>
+                            } />
 
-                        {/* Permissions page */}
-                        <Route path="/admin/permissions" element={
-                            <ModerationContextProvider>
-                                <PermissionList />
-                            </ModerationContextProvider>
-                        } />
+                            {/* Permissions page */}
+                            <Route path="/admin/permissions" element={
+                                <ModerationContextProvider>
+                                    <PermissionList />
+                                </ModerationContextProvider>
+                            } />
 
-                        {/* User list page */}
-                        <Route path="/admin/users" element={
-                            <ModerationContextProvider>
-                                <UserList />
-                            </ModerationContextProvider>
-                        } />
+                            {/* User list page */}
+                            <Route path="/admin/users" element={
+                                <ModerationContextProvider>
+                                    <UserList />
+                                </ModerationContextProvider>
+                            } />
 
-                        {/* Reports page */}
-                        <Route path="/admin/reports" element={
-                            <ModerationContextProvider>
-                                <ReportsList />
-                            </ModerationContextProvider>
-                        } />
+                            {/* Reports page */}
+                            <Route path="/admin/reports" element={
+                                <ModerationContextProvider>
+                                    <ReportsList />
+                                </ModerationContextProvider>
+                            } />
 
-                    </Routes>
+                        </Routes>
 
-                </div>
+                    </div>
 
-            </UserContextProvider>
+                </UserContextProvider>
+            </ErrorContextProvider>
         </BrowserRouter>
     );
 }

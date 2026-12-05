@@ -8,6 +8,7 @@ import LoadingCircle from "../../Components/LoadingCircle.jsx";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 import {useNavigate} from "react-router-dom";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
+import {useError} from "../../Contexts/ErrorContext.jsx";
 
 function PermissionList() {
     const [ isEditing, setIsEditing ] = useState(-1);
@@ -17,6 +18,7 @@ function PermissionList() {
     let isNewPermission = useRef(false);
     const { permissionData, isLoadingPermissionData, permissionLoadError, setEditPermissionId, getPermissionValues } = useModeration();
     const { isModerator } = useUserAuth();
+    const { setError } = useError();
     const navigate = useNavigate();
 
     const prepareForEditing = (permissionId, permissionName, permissionDesc) => {

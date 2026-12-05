@@ -1,4 +1,6 @@
-function CreateShow({createShow}) {
+import {daysOfWeek} from "../DaysOfWeek.js";
+
+function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
 
     const createShowEntry = (event) => {
         event.preventDefault()
@@ -14,6 +16,12 @@ function CreateShow({createShow}) {
         createShow(showObject)
     }
 
+    const cancelShowCreation = () => {
+        if(hasAtLeastOneShow) {
+            closeModal(false);
+        }
+    }
+
         return(<div className="show-creation-widget">
             <form onSubmit={createShowEntry}>
                 <div className="show-form-input">
@@ -26,7 +34,11 @@ function CreateShow({createShow}) {
                 </div>
                 <div className="show-form-input">
                     <label htmlFor="showWeekDate">Show Weekday</label>
-                    <input id="showWeekDate" type="date"></input>
+                    <select id="showWeekDate" name="showWeekDate">
+                        {daysOfWeek.map((day, index) => (
+                            <option key={day} value={index}>{day}</option>
+                        ))}
+                    </select>
                 </div>
                 <div className="show-form-input">
                     <label htmlFor="showStartTime">Show Start Time</label>
@@ -38,7 +50,7 @@ function CreateShow({createShow}) {
                 </div>
 
                 <div className="show-form-buttons">
-                    <button type="cancel">Cancel</button>
+                    <button onClick={cancelShowCreation}>Cancel</button>
                     <button type="submit">Create Show</button>
                 </div>
         </form>
