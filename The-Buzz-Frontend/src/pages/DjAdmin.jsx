@@ -9,6 +9,7 @@ import DjActionsListItem from "../Components/DjAdminPage/DjActionsListItem.jsx";
 import "../pages/css/djAdminPage.css"
 import djTurntableIcon from "../assets/djTurntableIcon.svg";
 import ShowListModal from "../Components/DjAdminPage/ShowListModal.jsx";
+import DjModifyProfile from "../Components/DjAdminPage/DjModifyProfile.jsx";
 
 function DjAdmin() {
     // const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ function DjAdmin() {
             return (<ShowListModal />)
         }
         if(djPageModalSelected === "dj-profile") {
-            return (<div className="action-widget"></div>)
+            return (<DjModifyProfile />)
         }
     }
 

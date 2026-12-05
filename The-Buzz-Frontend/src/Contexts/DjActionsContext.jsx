@@ -26,7 +26,7 @@ export function DjActionsContextProvider({ children }) {
         setLoadingDjProfileStatus(true)
     }
 
-    const loadUserDjDetails = async () => {
+    const checkForUserDjProfile = async () => {
         if(userId !== null) {
             await fetch("http://localhost:8080/api/v1/dj/get-user-dj?userId=" + userId, {
                 credentials: 'include',
@@ -34,11 +34,39 @@ export function DjActionsContextProvider({ children }) {
                 if(result.status === 404) {
                     setDjProfileExists(false)
                     setLoadingDjProfileStatus(false);
+                    return result.json().then((data) => {
+                        return {success:false};
+                    })
                 } else if(result.status === 200) {
                     setDjProfileExists(true)
                     setLoadingDjProfileStatus(false);
+                    return result.json().then((data) => {
+                        return {success:true, djProfile: data};
+                    })
                 }
             })
+        }
+    }
+
+    const loadUserDjDetails = async () => {
+        if(userId !== null) {
+            return await fetch("http://localhost:8080/api/v1/dj/get-user-dj?userId=" + userId, {
+                credentials: 'include',
+            }).then(result => {
+                if(result.status === 404) {
+                    return {success:false};
+                }
+                if(result.status === 200) {
+                    return result.json().then((data) => {
+                        return {success:true, djProfile: data};
+                    })
+                }
+                return {success:false};
+            }).catch((error) => {
+                return {success:false, error: error};
+            })
+        } else {
+            return {success:false};
         }
     }
 
@@ -94,16 +122,16 @@ export function DjActionsContextProvider({ children }) {
     useEffect(() => {
         let loadUserDjInterval = setInterval(() => {
             if(loadingDjProfileStatus) {
-                loadUserDjDetails()
+                checkForUserDjProfile()
             }
         }, 1000)
 
         return () => {
             clearInterval(loadUserDjInterval);
         };
-    }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, loadUserDjDetails])
+    }, [userId, setLoadingDjProfileStatus, loadingDjProfileStatus, checkForUserDjProfile])
 
-    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned }} >
+    return (<DjActionsContent.Provider value={{ djProfileExists, submitCreateDjProfileRequest, loadingDjProfileStatus, loadUserDjShows, createShow, showsOwned, loadUserDjDetails }} >
         {children}
     </DjActionsContent.Provider>);
 }

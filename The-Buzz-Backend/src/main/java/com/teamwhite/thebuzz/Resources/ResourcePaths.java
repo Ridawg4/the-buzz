@@ -35,6 +35,8 @@ public class ResourcePaths {
 
     public static final String PROFILE_PICTURE_DIRECTORY = APPLICATION_DIRECTORY + "Profile-Picture" + SEPARATOR;
 
+    public static final String DJ_PICTURE_DIRECTORY = PROFILE_PICTURE_DIRECTORY + "DJs" + SEPARATOR;
+
     /** A reference to the Live directory inside the local file system
      * Ends with a file separator */
     public static final String LIVE_DIRECTORY = APPLICATION_DIRECTORY + "Live" + SEPARATOR;

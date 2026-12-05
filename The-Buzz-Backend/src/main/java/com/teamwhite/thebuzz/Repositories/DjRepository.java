@@ -23,7 +23,6 @@ public interface DjRepository extends CrudRepository<DJ, UUID> {
      * @param userId      ID of the DJ's user account
      * @param djName      New DJ name
      * @param genre       New music genre
-     * @param pfpLocation New profile picture location
      * @return Number of rows updated
      */
     @Modifying
@@ -31,16 +30,14 @@ public interface DjRepository extends CrudRepository<DJ, UUID> {
     @Query(
             value = "UPDATE development.djs " +
                     "SET dj_name = ?2, " +
-                    "genre = ?3, " +
-                    "dj_pfp_location = ?4 " +
-                    "WHERE user_id = UUID_TO_BIN(?1)",
+                    "genre = ?3 " +
+                    "WHERE dj_id = UUID_TO_BIN(?1)",
             nativeQuery = true
     )
     int updateDJProfile(
-            String userId,
+            String djId,
             String djName,
-            String genre,
-            String pfpLocation
+            String genre
     );
 
     /**
@@ -53,4 +50,9 @@ public interface DjRepository extends CrudRepository<DJ, UUID> {
 
     @Query(value = "SELECT BIN_TO_UUID(dj_id) as dj_id, BIN_TO_UUID(user_id) as user_id, dj_name, genre, dj_pfp_location FROM djs WHERE user_id = UUID_TO_BIN(?1)", nativeQuery = true)
     public List<Object[]> getDjProfileByUserId(String userId);
+
+    @Modifying
+    @Transactional
+    @Query(value="UPDATE djs SET dj_pfp_location = ?2 WHERE dj_id = UUID_TO_BIN(?1)", nativeQuery = true)
+    void updateUserPfpLocationByUserId(String djId, String djPfpLocation);
 }

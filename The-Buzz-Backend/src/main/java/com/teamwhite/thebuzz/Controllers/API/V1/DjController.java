@@ -2,8 +2,12 @@
 
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
+import com.teamwhite.thebuzz.Exceptions.InvalidAuthenticationPrincipalException;
+import com.teamwhite.thebuzz.Exceptions.NoUserFoundException;
+import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import com.teamwhite.thebuzz.Services.DjService;
 import com.teamwhite.thebuzz.Records.UpdateDJProfileRequest;
+import com.teamwhite.thebuzz.Services.LocalStorage;
 import com.teamwhite.thebuzz.model.BuzzUser;
 import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.SessionPermissions;
@@ -14,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 import java.util.List;
@@ -141,10 +146,14 @@ public class DjController {
      * Allows an authenticated DJ to modify
      * their own profile.
      */
-    @PutMapping("/profile")
+    @PostMapping("/edit-dj-profile")
     public ResponseEntity<String> updateProfile(
             Authentication authentication,
-            @RequestBody UpdateDJProfileRequest request) {
+            @RequestParam String djName,
+            @RequestParam String genre,
+            @RequestParam String djId) {
+
+        UpdateDJProfileRequest request = new UpdateDJProfileRequest(djName, genre);
 
         // Check authentication
         if (authentication == null ||
@@ -159,20 +168,18 @@ public class DjController {
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
         // Check permission
-        if (!hasPermission(user, "CAN_MODIFY_DJ_PROFILE")) {
+        if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_MODIFY_DJ_PROFILE"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to edit a DJ profile.");
         }
 
         try {
-            UUID userId = UUID.fromString(user.getUserId());
 
             boolean updated = djService.updateDJProfile(
-                    userId,
+                    UUID.fromString(djId),
                     request.djName(),
-                    request.genre(),
-                    request.djPfpLocation()
+                    request.genre()
             );
 
             if (!updated) {
@@ -289,6 +296,71 @@ public class DjController {
         }
     }
 
+    @PostMapping("/modify-profile-picture")
+    @PreAuthorize("hasAnyAuthority('CAN_MODIFY_DJ_PROFILE', 'CAN_MODIFY_ANY_DJ_PROFILE')")
+    public ResponseEntity<String> modifyProfilePicture(@RequestParam("file") MultipartFile file,
+                                                       @RequestParam() String djId,
+                                                       Authentication userAuth) {
+        BuzzUser user = null;
+        try {
+            // Checks if the authentication contains a version of our user
+            if(userAuth.getPrincipal() instanceof BuzzUser) {
+                user = (BuzzUser) userAuth.getPrincipal();
+            }
+
+            // If the user is null, the user is not authenticated properly and therefore has a bad request
+            if(user == null) {
+                throw new InvalidAuthenticationPrincipalException("Principal was not BuzzUser object");
+            }
+        } catch (InvalidAuthenticationPrincipalException exc) {
+            return ResponseEntity.badRequest().build();
+        }
+        // If the user doesn't have the correct permissions, they are unauthorized
+        assert user != null;
+        if(!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_MODIFY_DJ_PROFILE"))) {
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        }
+
+        Optional<DJ> potentialDj = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
+
+        if(potentialDj.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        DJ receivedDj = potentialDj.get();
+
+        if(!receivedDj.getDjId().equals(UUID.fromString(djId))) {
+            if(!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_DJ_PROFILE"))) {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
+
+            String fileType = file.getContentType();
+            fileType = fileType.substring(fileType.indexOf("/") + 1);
+
+            if(!fileType.equals("jpg") && !fileType.equals("png") && !fileType.equals("jpeg") && !fileType.equals("webm")) {
+                return new ResponseEntity<>("File provided is not a valid file type: Accepted types .jpg, .png, .jpeg, .webm",
+                        HttpStatus.BAD_REQUEST);
+            }
+
+            String fileName = receivedDj.getDjId() + "." + fileType;
+            try {
+                LocalStorage.moveFileToLocalStorage(file, ResourcePaths.DJ_PICTURE_DIRECTORY, fileName);
+            } catch (Exception e) {
+                return new ResponseEntity<>("Request Failed: Server was unable to save profile picture to storage", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+
+
+            // Modifies the dj in the database
+            try {
+                djService.modifyDjProfilePicture(ResourcePaths.DJ_PICTURE_DIRECTORY, fileName, djId);
+            } catch (Exception e) {
+                return new ResponseEntity<>("Request Failed: Server was unable to persist profile picture change", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+
+            return new ResponseEntity<>(HttpStatus.CREATED);
+    }
+
     /**
      * ADMIN: Deletes any existing DJ profile.
      */
@@ -345,4 +417,5 @@ public class DjController {
                     .body(exception.getMessage());
         }
     }
+
 }

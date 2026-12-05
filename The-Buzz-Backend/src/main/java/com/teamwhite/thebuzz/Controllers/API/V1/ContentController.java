@@ -5,15 +5,8 @@ import com.teamwhite.thebuzz.Exceptions.NoUserFoundException;
 import com.teamwhite.thebuzz.Records.ContentTypes;
 import com.teamwhite.thebuzz.Resources.PermissionNames;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
-import com.teamwhite.thebuzz.Services.AccountModerationService;
-import com.teamwhite.thebuzz.Services.LocalStorage;
-import com.teamwhite.thebuzz.Services.ReportService;
-import com.teamwhite.thebuzz.Services.UserService;
-import com.teamwhite.thebuzz.Services.ShowService;
-import com.teamwhite.thebuzz.model.Show;
-import com.teamwhite.thebuzz.model.AccountModeration;
-import com.teamwhite.thebuzz.model.ActiveReport;
-import com.teamwhite.thebuzz.model.BuzzUser;
+import com.teamwhite.thebuzz.Services.*;
+import com.teamwhite.thebuzz.model.*;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -37,17 +30,19 @@ public class ContentController {
     private final UserService userService;
     private final AccountModerationService accountModerationService;
     private final ShowService showService;
+    private final DjService djService;
 
     public ContentController(
             ReportService reportService,
             UserService userService,
             AccountModerationService accountModerationService,
-            ShowService showService) {
+            ShowService showService, DjService djService) {
 
         this.reportService = reportService;
         this.userService = userService;
         this.accountModerationService = accountModerationService;
         this.showService = showService;
+        this.djService = djService;
     }
 
     @PostMapping("/report/report-content")
@@ -182,6 +177,33 @@ public class ContentController {
 
         try {
             String pathToPfp = userService.getUserRecordByUserId(userId).getUserPfpLocation();
+            Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(pathToPfp);
+
+            if(resourceOptional.isPresent()) {
+                resp = new ResponseEntity<>(resourceOptional.get(), HttpStatus.OK);
+                return resp;
+            }
+        } catch (IOException exc) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    @GetMapping("/dj/load-profile-picture")
+    public ResponseEntity<Resource> loadDjProfilePicture(@RequestParam String djId,
+    @RequestParam(required = false) String time) {
+        ResponseEntity<Resource> resp;
+        if(djId == null) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        try {
+            Optional<DJ> potentialDj = djService.getDJProfileById(UUID.fromString(djId));
+
+            if(potentialDj.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            }
+            String pathToPfp = potentialDj.get().getDjPfpLocation();
             Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(pathToPfp);
 
             if(resourceOptional.isPresent()) {

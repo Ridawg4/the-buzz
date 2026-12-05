@@ -110,6 +110,17 @@ public class TheBuzzSetupService {
                     + securityException.getMessage());
         }
 
-        // @TODO LOAD USERPERMISSIONSDEFAULT INTO DIRECTORY
+        dir = new File(ResourcePaths.DJ_PICTURE_DIRECTORY);
+
+        try {
+            // If the directory doesn't exist, create the directory
+            if (!dir.exists()) {
+                dir.mkdir();
+            }
+        } catch (SecurityException securityException) {
+            // If the directory cannot be created due to a security rule, throw a SetupFailure
+            throw new SetupFailureException("Failed to create directory '/The-Buzz/Profile-Picture/DJs': "
+                    + securityException.getMessage());
+        }
     }
 }

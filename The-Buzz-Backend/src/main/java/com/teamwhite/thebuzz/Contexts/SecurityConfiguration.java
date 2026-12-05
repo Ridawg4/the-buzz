@@ -64,7 +64,9 @@ class SecurityConfiguration {
                 // @TODO FIX CSRF POLICY
                 .csrf(csrf -> csrf.disable())
                 // @TODO REINSTANTE CORS POLICY
-                .cors(cors -> cors.configurationSource(urlBasedCorsConfigurationSource))
+                .cors(cors -> {
+                    cors.configurationSource(urlBasedCorsConfigurationSource);
+                })
                 /**
                  * This is where we determine what is required to access an endpoint
                  * To map a specific endpoint, use .requestMathers() with a string value of your endpoint,

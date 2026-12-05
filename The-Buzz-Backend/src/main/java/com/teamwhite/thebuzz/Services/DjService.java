@@ -7,9 +7,11 @@ import com.teamwhite.thebuzz.Repositories.UserRepository;
 import com.teamwhite.thebuzz.Repositories.ShowRepository;
 import com.teamwhite.thebuzz.model.DJ;
 
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.MalformedURLException;
 import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
@@ -49,26 +51,24 @@ public class DjService {
      * Updates an authenticated DJ's own profile.
      */
     public boolean updateDJProfile(
-            UUID userId,
+            UUID djId,
             String djName,
-            String genre,
-            String pfpLocation) {
+            String genre) {
 
-        if (userId == null) {
+        if (djId == null) {
             throw new IllegalArgumentException(
-                "User ID cannot be null"
+                "DJ ID cannot be null"
             );
         }
 
         validateDJInformation(
-            djName, genre, pfpLocation
+            djName, genre
         );
 
         int updatedRows = djRepository.updateDJProfile(
-            userId.toString(),
+                djId.toString(),
             djName,
-            genre,
-            pfpLocation
+            genre
         );
 
         return updatedRows == 1;
@@ -150,8 +150,7 @@ public class DjService {
 
         validateDJInformation(
             dj.getDjName(),
-            dj.getGenre(),
-            dj.getDjPfpLocation()
+            dj.getGenre()
         );
 
         // Check that the user exists
@@ -201,8 +200,7 @@ public class DjService {
 
         validateDJInformation(
             updatedDJ.getDjName(),
-            updatedDJ.getGenre(),
-            updatedDJ.getDjPfpLocation()
+            updatedDJ.getGenre()
         );
 
         // Find existing DJ
@@ -306,8 +304,7 @@ public class DjService {
      */
     private void validateDJInformation(
             String djName,
-            String genre,
-            String pfpLocation) {
+            String genre) {
 
         // Validate DJ name
         if (djName == null ||
@@ -326,14 +323,14 @@ public class DjService {
                 "Genre cannot exceed 255 characters"
             );
         }
+    }
 
-        // Validate profile picture location
-        if (pfpLocation != null &&
-                pfpLocation.length() > 255) {
-
-            throw new IllegalArgumentException(
-                "Profile picture location is too long"
-            );
+    public void modifyDjProfilePicture(String filePath, String fileName, String djId) throws MalformedURLException {
+        Optional<Resource> potentialFile = LocalStorage.retrieveFileFromLocalStorage(filePath, fileName);
+        if(potentialFile.isEmpty()) {
+            throw new RuntimeException("File did not transfer out");
         }
+
+        djRepository.updateUserPfpLocationByUserId(djId, filePath + fileName);
     }
 }

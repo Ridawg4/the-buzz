@@ -5,7 +5,6 @@ package com.teamwhite.thebuzz.Records;
  */
 public record UpdateDJProfileRequest(
         String djName,
-        String genre,
-        String djPfpLocation
+        String genre
 ) {
 }
