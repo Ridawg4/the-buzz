@@ -1,7 +1,10 @@
 // Reusable component for displaying individual shows
 import {getDayOfWeek} from "../DaysOfWeek.js";
+import {useContent} from "../../Contexts/ContentContext.jsx";
+import ReportContent from "../ReportContent.jsx";
+import ReportButton from "../ReportButton.jsx";
 
-function ShowCard({ show, live = false }) {
+function ShowCard({ show, live = false, showReportButton = true }) {
 
     const convertTimeToAMPM = (time) => {
         let date = new Date();
@@ -13,8 +16,10 @@ function ShowCard({ show, live = false }) {
             hour: '2-digit'
         });
     }
+
     return (
         <article className="show-card">
+            {showReportButton && <ReportButton isVisible={showReportButton} content={show}/>}
 
             {/* Show image */}
             <div className="show-photo">
@@ -41,15 +46,15 @@ function ShowCard({ show, live = false }) {
                 </p>
 
                 <p className="show-schedule">
-                    Starts at:  {convertTimeToAMPM(show.startTime)}
+                    {/*Starts at:  {convertTimeToAMPM(show.startTime)}*/}
                 </p>
 
                 <p className="show-schedule">
-                    Ends at:  {convertTimeToAMPM(show.endTime)}
+                    {/*Ends at:  {convertTimeToAMPM(show.endTime)}*/}
                 </p>
 
                 <p className="show-schedule">
-                    Plays on:  {getDayOfWeek(show.showWeekDay)}
+                    {/*Plays on:  {getDayOfWeek(show.showWeekDay)}*/}
                 </p>
 
                 <p className="show-description">

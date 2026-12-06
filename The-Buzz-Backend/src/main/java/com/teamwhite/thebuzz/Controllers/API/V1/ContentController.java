@@ -58,19 +58,10 @@ public class ContentController {
         ActiveReport receivedReport = null;
 
         if(reporter != null) {
-            BuzzUser user = null;
-            try {
-                user = (BuzzUser) userAuth.getPrincipal();
-            } catch (InvalidAuthenticationPrincipalException exc) {
-                ResponseEntity.badRequest().build();
-            }
-
-            // If the user doesn't have the correct permissions, they are unauthorized
-            assert user != null;
             if(contentUUID != null) {
-                receivedReport = new ActiveReport(contentType, contentUUID, user.getUserId(), reason);
+                receivedReport = new ActiveReport(contentType, contentUUID, reporter, reason);
             } else {
-                receivedReport = new ActiveReport(contentType, contentId, user.getUserId(), reason);
+                receivedReport = new ActiveReport(contentType, contentId, reporter, reason);
             }
 
         } else {

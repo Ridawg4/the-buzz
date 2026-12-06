@@ -6,7 +6,7 @@ import AllShows from "../Components/ShowsPage/AllShows.jsx";
 // Temporary show data until backend integration
 const liveShows = [
     {
-        id: 1,
+        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
         name: "Morning Buzz",
         host: "DJ Name",
         genre: "Pop / Indie",
@@ -17,7 +17,7 @@ const liveShows = [
 
 const allShows = [
     {
-        id: 1,
+        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
         name: "Morning Buzz",
         host: "DJ Name",
         genre: "Pop / Indie",
@@ -25,7 +25,7 @@ const allShows = [
         description: "Start your morning with The Buzz.",
     },
     {
-        id: 2,
+        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
         name: "The Mix",
         host: "DJ Name",
         genre: "Pop",
@@ -33,7 +33,7 @@ const allShows = [
         description: "A mix of popular music.",
     },
     {
-        id: 3,
+        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
         name: "Late Night Buzz",
         host: "DJ Name",
         genre: "Alternative",
@@ -41,7 +41,7 @@ const allShows = [
         description: "Late night music and entertainment.",
     },
     {
-        id: 4,
+        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
         name: "Rock Hour",
         host: "DJ Name",
         genre: "Rock",
@@ -59,7 +59,7 @@ function Shows() {
 
                 <LiveShows shows={liveShows} />
 
-                <hr className="section-divider" />
+                <hr className="section-divshowIder" />
 
                 <AllShows shows={allShows} />
 

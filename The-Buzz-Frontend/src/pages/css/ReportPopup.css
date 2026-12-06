@@ -1,0 +1,58 @@
+#report-content-form {
+    display: flex;
+    position: fixed;
+    flex-direction: column;
+    align-items: center;
+    top: 5%;
+    /*left: 5%;*/
+    width: fit-content;
+    height: 90vh;
+    background: #d6d6d6;
+    padding: 25px;
+    overflow: scroll;
+    border-radius: 5px;
+}
+
+.report-content-form.page-blur {
+    display: flex;
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(4px);
+    z-index: 10;
+    justify-content: center;
+    align-content: center;
+}
+
+#report-content-form h1{
+    margin: 25px;
+}
+
+.content-preview {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    height: fit-content;
+    align-items: center;
+    border: black solid;
+    padding: 0 0 10px 0;
+    border-width: 0 0 2px 0;
+}
+
+.content-preview h3 {
+    margin: 5px;
+    height: fit-content;
+    width: fit-content;
+    padding: 0;
+}
+
+.report-form {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.report-textarea {
+    resize: none;
+}

@@ -1,6 +1,8 @@
 import {useContext} from "react";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
 import AccountInfoPopup from "../AccountPage/AccountInfoPopup.jsx";
+import ShowsPopup from "../ShowsPage/ShowsPopup.jsx";
+import DjPopup from "../DJPage/DjPopup.jsx";
 
 function UserListItem({reportId, contentType, contentUUID = null, contentId = null, userWhoReported, dateReported, reason, setIsHandling}) {
     const globalUser = useUserAuth();
@@ -25,9 +27,20 @@ function UserListItem({reportId, contentType, contentUUID = null, contentId = nu
     const showItemThatWasReported = () => {
         if(contentType === "user-account") {
             return (<AccountInfoPopup userId ={contentUUID} />)
-        } else {
-            return <p>{contentType}</p>
         }
+        if(contentType === "dj-profile") {
+            return (<DjPopup djId ={contentUUID} />)
+        }
+        if(contentType === "comment") {
+
+        }
+        if(contentType === "show") {
+            return (<ShowsPopup showId={contentUUID}/>)
+        }
+        if(contentType === "show-audio") {
+
+        }
+        return (<p>{contentType}</p>)
     }
 
     return (

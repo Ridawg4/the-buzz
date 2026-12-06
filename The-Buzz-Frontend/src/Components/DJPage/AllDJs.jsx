@@ -10,7 +10,7 @@ function AllDJs({ djs = [] }) {
             <div className="djs-grid all-grid">
                 {djs.map((dj) => (
                     <DJCard
-                        key={dj.id}
+                        key={dj.djId}
                         dj={dj}
                     />
                 ))}

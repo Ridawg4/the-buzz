@@ -11,7 +11,7 @@ function AllShows({ shows = [] }) {
                 {shows.length > 0 ? (
                     shows.map((show) => (
                         <ShowCard
-                            key={show.id}
+                            key={show.showId}
                             show={show}
                         />
                     ))

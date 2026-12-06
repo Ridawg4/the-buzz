@@ -7,13 +7,13 @@ import AllDJs from "../Components/DJPage/AllDJs.jsx";
 // Temporary DJ data until backend integration
 const liveDJs = [
     {
-        id: 1,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Morning Buzz", "The Mix"],
         genre: "Pop / Indie",
     },
     {
-        id: 2,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Late Night Buzz", "Rock Hour"],
         genre: "Rock / Alternative",
@@ -22,37 +22,37 @@ const liveDJs = [
 
 const allDJs = [
     {
-        id: 3,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2", "Show 3"],
         genre: "Hip-Hop",
     },
     {
-        id: 4,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2"],
         genre: "Indie",
     },
     {
-        id: 5,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2"],
         genre: "Pop",
     },
     {
-        id: 6,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2"],
         genre: "Alternative",
     },
     {
-        id: 7,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2"],
         genre: "Rock",
     },
     {
-        id: 8,
+        djId: 'e08e2d61-ed1a-11f1-af91-bc24110de9f3',
         name: "DJ Name",
         shows: ["Show 1", "Show 2"],
         genre: "Electronic",
@@ -68,7 +68,7 @@ function DJs() {
 
                 <LiveDJs djs={liveDJs} />
 
-                <hr className="section-divider" />
+                <hr className="section-divdjIder" />
 
                 <AllDJs djs={allDJs} />
 

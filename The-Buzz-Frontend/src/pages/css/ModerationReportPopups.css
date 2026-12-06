@@ -1,0 +1,36 @@
+.popup-profile-picture {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+}
+
+.account-info-popup {
+    display: flex;
+    flex-direction: row;
+    border: 1px solid #54210f;
+    width: fit-content;
+    padding: 15px;
+    margin: 15px;
+    border-radius: 15px;
+}
+
+.show-card-popup {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #54210f;
+    width: fit-content;
+    padding: 15px;
+    margin: 15px;
+    border-radius: 15px;
+}
+
+.dj-popup {
+    display: flex;
+    flex-direction: row;
+    border: 1px solid #54210f;
+    width: fit-content;
+    padding: 15px;
+    margin: 15px;
+    border-radius: 15px;
+}

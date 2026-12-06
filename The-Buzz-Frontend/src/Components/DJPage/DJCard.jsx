@@ -1,6 +1,10 @@
 // Reusable component for displaying individual DJs
 
-function DJCard({ dj, live = false }) {
+import {useContent} from "../../Contexts/ContentContext.jsx";
+import ReportButton from "../ReportButton.jsx";
+
+function DJCard({ dj, live = false, showReportButton = true }) {
+
     return (
         <article className="dj-card">
 
@@ -33,6 +37,7 @@ function DJCard({ dj, live = false }) {
                 </ul>
 
             </div>
+            {showReportButton && <ReportButton isVisible={showReportButton} content={dj} /> }
 
         </article>
     );

@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import "../../pages/css/Account-Info-Popup.css"
+import "../../pages/css/ModerationReportPopups.css"
 import LoadingCircle from "../LoadingCircle.jsx";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 
@@ -16,7 +16,7 @@ function AccountInfoPopup({ userId }) {
     const getUserInfoPopup = () => {
         if(!isLoading) {
            return ( <div className="account-info-popup">
-                <img className="info-popup-profile-picture" src={"http://localhost:8080/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
+                <img className="popup-profile-picture" src={"http://localhost:8080/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
                 <p>{userObject.username}</p>
                 <p>{userObject.fullName}</p>
                 <p>{userObject.userDesc}</p>
