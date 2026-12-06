@@ -17,6 +17,11 @@
     margin: 0 0 5px 0;
 }
 
+.message-popup button{
+    height: fit-content;
+    margin: 15px 15px 0 15px;
+}
+
 .message-popup.error {
     background-color: #df4848;
 }
@@ -27,4 +32,13 @@
 
 .message-popup.warning {
     background-color: #f4b942;
+}
+
+.message-progress-bar {
+    display: flex;
+    transition: ease;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border-radius: 15;
 }

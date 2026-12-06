@@ -202,7 +202,6 @@ public class ShowService {
                     (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalTime) currShow[4],
                     (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7]);
         }
-        Logger.getGlobal().info(userId.toString() + " has " + shows.length + " shows");
 
         JsonArrayBuilder arrBuilder = Json.createArrayBuilder();
         for(Show show : shows) {

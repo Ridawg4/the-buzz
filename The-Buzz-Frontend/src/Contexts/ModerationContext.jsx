@@ -115,6 +115,8 @@ export function ModerationContextProvider({ children }) {
                         alterUserProfilePicture();
                     }
                 }
+                setMessage("Report saved", "success")
+                getReportEntries()
                 return {success: true};
             } else {
                 setMessage()
@@ -227,6 +229,7 @@ export function ModerationContextProvider({ children }) {
                 if (data.success) {
                     setIsLoadingReportData(false)
                 } else {
+                    setMessage("An error occurred loading reports", "error")
                     setReportLoadError({success: false, error: "forbidden"})
                 }
             }, 5000)

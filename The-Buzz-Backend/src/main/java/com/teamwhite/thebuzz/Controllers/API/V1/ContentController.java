@@ -93,7 +93,7 @@ public class ContentController {
         /* An Optional<T> is a wrapper you can create to alert the programmer that an object
           or may not be present inside. This is a slightly nicer way to handle null objects */
         Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(
-                ResourcePaths.LIVE_DIRECTORY, "live.m3u8");
+                ResourcePaths.LIVE_SEGMENTS_DIRECTORY, "live.m3u8");
 
         if(resourceOptional.isPresent()) {
             resp = new ResponseEntity<>(resourceOptional.get(), HttpStatus.OK);

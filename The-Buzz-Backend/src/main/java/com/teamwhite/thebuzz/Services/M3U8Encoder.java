@@ -5,6 +5,7 @@ import io.lindstrom.m3u8.model.MediaPlaylist;
 import io.lindstrom.m3u8.model.MediaSegment;
 
 import java.util.Arrays;
+import java.util.logging.Logger;
 
 public class M3U8Encoder {
     public static MediaPlaylist createPlaylist(String[] fileNames,

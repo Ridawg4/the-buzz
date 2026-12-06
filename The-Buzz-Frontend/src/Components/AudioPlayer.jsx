@@ -5,6 +5,8 @@ import downArrowIcon from "../assets/downArrowIcon.svg";
 import upArrowIcon from "../assets/upArrowIcon.svg";
 import "../pages/css/audio-player.css";
 import {useContent} from "../Contexts/ContentContext.jsx";
+import LoadingCircle from "./LoadingCircle.jsx";
+import Hls from "hls.js";
 
 function AudioPlayer() {
     const [isPlaying, setIsPlaying] = useState(false);
@@ -16,7 +18,7 @@ function AudioPlayer() {
     const [audioLength, setAudioLength] = useState(-1);
     const [audioCurrTime, setAudioCurrTime] = useState(-2);
     const scrubbingAudioRef = useRef(false);
-    const isLoading = useRef(true);
+    const [isLoading, setIsLoading] = useState(true);
 
     const playAudio = () => {
         let audioBlock = audioBarRef.current;
@@ -42,8 +44,19 @@ function AudioPlayer() {
     }
 
     useEffect(() => {
-
-    })
+        if (Hls.isSupported()) {
+            var hls = new Hls();
+            hls.loadSource(urlToPlay);
+            hls.attachMedia(audioBarRef.current);
+            hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                audioBarRef.current.play();
+            });
+        }
+        // Fallback for Safari (which supports HLS natively)
+        else if (audioBarRef.current.canPlayType('application/vnd.apple.mpegurl')) {
+            audioBarRef.current.src = urlToPlay;
+        }
+    }, [])
 
     const scrubAudio = (event) => {
         // event.preventDefault()
@@ -109,12 +122,18 @@ function AudioPlayer() {
 
     const getEpisodeDetails = () => {
         if(isExpanded) {
+            if(isLoading) {
+                return (<div className="episode-details"><LoadingCircle /></div>)
+            }
             return (<div className="episode-details">
                 <h3>Live Audio</h3>
                 <p>The current stream live</p>
                 {isStreamLive()}
             </div>)
         } else {
+            if(isLoading) {
+                return (<div className="episode-details-shrunk"><LoadingCircle /></div>)
+            }
             return (<div className="episode-details-shrunk">
                 <h3>Live Audio</h3>
                 <p>The current stream live</p>
@@ -124,11 +143,11 @@ function AudioPlayer() {
     }
 
     const loadAudio = (event) => {
-        let audioBlock = audioBarRef.current;
         console.log(event)
+        let audioBlock = audioBarRef.current;
         setAudioLength(audioBlock.duration);
         setAudioCurrTime(0);
-        isLoading.current = false;
+        setIsLoading(false);
     }
 
     const showHideAudioControls = () => {
@@ -138,7 +157,7 @@ function AudioPlayer() {
     }
 
     const audioPlayerComponent = () => {
-        return (<audio onCanPlay={loadAudio} onPlay={playAudio} onPause={pauseAudio} ref={audioBarRef} id="audio-player" onTimeUpdate={updateTime} src={urlToPlay} controls={false}></audio>)
+        return (<audio crossOrigin="anonymous" onCanPlay={loadAudio} onPlay={playAudio} onPause={pauseAudio} ref={audioBarRef} id="audio-player" onTimeUpdate={updateTime} src={urlToPlay} controls={false}></audio>)
     }
 
 
@@ -146,7 +165,7 @@ function AudioPlayer() {
         return (
             <div id="audio-player-div-expanded">
                 {audioPlayerComponent()}
-                <button disabled={isLoading.current} className="audio-player-play-button" onClick={togglePlay}>
+                <button disabled={isLoading} className="audio-player-play-button" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
                 {getEpisodeDetails()}
@@ -159,7 +178,7 @@ function AudioPlayer() {
         return (
             <div id="audio-player-div-shrunk">
                 {audioPlayerComponent()}
-                <button disabled={isLoading.current} className="audio-player-play-button-shrunk" onClick={togglePlay}>
+                <button disabled={isLoading} className="audio-player-play-button-shrunk" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
                 {getEpisodeDetails()}

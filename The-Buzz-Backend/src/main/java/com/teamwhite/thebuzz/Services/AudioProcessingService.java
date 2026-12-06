@@ -53,7 +53,7 @@ public class AudioProcessingService {
                 ResourcePaths.LIVE_SEGMENTS_DIRECTORY, true);
 
         // Builds the Playlist from the files present in the live directory
-        PlaylistBuilder.buildQueueFromFolder(ResourcePaths.LIVE_DIRECTORY, "live.m3u8", true);
+        PlaylistBuilder.buildQueueFromFolder(ResourcePaths.LIVE_SEGMENTS_DIRECTORY, "live.m3u8", true);
         // Removes the file that was uploaded
         LocalStorage.removeFileFromLocalStorage(fileName, ResourcePaths.LIVE_DIRECTORY);
 
