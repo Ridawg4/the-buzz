@@ -17,6 +17,10 @@ export function ContentContextProvider({ children }) {
         }
     }
 
+    const changeUrlToPlay = () => {
+        setUrlToPlay("http://localhost:8080/api/v1/content/audio/91b3f8df-1d06-4428-96d9-bf5bc0174d50/recorded.m3u8");
+    }
+
 
 
     // useEffect(() => {
@@ -27,7 +31,7 @@ export function ContentContextProvider({ children }) {
     //     };
     // }, [])
 
-    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio }} >
+    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio, changeUrlToPlay }} >
         {children}
     </ContentContext.Provider>);
 }

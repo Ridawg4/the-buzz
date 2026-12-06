@@ -11,7 +11,7 @@ import Hls from "hls.js";
 function AudioPlayer() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [playButtonIcon, setPlayButtonIcon] = useState(playIcon);
-    const { urlToPlay } = useContent()
+    const { urlToPlay, changeUrlToPlay } = useContent()
     const [isExpanded, setIsExpanded] = useState(true);
     const audioBarRef = useRef(null);
     const scrubbableProgressInput = useRef(null);
@@ -44,26 +44,25 @@ function AudioPlayer() {
     }
 
     useEffect(() => {
+        if (audioBarRef.current.canPlayType('application/vnd.apple.mpegurl')) {
+            audioBarRef.current.src = urlToPlay;
+        }
         if (Hls.isSupported()) {
-            var hls = new Hls();
+            let hls = new Hls();
             hls.loadSource(urlToPlay);
             hls.attachMedia(audioBarRef.current);
             hls.on(Hls.Events.MANIFEST_PARSED, function() {
-                audioBarRef.current.play();
+                setAudioCurrTime(0);
+                pauseAudio();
             });
         }
-        // Fallback for Safari (which supports HLS natively)
-        else if (audioBarRef.current.canPlayType('application/vnd.apple.mpegurl')) {
-            audioBarRef.current.src = urlToPlay;
-        }
-    }, [])
+    }, [urlToPlay])
 
     const scrubAudio = (event) => {
         // event.preventDefault()
-        console.log(scrubbableProgressInput.current.value)
-        // setAudioCurrTime(scrubbableProgressInput.current.value)
+        setAudioCurrTime(scrubbableProgressInput.current.value)
         scrubbingAudioRef.current = false;
-        audioBarRef.current.fastSeek(scrubbableProgressInput.current.value)
+        audioBarRef.current.currentTime = scrubbableProgressInput.current.value
     }
 
     const scrubbingDown = () => {
@@ -73,51 +72,54 @@ function AudioPlayer() {
     const isStreamLive = () => {
         if(isExpanded) {
             if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
-                return null
+                return (<><h3>Live Audio</h3>
+                    <p>The current stream live</p></>)
             } else {
-                return (<div className="audio-progress-container">
+                return (<>
+                    <h3>Temp to fill with show name</h3>
+                    <p>Temp to fill with show desc</p>
+                    <div className="audio-progress-container">
 
                         <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
                                type="range" onMouseUp={scrubAudio} max={audioLength}
-                               minLength={0} defaultValue={0} onMouseDown={scrubbingDown}></input>
+                               minLength={0} defaultValue={(audioCurrTime > 0) ? audioCurrTime : 0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
                     <span id="audio-curr-time">{audioCurrTime}</span>
                     <span id="audio-length">{audioLength}</span>
                 </div>
 
-            </div>)
+            </div></>)
             }
         } else {
             if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
-                return null
+                return (<><h3>Live Audio</h3></>)
             } else {
-                return (<div className="audio-progress-container-shrunk">
+                return (<>
+                <h3>Temp to fill with show name</h3>
+                <div className="audio-progress-container-shrunk">
 
                     <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
                            type="range" onMouseUp={scrubAudio} max={audioLength}
-                           minLength={0} defaultValue={0} onMouseDown={scrubbingDown}></input>
+                           minLength={0} defaultValue={(audioCurrTime > 0) ? audioCurrTime : 0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
                         <span id="audio-curr-time">{audioCurrTime}</span>
                         <span id="audio-length">{audioLength}</span>
                     </div>
 
-                </div>)
+                </div></>)
             }
         }
     }
 
     const updateTime = (event) => {
-        setAudioCurrTime(Math.trunc(audioBarRef.current.currentTime))
-        // let audioTime = document.getElementById("audio-curr-time")
-        if(!scrubbingAudioRef.current) {
-            scrubbableProgressInput.current.value = audioCurrTime
-
-            console.log("updating audio progress")
+        if(!(urlToPlay === "http://localhost:8080/api/v1/content/audio/live")) {
+            setAudioCurrTime(Math.trunc(audioBarRef.current.currentTime))
+            if(!scrubbingAudioRef.current) {
+                scrubbableProgressInput.current.value = audioCurrTime
+            }
         }
-
-        // audioTime.innerText = audioBarRef.current.currentTime
     }
 
     const getEpisodeDetails = () => {
@@ -126,8 +128,6 @@ function AudioPlayer() {
                 return (<div className="episode-details"><LoadingCircle /></div>)
             }
             return (<div className="episode-details">
-                <h3>Live Audio</h3>
-                <p>The current stream live</p>
                 {isStreamLive()}
             </div>)
         } else {
@@ -135,18 +135,14 @@ function AudioPlayer() {
                 return (<div className="episode-details-shrunk"><LoadingCircle /></div>)
             }
             return (<div className="episode-details-shrunk">
-                <h3>Live Audio</h3>
-                <p>The current stream live</p>
                 {isStreamLive()}
             </div>)
         }
     }
 
     const loadAudio = (event) => {
-        console.log(event)
         let audioBlock = audioBarRef.current;
         setAudioLength(audioBlock.duration);
-        setAudioCurrTime(0);
         setIsLoading(false);
     }
 
@@ -168,6 +164,7 @@ function AudioPlayer() {
                 <button disabled={isLoading} className="audio-player-play-button" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
+                <button onClick={changeUrlToPlay} className="audio-player-play-button">play recorded audio test</button>
                 {getEpisodeDetails()}
                 <button className="audio-player-hide-button" onClick={showHideAudioControls}>
                     <img src={downArrowIcon} alt="Show/Hide Audio Bar" />
