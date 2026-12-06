@@ -1,5 +1,6 @@
 import {createContext, useContext, useEffect, useState} from "react";
 import {useMessage} from "./MessageContext.jsx";
+import {useNavigate} from "react-router-dom";
 
 const UserContext = createContext(null);
 
@@ -10,6 +11,7 @@ export function UserContextProvider({ children }) {
     const [ isModerator, setIsModerator ] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const navigate = useNavigate();
 
 const checkUserAuth = async () => {
         if(location.pathname !== "/login" && location.pathname !== "/signup") {
@@ -107,23 +109,25 @@ const checkUserAuth = async () => {
                 // setGlobalError(true);
                 setMessage("Signup has failed")
             } else {
-                // directToLogin()
+                navigate("/login")
             }
         })
     }
 
-    const checkIfEmailIsNew = () => {
+    const checkIfEmailIsNew = async () => {
         const emailField = document.getElementById("email")
-        fetch("http://localhost:8080/api/v1/signup/emailExist?email=" + emailField.value)
+        return await fetch("http://localhost:8080/api/v1/signup/emailExist?email=" + emailField.value)
             .then(res => {
-                console.log(res)
                 if (res.status === 409) {
+                    return {success: false}
                     // setEmailError(true);
                 }
                 if (res.status === 401) {
+                    return {success: false}
                     // setEmailError(true);
                 }
                 if (res.status === 204) {
+                    return {success: true}
                     // setEmailError(false);
                 }
             })
@@ -191,16 +195,19 @@ const checkUserAuth = async () => {
             }
             if(res.status === 401) {
                 setUserId(null)
-                setMessage("Not logged in")
+                setMessage("You are not currently logged in", "error")
                 return {success: false,
                 error: "User is not authenticated"}
             }
+            if(res.status === 403) {
+                setMessage("You are not authorized to delete your account", "error")
+                return {success: false,
+                    error: "User is not authorized"}
+            }
             if(res.status === 400) {
                 let error = res.text().then(text => {
+                    setMessage("Account deletion failed: " + text, "error")
                     return text;
-                })
-                error.then(text => {
-                    setMessage("Account deletion failed: " + text)
                 })
                 return {success: false,
                     error: "Bad request | " + error}

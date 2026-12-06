@@ -118,6 +118,9 @@ export function ModerationContextProvider({ children }) {
                 setMessage("Report saved", "success")
                 getReportEntries()
                 return {success: true};
+            }
+            if(res.status === 403) {
+                setMessage("You are not allowed to handle reports", "error")
             } else {
                 setMessage()
                 return {success: false, error: "unknown error"};
@@ -132,7 +135,7 @@ export function ModerationContextProvider({ children }) {
             body: textFormData
         }).then(res => {
             if (res.status === 403) {
-                setMessage("You cannot modify this user")
+                setMessage("You cannot modify this user's account details")
                 console.log("Not authorized");
             }
             if (res.status === 400) {
@@ -149,17 +152,14 @@ export function ModerationContextProvider({ children }) {
             body: imageFormData
         }).then(res => {
             if (res.status === 201) {
-                console.log("updated");
+
             }
             if (res.status === 403) {
-                setMessage("You cannot modify this user")
-                console.log("Forbidden")
+                setMessage("You cannot modify this user's profile picture")
             }
             if (res.status === 400) {
-                setMessage("There was an issue with your request")
-                console.log("Error modifying password | Bad Request");
                 res.text().then(text => {
-                    console.log("Error modifying password | Bad Request " + text);
+                    setMessage(text, "error")
                 })
             }
         })

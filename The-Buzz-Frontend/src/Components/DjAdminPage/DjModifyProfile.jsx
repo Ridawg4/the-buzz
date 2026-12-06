@@ -11,11 +11,11 @@ function DjModifyProfile() {
     const [receivedDjProfile, setReceivedDjProfile] = useState({});
 
     const verifyAccountDeletion = () => {
-        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "grid";
+        document.getElementById("DJ-Deletion-Confirmation-Popup").style.display = "grid";
     }
 
     const closePopup = () => {
-        document.getElementById("Account-Deletion-Confirmation-Popup").style.display = "none";
+        document.getElementById("DJ-Deletion-Confirmation-Popup").style.display = "none";
     }
 
     useEffect(() => {
@@ -48,7 +48,7 @@ function DjModifyProfile() {
                         <button className="deleteAccountButton" onClick = {verifyAccountDeletion}>Delete DJ Profile</button>
                     </div>
                 </div>
-                <div id="Account-Deletion-Confirmation-Popup">
+                <div className="deletion-Confirmation-Popup" id="DJ-Deletion-Confirmation-Popup">
                     <h4>Woah there!</h4>
                     <p>This action will permanently delete your DJ profile and all details set</p>
                     <div id="options">

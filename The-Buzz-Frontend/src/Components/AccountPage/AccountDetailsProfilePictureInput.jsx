@@ -1,8 +1,10 @@
 import fileUploadIcon from "../../assets/uploadIcon.svg";
 import {useNavigate} from "react-router-dom";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http://localhost:8080/api/v1/user/profile-picture?time=0", sendChangesToParent = null }) {
     const navigate = useNavigate();
+    const {setMessage} = useMessage()
 
     const refreshImage = () => {
         if (userId != null) {
@@ -30,11 +32,12 @@ function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http
                         console.log("updated");
                     }
                     if (res.status === 403) {
+                        setMessage("You are not allowed to do this action", "error");
                         console.log("Forbidden")
                     }
                     if (res.status === 400) {
-                        console.log("Error modifying password | Bad Request");
                         res.text().then(text => {
+                            setMessage(text, "error");
                             console.log("Error modifying password | Bad Request " + text);
                         })
                     }
@@ -56,10 +59,12 @@ function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http
                     console.log("unauthorized")
                     navigate("/login");
                 }
+                if(res.status === 403) {
+                    setMessage("You are not allowed to do this action", "error");
+                }
                 if(res.status === 400) {
-                    console.log("Error modifying password | Bad Request");
                     res.text().then(text => {
-                        console.log("Error modifying password | Bad Request " + text);
+                        setMessage(text, "error");
                     })
                 }
             })

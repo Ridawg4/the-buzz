@@ -309,13 +309,6 @@ public class UserController {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
             BuzzUser dbUser = null;
-            try {
-                dbUser = userService.getUserRecordByUserId(userId);
-                // Removes the old stored profile picture, which will create concurrency issues
-                LocalStorage.removeFileFromLocalStorage(dbUser.getUserPfpLocation());
-            } catch (NoUserFoundException noUser) {
-                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-            }
 
             String fileType = file.getContentType();
             fileType = fileType.substring(fileType.indexOf("/") + 1);
@@ -323,6 +316,14 @@ public class UserController {
             if(!fileType.equals("jpg") && !fileType.equals("png") && !fileType.equals("jpeg") && !fileType.equals("webm")) {
                 return new ResponseEntity<>("File provided is not a valid file type: Accepted types .jpg, .png, .jpeg, .webm",
                         HttpStatus.BAD_REQUEST);
+            }
+
+            try {
+                dbUser = userService.getUserRecordByUserId(userId);
+                // Removes the old stored profile picture, which will create concurrency issues
+                LocalStorage.removeFileFromLocalStorage(dbUser.getUserPfpLocation());
+            } catch (NoUserFoundException noUser) {
+                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
 
             String fileName = dbUser.getUserId() + "." + fileType;
@@ -346,9 +347,6 @@ public class UserController {
             return new ResponseEntity<>(HttpStatus.CREATED);
         }
 
-        // Removes the old stored profile picture, which will create concurrency issues
-        LocalStorage.removeFileFromLocalStorage(user.getUserPfpLocation());
-
         String fileType = file.getContentType();
         fileType = fileType.substring(fileType.indexOf("/") + 1);
 
@@ -356,6 +354,9 @@ public class UserController {
             return new ResponseEntity<>("File provided is not a valid file type: Accepted types .jpg, .png, .jpeg, .webm",
                     HttpStatus.BAD_REQUEST);
         }
+
+        // Removes the old stored profile picture, which will create concurrency issues
+        LocalStorage.removeFileFromLocalStorage(user.getUserPfpLocation());
 
         String fileName = user.getUserId() + "." + fileType;
         try {

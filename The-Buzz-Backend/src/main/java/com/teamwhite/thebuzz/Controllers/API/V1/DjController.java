@@ -345,6 +345,8 @@ public class DjController {
 
             String fileName = receivedDj.getDjId() + "." + fileType;
             try {
+                LocalStorage.removeFileFromLocalStorage(receivedDj.getDjPfpLocation());
+
                 LocalStorage.moveFileToLocalStorage(file, ResourcePaths.DJ_PICTURE_DIRECTORY, fileName);
             } catch (Exception e) {
                 return new ResponseEntity<>("Request Failed: Server was unable to save profile picture to storage", HttpStatus.INTERNAL_SERVER_ERROR);

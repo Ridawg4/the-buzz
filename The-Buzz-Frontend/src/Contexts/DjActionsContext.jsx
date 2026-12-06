@@ -57,7 +57,6 @@ export function DjActionsContextProvider({ children }) {
                     setDjProfileExists(false)
                     setLoadingDjProfileStatus(false);
                     return result.text().then((data) => {
-                        setMessage(data)
                         return {success:false};
                     })
                 } else if(result.status === 200) {
@@ -229,7 +228,18 @@ export function DjActionsContextProvider({ children }) {
             if (response.status === 202) {
                 setMessage("Audio was uploaded successfully!", "success")
                 return {success: true}
-            } else {
+            }
+            if(response.status === 400) {
+                return response.text().then(text => {
+                    setMessage(text, "error")
+                    return {success: false}
+                })
+            }
+            if(response.status === 403) {
+                setMessage("You are not authorized to upload episode audio.", "error")
+                return {success: false}
+            }
+            else {
                 setMessage()
                 return {success: false}
             }

@@ -1,5 +1,5 @@
 .message-popup {
-    position: absolute;
+    position: fixed;
     display: flex;
     flex-direction: column;
     bottom: 5%;

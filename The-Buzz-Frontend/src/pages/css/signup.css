@@ -28,6 +28,20 @@
     grid-template-columns: 1fr;
 }
 
+.error {
+    border-radius: 5px;
+    border-color: rgb(255 0 0 / 0.25);
+    background-color: rgb(255 0 0 / 0.25);
+}
+
+.error-text {
+    position: relative;
+    display: flex;
+    margin: 15px 0 0 5px;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
 .navSignupOrBack {
     display: flex;
     width: 100%;

@@ -43,12 +43,19 @@ public class AudioEncoderController {
     public ResponseEntity<String> uploadLiveAudio
             (@RequestParam("file") MultipartFile file) throws IOException {
         // Adds the newly created file into the queue to create the playlist with
-        Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).info(String.valueOf(file.getBytes().length));
         String createdFileName;
         // @TODO DATA VALIDATION
 
         if(file.getBytes().length == 0) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        String fileType = file.getContentType();
+        fileType = fileType.substring(fileType.indexOf("/") + 1);
+
+        if(!fileType.equals("mp3")) {
+            return new ResponseEntity<>("File provided is not a valid file type: Accepted types .mp3",
+                    HttpStatus.BAD_REQUEST);
         }
 
         createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.LIVE_DIRECTORY);
@@ -91,14 +98,19 @@ public class AudioEncoderController {
             (@RequestParam("file") MultipartFile file,
              @RequestParam String showId) throws IOException {
         // Adds the newly created file into the queue to create the playlist with
-        Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).info(String.valueOf(file.getBytes().length));
         String createdFileName;
-        // @TODO DATA VALIDATION
 
         if(file.getBytes().length == 0) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
+        String fileType = file.getContentType();
+        fileType = fileType.substring(fileType.indexOf("/") + 1);
+
+        if(!fileType.equals("mp3")) {
+            return new ResponseEntity<>("File provided is not a valid file type: Accepted types .mp3",
+                    HttpStatus.BAD_REQUEST);
+        }
 
         createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.TEMP_DIRECTORY, showId);
 

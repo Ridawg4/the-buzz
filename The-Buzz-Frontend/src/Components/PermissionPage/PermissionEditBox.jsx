@@ -10,9 +10,7 @@ function PermissionEditBox({ keyName, value, allKeys, allVals}) {
         // if (indexOfKey === -1) return [];
 
         if(isLoading) {
-            console.log("Regenerating options for:", keyName);
             setIsLoading(false)
-            console.log(allVals[indexOfKey])
 
             setOptions(allVals[indexOfKey].map((value) => (
                 <option

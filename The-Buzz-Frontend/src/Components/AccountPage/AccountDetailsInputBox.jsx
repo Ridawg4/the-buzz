@@ -1,10 +1,12 @@
 import React from "react";
 import {useNavigate} from "react-router-dom";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, canEdit = true, type = "text", sendChangesToParent = null, children }) {
     const [isModifyValue, setModifyValue] = React.useState(false);
     const [lastValue, setLastValue] = React.useState('');
     const navigate = useNavigate();
+    const {setMessage} = useMessage()
 
     const enableModifying = () => {
         if (canEdit) {
@@ -50,13 +52,14 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
                     body: formData
                 }).then(res => {
                     if (res.status === 403) {
-                        console.log("Not authorized");
+                        setMessage("You are not allowed to modify that content", "error")
                     }
                     if (res.status === 400) {
-                        console.log("Error modifying User | Bad Request");
                         res.text().then(text => {
-                            console.log("Error modifying User | Bad Request " + text);
+                            setMessage(text, "error")
                         })
+                    } else {
+                        setMessage()
                     }
                 })
             } else {
@@ -70,13 +73,14 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
                 body: formData
             }).then(res => {
                 if (res.status === 401) {
-                    console.log("Error creating modify user");
                     navigate("/login");
                 }
+                if (res.status === 403) {
+                    setMessage("You are not allowed to modify that content", "error")
+                }
                 if (res.status === 400) {
-                    console.log("Error modifying password | Bad Request");
                     res.text().then(text => {
-                        console.log("Error modifying password | Bad Request " + text);
+                        setMessage(text, "error")
                     })
                 }
             })

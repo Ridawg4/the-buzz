@@ -1,9 +1,11 @@
 import React, {useState} from "react";
 import {useNavigate} from "react-router-dom";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function AccountDetailsInputBox({ djId = null, inputId, labelName, defaultText, canEdit = true, type = "text", sendChangesToParent = null, children }) {
     const [isModifyValue, setModifyValue] = useState(false);
     const [lastValue, setLastValue] = useState('');
+    const {setMessage} = useMessage()
 
     const enableModifying = () => {
         if (canEdit) {
@@ -44,12 +46,11 @@ function AccountDetailsInputBox({ djId = null, inputId, labelName, defaultText, 
                     body: formData
                 }).then(res => {
                     if (res.status === 403) {
-                        console.log("Not authorized");
+                        setMessage("You cannot modify that content", "error")
                     }
                     if (res.status === 400) {
-                        console.log("Error modifying User | Bad Request");
                         res.text().then(text => {
-                            console.log("Error modifying User | Bad Request " + text);
+                            setMessage(text, "error")
                         })
                     }
                 })

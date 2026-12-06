@@ -178,8 +178,8 @@ button:last-child:hover {
     flex-direction: column;
     position: relative;
 
-    width: auto;
-    height: auto;
+    width: fit-content;
+    height: fit-content;
     min-width: 0;
     gap: 10px;
 
