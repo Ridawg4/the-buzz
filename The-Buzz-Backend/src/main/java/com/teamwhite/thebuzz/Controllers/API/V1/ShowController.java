@@ -306,7 +306,7 @@ public class ShowController {
                 boolean updated = showService.updateShow(
                         showId,
                         new Show(title, description, showService.getShowById(showId).getDjId(),
-                                Time.valueOf(startTime + ":00"), Time.valueOf(endTime + ":00"), Integer.parseInt(dayOfWeek))
+                                Time.valueOf(startTime), Time.valueOf(endTime), Integer.parseInt(dayOfWeek))
                 );
 
                 if (!updated) {
