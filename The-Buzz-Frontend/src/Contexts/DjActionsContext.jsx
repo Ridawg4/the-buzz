@@ -341,7 +341,7 @@ export function DjActionsContextProvider({ children }) {
 export function useDjActions() {
     const context = useContext(DjActionsContent);
     if(context === null){
-        throw new Error("UserAuth must be defined");
+        throw new Error("djActions must be defined");
     }
     return context;
 }

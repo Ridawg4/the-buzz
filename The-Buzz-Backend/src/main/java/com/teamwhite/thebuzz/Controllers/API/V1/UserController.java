@@ -6,6 +6,7 @@ import com.teamwhite.thebuzz.Exceptions.NoUserFoundException;
 import com.teamwhite.thebuzz.Records.ContentTypes;
 import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
+import com.teamwhite.thebuzz.Services.DjService;
 import com.teamwhite.thebuzz.Services.LocalStorage;
 import com.teamwhite.thebuzz.Services.UserService;
 import com.teamwhite.thebuzz.model.BuzzUser;
@@ -28,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 
 
 @RestController
@@ -36,15 +38,17 @@ import java.util.Optional;
 public class UserController {
 
     private final UserService userService;
+    private final DjService djService;
     private final BuzzSessionService sessionService;
     private final PasswordEncoder passwordEncoder;
 
 
     @Autowired
-    public UserController(UserService userService, BuzzSessionService sessionService, PasswordEncoder passwordEncoder) {
+    public UserController(UserService userService, BuzzSessionService sessionService, PasswordEncoder passwordEncoder, DjService djService) {
         this.userService = userService;
         this.sessionService = sessionService;
         this.passwordEncoder = passwordEncoder;
+        this.djService = djService;
     }
 
     /**
@@ -479,6 +483,25 @@ public class UserController {
             arrBulder.add(user.getAccountDetails());
         }
         ResponseEntity<String> response = new ResponseEntity<>(usersWrapper.add("users", arrBulder.build()).build().toString(), HttpStatus.OK);
+
+        response.getHeaders().add("Content-Type", ContentTypes.JSON);
+
+        return response;
+    }
+
+    @GetMapping("/can-own-dj-profiles")
+    @PreAuthorize("hasAuthority('CAN_VIEW_ANY_ACCOUNT_INFO')")
+    public ResponseEntity<String> getAllUsersThatCanOwnDJProfiles() {
+        JsonArrayBuilder arrBulder = Json.createArrayBuilder();
+
+        for(BuzzUser user : userService.getAllUsers()) {
+            if(PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_SEE_DJ_SYSTEM_PANELS"))) {
+                if(djService.getDJProfileByUserId(UUID.fromString(user.getUserId())).isEmpty()) {
+                    arrBulder.add(user.getAccountDetails());
+                }
+            }
+        }
+        ResponseEntity<String> response = new ResponseEntity<>(arrBulder.build().toString(), HttpStatus.OK);
 
         response.getHeaders().add("Content-Type", ContentTypes.JSON);
 

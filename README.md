@@ -33,9 +33,9 @@ DJs CAN:
 - delete prerecorded show audio - DONE
 MODERATORS CAN:
 - see ALL system panels - DONE
-- modify ANY DJ profile
-- create ANY DJ profile
-- delete ANY DJ profile
+- modify ANY DJ profile - DONE
+- create ANY DJ profile - DONE
+- delete ANY DJ profile - DONE
 - delete ANY comments
 - create ANY show listing - DONE
 - modify ANY show listing - DONE

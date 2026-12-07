@@ -18,6 +18,8 @@ export function ModerationContextProvider({ children }) {
     const editPermissionId = useRef(null);
     const [showData, setShowData] = useState([]);
     const [isLoadingShowData, setIsLoadingShowData] = useState(true);
+    const [djData, setDjData] = useState([]);
+    const [isLoadingDjData, setIsLoadingDjData] = useState(true);
 
     const [isLoadingAllPermissionValues, setIsLoadingAllPermissionValues] = useState(true);
 
@@ -40,7 +42,26 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
-    
+    const getAllDjs = async (isNotRefresh) => {
+        if(isNotRefresh !== null && isNotRefresh !== undefined) {
+            setIsLoadingDjData(true)
+        }
+
+        return await fetch("http://localhost:8080/api/v1/dj", {
+            method: "GET",
+            credentials: "include"
+        }).then((response) => {
+            if(response.status === 200){
+                return response.json().then((djList) => {
+                    setDjData(djList)
+                    return {success: true, data: djList};
+                })
+            }
+            return {success: false};
+        })
+    }
+
+
 
     const getPermissions = async () => {
         if(editPermissionId.current === null || editPermissionId.current === -1) {
@@ -281,36 +302,66 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
-    const deleteDjProfile = async () => {
-        await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
-            method: "POST",
-            credentials: "include",
-        }).then((response) => {
-            if (response.ok) {
-                // loadUserDjDetails()
-            }
-            if(response.status === 409) {
-                response.text().then(text => {
-                    // setMessage(text)
+    const deleteDjProfile = async (form) => {
+        if(form !== null && form !== undefined) {
+            return await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+                method: "POST",
+                credentials: "include",
+                body: form
+            }).then((response) => {
+                if (response.ok) {
+                    // loadUserDjDetails()
+                    return {success: true}
+                }
+                if(response.status === 409) {
+                    return response.text().then(text => {
+                        // setMessage(text)
+                        return {success: false}
+                    })
+                }
+            }).catch((error) => {
+                // setMessage(error)
+                return {success: false}
+            })
+        } else {
+            return await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+                method: "POST",
+                credentials: "include",
+            }).then((response) => {
+                if (response.ok) {
+                    // loadUserDjDetails()
+                    return {success: true}
+                }
+                if(response.status === 409) {
+                    return response.text().then(text => {
+                        // setMessage(text)
+                        return {success: false}
 
-                })
-            }
-        }).catch((error) => {
-            // setMessage(error)
-        })
+                    })
+                }
+            }).catch((error) => {
+                // setMessage(error)
+                return {success: false}
+            })
+        }
     }
 
     const editDjProfile = async (djForm) => {
-        fetch("http://localhost:8080/api/v1/dj/edit-dj-profile", {
+        return fetch("http://localhost:8080/api/v1/dj/edit-dj-profile", {
             method: "POST",
             credentials: "include",
             body: djForm
         }).then(res => {
+            if(res.status === 201) {
+                return {success: true}
+            }
             if (res.status === 403) {
                 console.log("forbidden")
+                return {success: false}
             }
             if (res.status === 400) {
-                res.text().then(text => {
+                return res.text().then(text => {
+                    return {success: false}
                     console.log("bad request " + text)
                     // setMessage(text, "error")
                 })
@@ -319,19 +370,21 @@ export function ModerationContextProvider({ children }) {
     }
 
     const editDjProfilePicture = async (djForm) => {
-        fetch("http://localhost:8080/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
+        return fetch("http://localhost:8080/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
             method: "POST",
             credentials: "include",
             body: djForm
         }).then(res => {
             if (res.status === 201) {
-
+                return {success: true}
             }
             if(res.status === 403) {
                 // setMessage("You are not allowed to do this action", "error");
+                return {success: false}
             }
             if(res.status === 400) {
-                res.text().then(text => {
+                return res.text().then(text => {
+                    return {success: false}
                     // setMessage(text, "error");
                 })
             }
@@ -496,11 +549,32 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
+    const submitCreateDjProfileRequest = async (form) => {
+        let formData = new FormData();
+
+        return await fetch("http://localhost:8080/api/v1/dj/create-dj-profile", {
+            method: "POST",
+            credentials: "include",
+            body: form
+        }).then((response) => {
+            if (response.status === 201) {
+                // loadUserDjDetails()
+                setMessage("DJ Profile created!" , "success")
+                return {success: true}
+            }
+            return response.text().then(text => {
+                setMessage(text, "error")
+                return {success: false}
+            })
+        })
+    }
+
     useEffect(() => {
         let permissionDataInterval;
         let userDataInterval;
         let reportDataInterval;
         let showInterval;
+        let djInterval;
 
         if (location.pathname === "/admin/permissions") {
             getPermissions()
@@ -556,11 +630,25 @@ export function ModerationContextProvider({ children }) {
 
             }, 5000)
         }
+        if (location.pathname === "/admin/dj-edits") {
+            djInterval = setInterval(async () => {
+                let data = await getAllDjs();
+
+                if (data.success) {
+                    setIsLoadingDjData(false)
+                } else {
+                    setIsLoadingDjData(true)
+                }
+                // console.log(data);
+
+            }, 5000)
+        }
         return () => {
             clearInterval(permissionDataInterval);
             clearInterval(userDataInterval);
             clearInterval(reportDataInterval);
             clearInterval(showInterval)
+            clearInterval(djInterval)
         };
     }, [location.pathname])
 
@@ -568,7 +656,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility, getAllDjs, djData, isLoadingDjData, editDjProfilePicture, editDjProfile, deleteDjProfile, submitCreateDjProfileRequest }} >
         {children}
     </ModerationContext.Provider>);
 }
@@ -576,7 +664,7 @@ export function ModerationContextProvider({ children }) {
 export function useModeration() {
     const context = useContext(ModerationContext);
     if(context === null){
-        throw new Error("UserAuth must be defined");
+        throw new Error("ModerationContext must be defined");
     }
     return context;
 }

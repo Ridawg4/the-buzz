@@ -256,7 +256,8 @@ public class DjController {
     @PostMapping("/create-dj-profile")
     public ResponseEntity<String> createAnyDJProfile(
             Authentication authentication,
-            @RequestParam String djName, @RequestParam String genre) {
+            @RequestParam String djName, @RequestParam String genre,
+            @RequestParam(required = false) String userId) {
 
         // Check authentication
         if (authentication == null ||
@@ -270,13 +271,30 @@ public class DjController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
+        if(userId != null && !userId.isEmpty()) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_CREATE_ANY_DJ_PROFILE"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to create DJ profiles for others.");
+            }
+
+            try {
+                DJ newDj = new DJ(UUID.fromString(userId), djName, genre);
+                DJ created = djService.createAnyDJProfile(newDj);
+
+                return ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body("DJ profile created: " + created.getDjId());
+
+            } catch (IllegalArgumentException exception) {
+                return ResponseEntity
+                        .badRequest()
+                        .body(exception.getMessage());
+            }
+        }
+
         // Check administrator permission
         if (!PermissionValues.IF_NOT_EXCEEDED_LIMIT.equals(user.getPermissions().getPermission("CAN_CREATE_DJ_PROFILE"))) {
-            // Check administrator permission
-            Logger.getGlobal().info(user.getPermissions().getPermission("CAN_CREATE_DJ_PROFILE"));
-            if (hasPermission(user, "CAN_CREATE_ANY_DJ_PROFILE")) {
-
-            } // @TODO MOVE CHECK
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to create DJ profiles.");
@@ -421,6 +439,7 @@ public class DjController {
     @PostMapping("/delete-dj-profile")
     @PreAuthorize("hasAnyAuthority('CAN_DELETE_DJ_PROFILE', 'CAN_DELETE_ANY_DJ_PROFILE')")
     public ResponseEntity<String> deleteAnyDJProfile(
+            @RequestParam(required = false) String djId,
             Authentication authentication) {
 
         // Check authentication
@@ -435,10 +454,36 @@ public class DjController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
-        if (PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_DJ_PROFILE"))) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_IMPLEMENTED)
-                    .body("Admins cannot delete profiles at this time.");
+        if(djId != null && !djId.isEmpty()) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_DJ_PROFILE"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You are not authorized to delete any DJ profiles that aren't your own");
+            }
+
+            try {
+
+                boolean deleted = djService.deleteAnyDJProfile(UUID.fromString(djId));
+
+                if (!deleted) {
+                    return ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("DJ profile not found.");
+                }
+
+                return ResponseEntity.ok(
+                        "DJ profile deleted successfully!");
+
+            } catch (IllegalArgumentException exception) {
+                return ResponseEntity
+                        .badRequest()
+                        .body(exception.getMessage());
+
+            } catch (IllegalStateException exception) {
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body(exception.getMessage());
+            }
         }
 
         // Check administrator permission
