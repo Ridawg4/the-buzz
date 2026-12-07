@@ -9,7 +9,7 @@ ANYONE CAN:
 - Play prerecorded streams - DONE
 - report content - DONE EXCEPT COMMENTS, waiting on frontend components
 - View DJ profiles - DONE
-- View showtimes - BACKEND BUILT
+- View showtimes - DONE
 - View shows - DONE
 - View comments
 ALL USERS CAN:
