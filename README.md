@@ -7,7 +7,7 @@ ALL FUNCTIONALITIES:
 ANYONE CAN:
 - Play live stream - DONE
 - Play prerecorded streams - PARTIALLY DONE
-- report content - PARTIALLY DONE, waiting on frontend components
+- report content - DONE EXCEPT COMMENTS, waiting on frontend components
 - View DJ profiles - BACKEND BUILT
 - View showtimes - BACKEND BUILT
 - View shows - BACKEND BUILT
@@ -59,7 +59,7 @@ MODERATORS CAN:
 - upload stream audio - BACKEND BUILT
 - set stream audio to record or not - CUT DUE TO TIME
 - view reports - DONE
-- handle reports - Handling User Accout, shows, DJ profile , and show audio reports done, waiting Comments
+- handle reports - DONE EXCEPT COMMENTS
 SYSTEM CAN:
 - remove sessions - DONE
 - add sessions - DONE
