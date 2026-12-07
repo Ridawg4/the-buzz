@@ -1,3 +1,4 @@
+import "./css/Schedule.css";
 import {useEffect, useState} from "react";
 
 import Navbar from "../Components/Navigation/Navbar.jsx";

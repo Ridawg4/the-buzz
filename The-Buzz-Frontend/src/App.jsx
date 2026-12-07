@@ -3,6 +3,7 @@ import {BrowserRouter, Routes, Route} from "react-router-dom";
 import Home from "./pages/Home";
 import DJs from "./pages/DJs";
 import Shows from "./pages/Shows.jsx";
+import Schedule from "./pages/Schedule.jsx";
 
 import "./App.css";
 
@@ -10,6 +11,7 @@ import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 
 import {useState} from "react";
+
 import {UserContextProvider} from "./Contexts/UserContext.jsx";
 
 import Account from "./pages/Account.jsx";
@@ -21,9 +23,12 @@ import ReportsList from "./pages/Moderation/ReportsList.jsx";
 import {ModerationContextProvider} from "./Contexts/ModerationContext.jsx";
 import {ContentContextProvider} from "./Contexts/ContentContext.jsx";
 import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
+
 import DjAdmin from "./pages/DjAdmin.jsx";
 import AudioPlayer from "./Components/AudioPlayer.jsx";
+
 import {MessageContextProvider} from "./Contexts/MessageContext.jsx";
+
 import ModerationShowList from "./pages/Moderation/ModerationShowList.jsx";
 import ModerationDjList from "./pages/Moderation/ModerationDjList.jsx";
 
@@ -40,20 +45,28 @@ function App() {
     }
 
     const showLogoutError = () => {
+
         if (isError) {
+
             if (!hasAlertedOfLogout) {
+
                 return (
                     <div className="alert critical" role="alert">
                         <p>You have been logged out!</p>
                     </div>
                 )
+
             }
+
         }
+
     }
 
     return (
         <BrowserRouter>
+
             <MessageContextProvider>
+
                 <UserContextProvider>
 
                     <div className="app">
@@ -88,6 +101,14 @@ function App() {
                                 </ContentContextProvider>
                             } />
 
+                            {/* Show Schedule page */}
+                            <Route path="/schedule" element={
+                                <ContentContextProvider>
+                                    <Schedule />
+                                    <AudioPlayer />
+                                </ContentContextProvider>
+                            } />
+
                             {/* Authentication pages */}
                             <Route path="/login" element={<Login />} />
 
@@ -103,7 +124,7 @@ function App() {
                                 </ModerationContextProvider>
                             } />
 
-                            {/* Administration page */}
+                            {/* DJ Administration page */}
                             <Route path="/admin/djs" element={
                                 <DjActionsContextProvider>
                                     <DjAdmin />
@@ -134,7 +155,7 @@ function App() {
                             {/* Admin Shows page */}
                             <Route path="/admin/shows" element={
                                 <ModerationContextProvider>
-                                        <ModerationShowList />
+                                    <ModerationShowList />
                                 </ModerationContextProvider>
                             } />
 
@@ -150,7 +171,9 @@ function App() {
                     </div>
 
                 </UserContextProvider>
+
             </MessageContextProvider>
+
         </BrowserRouter>
     );
 }
