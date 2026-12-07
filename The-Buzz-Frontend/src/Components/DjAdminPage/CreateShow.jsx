@@ -7,12 +7,13 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
         let showName = document.getElementById("showName").value;
         let showDesc = document.getElementById("showDesc").value;
         let dayOfWeek = document.getElementById("dayOfWeek").value;
-        let showStartTime = document.getElementById("showStartTime").value + ":00";
-        let showEndTime = document.getElementById("showEndTime").value + ":00";
+        let showStartTime = document.getElementById("showStartTime").value;
+        let showEndTime = document.getElementById("showEndTime").value;
 
         let showObject = {name: showName, desc: showDesc, dayOfWeek: dayOfWeek,
             startTime: showStartTime, endTime: showEndTime};
 
+        console.log(showObject)
         createShow(showObject)
     }
 

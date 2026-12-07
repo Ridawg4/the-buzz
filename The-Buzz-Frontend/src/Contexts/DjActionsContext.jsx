@@ -144,6 +144,9 @@ export function DjActionsContextProvider({ children }) {
                 setMessage("Show was created!", "success")
                 return {success: true}
             } else {
+                response.text().then(text => {
+                    setMessage(text)
+                })
                 setMessage()
                 return {success: false}
             }
