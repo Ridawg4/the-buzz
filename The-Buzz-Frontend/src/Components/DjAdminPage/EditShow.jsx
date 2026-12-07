@@ -65,7 +65,7 @@ function EditShow({show, setModifiedEditedShow, confirmDeleteShow, confirmDelete
     }
 
     const flipShowVisibility = async () => {
-        let result = await modifyShowVisibility(show, !show.isVisible);
+        let result = await modifyShowVisibility(show, !isListingVisible);
 
         if(result.success) {
             setIsListingVisible(!isListingVisible);

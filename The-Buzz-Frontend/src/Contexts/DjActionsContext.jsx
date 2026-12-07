@@ -292,6 +292,7 @@ export function DjActionsContextProvider({ children }) {
             credentials: 'include',
             body: form
         }).then((response) => {
+            console.log(response.status)
             if(response.status === 403) {
                 setMessage("You are not authorized to modify show visibility", "error")
                 return {success: false}

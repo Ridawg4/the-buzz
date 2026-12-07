@@ -1,6 +1,28 @@
 import {daysOfWeek} from "../DaysOfWeek.js";
+import {useEffect, useState} from "react";
+import LoadingCircle from "../LoadingCircle.jsx";
 
-function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
+function CreateShow({createShow, hasAtLeastOneShow = false, closeModal, haveAnotherOwnerBesideCreator = false}) {
+    const [potentialOwners, setPotentialOwners] = useState([]);
+    const [isLoading, setIsLoading] = useState(haveAnotherOwnerBesideCreator);
+
+    useEffect(() => {
+        if(haveAnotherOwnerBesideCreator) {
+            setTimeout(() => {
+                let result = fetch("http://localhost:8080/api/v1/dj/all-dj-users-that-can-have-shows", {
+                    method: "GET",
+                    credentials: "include"
+                }).then(res => {
+                    if(res.ok) {
+                        res.json().then(data => {
+                            setPotentialOwners(data);
+                            setIsLoading(false)
+                        })
+                    }
+                })
+            }, 5000)
+        }
+    }, [])
 
     const createShowEntry = (event) => {
         event.preventDefault()
@@ -10,8 +32,15 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
         let showStartTime = document.getElementById("showStartTime").value;
         let showEndTime = document.getElementById("showEndTime").value;
 
-        let showObject = {name: showName, desc: showDesc, dayOfWeek: dayOfWeek,
-            startTime: showStartTime, endTime: showEndTime};
+        let showObject;
+        if(haveAnotherOwnerBesideCreator) {
+            let showOwner = document.getElementById("showPotentialOwners").value;
+            showObject = {name: showName, desc: showDesc, dayOfWeek: dayOfWeek,
+                startTime: showStartTime, endTime: showEndTime, owner: showOwner};
+        } else {
+            showObject = {name: showName, desc: showDesc, dayOfWeek: dayOfWeek,
+                startTime: showStartTime, endTime: showEndTime};
+        }
 
         console.log(showObject)
         createShow(showObject)
@@ -20,6 +49,25 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
     const cancelShowCreation = () => {
         if(hasAtLeastOneShow) {
             closeModal(false);
+        }
+    }
+
+    const hasOtherOwner = () => {
+        if(!isLoading) {
+            if(haveAnotherOwnerBesideCreator) {
+                return (<div className="show-form-input">
+                    <label htmlFor="showPotentialOwners">Show Owner</label>
+                    <select id="showPotentialOwners" name="showPotentialOwners">
+                        {potentialOwners.map((owner, index) => (
+                            <option key={JSON.parse(owner).djId} value={JSON.parse(owner).djId}>{JSON.parse(owner).djName}</option>
+                        ))}
+                    </select>
+                </div>)
+            } else {
+                return null;
+            }
+        } else {
+            return (<><label htmlFor="showPotentialOwners">Show Owner</label><LoadingCircle /></>)
         }
     }
 
@@ -49,6 +97,7 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
                     <label htmlFor="showEndTime">Show End Time</label>
                     <input id="showEndTime" step={300} type="time"></input>
                 </div>
+                {hasOtherOwner()}
 
                 <div className="show-form-buttons">
                     <button onClick={cancelShowCreation}>Cancel</button>

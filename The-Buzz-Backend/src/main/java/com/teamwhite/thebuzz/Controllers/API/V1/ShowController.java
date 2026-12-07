@@ -131,6 +131,7 @@ public class ShowController {
             @RequestParam String showName, @RequestParam String showDesc,
             @RequestParam String dayOfWeek, @RequestParam String showStartTime,
             @RequestParam String showEndTime,
+            @RequestParam(required = false) String owner,
             Authentication authentication) {
 
 
@@ -149,6 +150,44 @@ public class ShowController {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to create show listings.");
+        }
+
+        if(owner != null && !owner.isEmpty()) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_CREATE_ANY_SHOW_LISTING"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to create show listings for others.");
+            }
+
+            Show newShow;
+            try {
+                newShow = new Show(showName, showDesc, UUID.fromString(owner),
+                        Time.valueOf(showStartTime  + ":00"), Time.valueOf(showEndTime  + ":00"), Integer.parseInt(dayOfWeek));
+            } catch(Exception e) {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Failed to create show. Reason: " + e.getMessage());
+            }
+
+            try {
+                boolean created = showService.createShow(newShow);
+
+                if (!created) {
+                    return ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Failed to create show. Reason: Show was not persisted to storage");
+                }
+
+                return ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body("Show created successfully!");
+
+            } catch (IllegalArgumentException exception) {
+                Logger.getGlobal().info(exception.getMessage());
+                return ResponseEntity
+                        .badRequest()
+                        .body(exception.getMessage());
+            }
         }
 
 
@@ -338,7 +377,7 @@ public class ShowController {
         }
 
         try {
-            boolean visible = showService.changeVisibility(showId, Boolean.getBoolean(visibility));
+            boolean visible = showService.changeVisibility(showId, Boolean.parseBoolean(visibility));
 
             if (!visible) {
                 return ResponseEntity
@@ -391,13 +430,18 @@ public class ShowController {
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to delete show listings.");
         }
-
-        if(!showService.getShowById(showId).getDjId().equals(djProfile.getDjId())) {
-            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_SHOW_LISTING"))) {
-                return ResponseEntity
-                        .status(HttpStatus.FORBIDDEN)
-                        .body("You do not have permission to modify other peoples show listings.");
+        try {
+            if (!showService.getShowById(showId).getDjId().equals(djProfile.getDjId())) {
+                if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_SHOW_LISTING"))) {
+                    return ResponseEntity
+                            .status(HttpStatus.FORBIDDEN)
+                            .body("You do not have permission to modify other peoples show listings.");
+                }
             }
+        } catch (NullPointerException nullPointer) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("This show no longer exists");
         }
 
         try {

@@ -1,7 +1,7 @@
 // Reusable component for displaying individual shows
 import {getDayOfWeek} from "../DaysOfWeek.js";
 
-function EditShowCard({ show, live = false, editShowCallback }) {
+function EditShowCard({ show, live = false, editShowCallback}) {
 
     const convertTimeToAMPM = (time) => {
         let date = new Date();

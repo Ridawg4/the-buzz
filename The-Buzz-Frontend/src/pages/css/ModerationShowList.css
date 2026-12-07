@@ -1,0 +1,15 @@
+.show-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 5px;
+    gap: 25px;
+    align-items: center;
+}
+
+.show-list-modal {
+    display: flex;
+    flex-direction: column;
+    margin: 5px;
+    padding: 25px;
+}

@@ -24,6 +24,7 @@ import {DjActionsContextProvider} from "./Contexts/DjActionsContext.jsx";
 import DjAdmin from "./pages/DjAdmin.jsx";
 import AudioPlayer from "./Components/AudioPlayer.jsx";
 import {MessageContextProvider} from "./Contexts/MessageContext.jsx";
+import ModerationShowList from "./pages/Moderation/ModerationShowList.jsx";
 
 function App() {
 
@@ -126,6 +127,15 @@ function App() {
                             <Route path="/admin/reports" element={
                                 <ModerationContextProvider>
                                     <ReportsList />
+                                </ModerationContextProvider>
+                            } />
+
+                            {/* Admin Shows page */}
+                            <Route path="/admin/shows" element={
+                                <ModerationContextProvider>
+                                    <DjActionsContextProvider>
+                                        <ModerationShowList />
+                                    </DjActionsContextProvider>
                                 </ModerationContextProvider>
                             } />
 

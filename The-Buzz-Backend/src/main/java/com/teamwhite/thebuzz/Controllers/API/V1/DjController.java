@@ -13,6 +13,9 @@ import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.SessionPermissions;
 import com.teamwhite.thebuzz.Resources.PermissionValues;
 
+import jakarta.json.Json;
+import jakarta.json.JsonArray;
+import jakarta.json.JsonArrayBuilder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -141,6 +144,36 @@ public class DjController {
             String genre,
             String djPfpLocation
     ) {}
+
+    @GetMapping("/all-dj-users-that-can-have-shows")
+    public ResponseEntity<String> getAllDjsThatCanOwnMoreShows(Authentication authentication) {
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof BuzzUser)) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("You must be logged in.");
+        }
+
+        BuzzUser user = (BuzzUser) authentication.getPrincipal();
+
+        if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_CREATE_ANY_SHOW_LISTING"))) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN)
+                    .body("You do not have permission to create show listings for others.");
+        }
+
+        JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
+
+        for(DJ dj : djService.getAllDJProfiles()) {
+            arrayBuilder.add(dj.asJsonObject().toString());
+        }
+
+        return new ResponseEntity<>(arrayBuilder.build().toString(), HttpStatus.OK);
+
+
+    }
 
     /**
      * Allows an authenticated DJ to modify

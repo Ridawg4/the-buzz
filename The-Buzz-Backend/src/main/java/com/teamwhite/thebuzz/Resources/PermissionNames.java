@@ -67,7 +67,7 @@ public class PermissionNames {
     /** Does the user have the ability to delete any comment? | ALLOWED, DENIED */
     public static final String CAN_DELETE_ANY_COMMENT = "CAN_DELETE_ANY_COMMENT";
     /** Does the user have the ability to create any show listing? | ALLOWED, DENIED */
-    public static final String CAN_CREATE_ANY_SHOW_LISITNG = "CAN_CREATE_ANY_SHOW_LISITNG";
+    public static final String CAN_CREATE_ANY_SHOW_LISTING = "CAN_CREATE_ANY_SHOW_LISTING";
     /** Does the user have the ability to modify any show listing? | ALLOWED, DENIED */
     public static final String CAN_MODIFY_ANY_SHOW_LISTING = "CAN_MODIFY_ANY_SHOW_LISTING";
     /** Does the user have the ability to delete any show listing? | ALLOWED, DENIED */

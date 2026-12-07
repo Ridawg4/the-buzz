@@ -16,8 +16,31 @@ export function ModerationContextProvider({ children }) {
     const [isLoadingUserData, setIsLoadingUserData] = useState(true);
     const [isLoadingReportData, setIsLoadingReportData] = useState(true);
     const editPermissionId = useRef(null);
+    const [showData, setShowData] = useState([]);
+    const [isLoadingShowData, setIsLoadingShowData] = useState(true);
 
     const [isLoadingAllPermissionValues, setIsLoadingAllPermissionValues] = useState(true);
+
+    const getAllShows = async (isNotRefresh) => {
+        if(isNotRefresh !== null && isNotRefresh !== undefined) {
+            setIsLoadingShowData(true)
+        }
+
+        return await fetch("http://localhost:8080/api/v1/shows", {
+            method: "GET",
+            credentials: "include"
+        }).then((response) => {
+            if(response.status === 200){
+                return response.json().then((showList) => {
+                    setShowData(showList)
+                    return {success: true, data: showList};
+                })
+            }
+            return {success: false};
+        })
+    }
+
+    
 
     const getPermissions = async () => {
         if(editPermissionId.current === null || editPermissionId.current === -1) {
@@ -241,8 +264,6 @@ export function ModerationContextProvider({ children }) {
         let form = new FormData();
         form.append("showId", show.showId);
 
-        console.log(form);
-
         return await fetch("http://localhost:8080/api/v1/shows/delete-show", {
             method: "POST",
             credentials: 'include',
@@ -252,11 +273,11 @@ export function ModerationContextProvider({ children }) {
                 setMessage("Show was deleted", "success")
                 return {success: true}
             } else {
-                // setMessage();
+                setMessage();
                 return {success: false}
             }
         }).catch((error) => {
-            // setMessage(error)
+            setMessage(error)
         })
     }
 
@@ -334,15 +355,123 @@ export function ModerationContextProvider({ children }) {
             body: form
         }).then((response) => {
             if (response.ok) {
-                // setMessage("Show audio was deleted", "success")
+                setMessage("Show audio was deleted", "success")
                 return {success: true}
             } else {
-                // setMessage();
+                setMessage();
                 return {success: false}
             }
         }).catch((error) => {
-            // setMessage(error)
+            setMessage(error)
         })
+    }
+
+    const uploadEpisodeAudio = async (form, show) => {
+        return await fetch("http://localhost:8080/api/v1/audio/upload-show-audio?showId=" + show.showId, {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.status === 202) {
+                setMessage("Audio was uploaded successfully!", "success")
+                return {success: true}
+            }
+            if(response.status === 400) {
+                return response.text().then(text => {
+                    setMessage(text, "error")
+                    return {success: false}
+                })
+            }
+            if(response.status === 403) {
+                setMessage("You are not authorized to upload episode audio.", "error")
+                return {success: false}
+            }
+            else {
+                setMessage()
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+            return {success: false}
+        })
+    }
+
+    const createShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.name === "" || show.desc === "" || show.dayOfWeek === ""
+            || show.startTime === "" || show.endTime === "") {
+            console.log("show is missing a field");
+        }
+
+        let form = new FormData();
+        form.append("showName", show.name);
+        form.append("showDesc", show.desc);
+        form.append("dayOfWeek", show.dayOfWeek);
+        form.append("showStartTime", show.startTime);
+        form.append("showEndTime", show.endTime);
+
+        if(show.owner !== null && show.owner !== undefined) {
+            form.append("owner", show.owner);
+        }
+
+        return await fetch("http://localhost:8080/api/v1/shows/create-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                setMessage("Show was created!", "success")
+                return {success: true}
+            } else {
+                response.text().then(text => {
+                    setMessage(text)
+                })
+                setMessage()
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+        })
+    }
+
+    const modifyShowVisibility = async (show, isVisible) => {
+        let form = new FormData();
+        form.append("showId", show.showId);
+        form.append("visibility", isVisible);
+
+        return await fetch("http://localhost:8080/api/v1/shows/change-show-visibility", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if(response.status === 403) {
+                setMessage("You are not authorized to modify show visibility", "error")
+                return {success: false}
+            }
+            if(response.ok) {
+                setMessage("Show visibility modified successfully", "success")
+                return {success: true}
+            } else {
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error, "error")
+            return {success: false}
+        })
+    }
+
+    const changeShowsOwnedVisibility = (show, isVisible) => {
+        let modifiedOwnedShows = [...showData]
+
+        for(let i = 0; i < modifiedOwnedShows.length; i++) {
+            if(modifiedOwnedShows[i].showId === show.showId) {
+                modifiedOwnedShows[i].isVisible = isVisible;
+            }
+        }
+
+        setShowData(modifiedOwnedShows);
     }
 
     const loadUserDetailsOfReport = async (userId) => {
@@ -371,6 +500,7 @@ export function ModerationContextProvider({ children }) {
         let permissionDataInterval;
         let userDataInterval;
         let reportDataInterval;
+        let showInterval;
 
         if (location.pathname === "/admin/permissions") {
             getPermissions()
@@ -413,10 +543,24 @@ export function ModerationContextProvider({ children }) {
                 }
             }, 5000)
         }
+        if (location.pathname === "/admin/shows") {
+            showInterval = setInterval(async () => {
+                let data = await getAllShows();
+
+                if (data.success) {
+                    setIsLoadingShowData(false)
+                } else {
+                    setIsLoadingShowData(true)
+                }
+                // console.log(data);
+
+            }, 5000)
+        }
         return () => {
             clearInterval(permissionDataInterval);
             clearInterval(userDataInterval);
             clearInterval(reportDataInterval);
+            clearInterval(showInterval)
         };
     }, [location.pathname])
 
@@ -424,7 +568,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility }} >
         {children}
     </ModerationContext.Provider>);
 }

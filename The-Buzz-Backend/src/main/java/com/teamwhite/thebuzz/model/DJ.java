@@ -2,6 +2,9 @@ package com.teamwhite.thebuzz.model;
 
 import java.util.UUID;
 
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -101,5 +104,16 @@ public class DJ {
 
     public String toString() {
         return "userId: " + userId.toString() + ", djId: " + djId.toString() + ", djName: " + djName + ", pfpLoc: " + djPfpLocation;
+    }
+
+    public JsonObject asJsonObject() {
+        JsonObjectBuilder builder = Json.createObjectBuilder();
+
+        return builder.add("userId", userId.toString())
+                .add("djId", djId.toString())
+                .add("djName", djName)
+                .add("genre", genre)
+                .add("pfpLoc", djPfpLocation)
+                .build();
     }
 }

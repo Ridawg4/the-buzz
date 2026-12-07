@@ -37,13 +37,13 @@ MODERATORS CAN:
 - create ANY DJ profile
 - delete ANY DJ profile
 - delete ANY comments
-- create ANY show listing
-- modify ANY show listing
-- delete ANY show listing
-- upload ANY prerecorded show audio
-- delete ANY prerecorded show audio
-- modify show schedule visibility
-- view account action logs
+- create ANY show listing - DONE
+- modify ANY show listing - DONE
+- delete ANY show listing - DONE
+- upload ANY prerecorded show audio - DONE
+- delete ANY prerecorded show audio - DONE
+- modify show schedule visibility - DONE
+- view account action logs - CUT DUE TO TIME
 - create account actions - DONE
 - modify account actions - CUT DUE TO TIME
 - delete account actions - CUT DUE TO TIME
