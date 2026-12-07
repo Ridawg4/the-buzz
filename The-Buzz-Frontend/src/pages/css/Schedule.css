@@ -1,0 +1,126 @@
+/* Main schedule page */
+
+.schedule-page {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+.schedule-page h1 {
+    color: #54210f;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.schedule-page > p {
+    color: #87664d;
+    margin-bottom: 25px;
+}
+
+/* Weekly schedule grid */
+
+.schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 15px;
+    align-items: start;
+}
+
+/* Individual weekday */
+
+.schedule-day {
+    background-color: #ffffff;
+    border: 2px solid #54210f;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 250px;
+}
+
+.schedule-day h2 {
+    background-color: #54210f;
+    color: #eec15c;
+    text-align: center;
+    font-size: 18px;
+    padding: 15px 5px;
+    margin: 0;
+}
+
+.schedule-day-shows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+}
+
+/* Individual show card */
+
+.schedule-card {
+    background-color: #fff4df;
+    border: 1px solid #c9ab85;
+    border-left: 4px solid #54210f;
+    border-radius: 6px;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+
+.schedule-card h3 {
+    color: #54210f;
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.schedule-time {
+    color: #87664d;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.schedule-description {
+    color: #555555;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+/* Empty schedule */
+
+.schedule-empty {
+    color: #87664d;
+    font-size: 14px;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Error message */
+
+.schedule-page .schedule-error {
+    background-color: #ffe5e5;
+    color: #a00000;
+    padding: 15px;
+    border-radius: 6px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1200px) {
+    .schedule-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .schedule-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-page {
+        padding: 15px;
+    }
+}
