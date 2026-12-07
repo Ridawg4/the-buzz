@@ -1,10 +1,12 @@
 import AccountInfoPopup from "../AccountPage/AccountInfoPopup.jsx";
 import {useState} from "react";
 import ModerationActionReport from "./ModerationActionReport.jsx";
+import DjPopup from "../DJPage/DjPopup.jsx";
+import ShowsPopup from "../ShowsPage/ShowsPopup.jsx";
 
 function ReportHandlingPopup({ reportId, contentType, contentUUID = null, contentId = null, userWhoReported, dateReported, reason, closeHandlingReport}) {
     const [creatingReport, setCreatingReport] = useState(false);
-    const [loadedUserAccount, setLoadedUserAccount] = useState({});
+    const [loadedContent, setLoadedContent] = useState({});
 
     const cancelHandling = () => {
         closeHandlingReport();
@@ -18,13 +20,24 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
     const showItemThatWasReported = () => {
         if(contentType === "user-account") {
-            return (<>
-                <label>Reported User:</label>
-                <AccountInfoPopup userId ={contentUUID} />
-                </>)
-        } else {
-            return <p>{contentType}</p>
+            return (<><label>Reported User:</label>
+                <AccountInfoPopup userId ={contentUUID} /></>)
         }
+        if(contentType === "dj-profile") {
+            return (<><label>Reported DJ Profile:</label>
+                <DjPopup djId ={contentUUID} /></>)
+        }
+        if(contentType === "comment") {
+
+        }
+        if(contentType === "show") {
+            return (<><label>Reported Show:</label>
+                <ShowsPopup showId={contentUUID}/></>)
+        }
+        if(contentType === "show-audio") {
+
+        }
+        return (<p>{contentType}</p>)
     }
 
     const loadUserDetails = () => {
@@ -41,9 +54,59 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
                 userObject.fullName = json.full_name;
                 userObject.userDesc = json.user_desc;
 
-                setLoadedUserAccount(userObject)
+                setLoadedContent(userObject)
             })
         });
+    }
+
+    const loadShowDetails = async () => {
+        return await fetch ("http://localhost:8080/api/v1/shows/" + contentUUID, {
+            method: "GET",
+            credentials: "include"
+        }).then((response) => {
+            if(response.ok) {
+                return response.json().then((data) => {
+                    setLoadedContent(data);
+                    return {success: true};
+                })
+            } else {
+                return {success: false};
+            }
+        })
+    }
+
+    const loadDjProfileDetails = async () => {
+        return await fetch ("http://localhost:8080/api/v1/dj/" + contentUUID, {
+            method: "GET",
+            credentials: "include"
+        }).then((response) => {
+            if(response.ok) {
+                return response.json().then((data) => {
+                    setLoadedContent(data);
+                    return {success: true};
+                })
+            } else {
+                return {success: false};
+            }
+        })
+    }
+
+    const loadReportContent = () => {
+        if(contentType === "user-account") {
+            loadUserDetails()
+        }
+        if(contentType === "dj-profile") {
+            loadDjProfileDetails()
+        }
+        if(contentType === "comment") {
+
+        }
+        if(contentType === "show") {
+            loadShowDetails()
+        }
+        if(contentType === "show-audio") {
+
+        }
     }
 
     const createReport = () => {
@@ -51,9 +114,9 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
     const isCreatingReport = () => {
         if(creatingReport) {
-            loadUserDetails()
+            loadReportContent()
             return (<>
-                <ModerationActionReport userObject = {loadedUserAccount} contentType = {contentType} reportId={reportId} reportObject={{reportId, contentType, contentUUID, contentId, userWhoReported, dateReported, reason}} closeHandlingReport = {cancelHandling}/>
+                <ModerationActionReport contentObject = {loadedContent} contentType = {contentType} reportId={reportId} reportObject={{reportId, contentType, contentUUID, contentId, userWhoReported, dateReported, reason}} closeHandlingReport = {cancelHandling}/>
                 <div className="reportHandlingElement" id={reportId + "-handling-popup"}>
                 <label>Report Id:</label>
                 <p>{reportId}</p>

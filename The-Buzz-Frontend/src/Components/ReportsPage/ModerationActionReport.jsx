@@ -1,15 +1,27 @@
 import React, {useContext} from "react";
-import ReportHandlingPopup from "./ReportHandlingPopup.jsx";
 import ReportUserEdit from "./ReportUserEdit.jsx";
+import ReportShowEdit from "./ReportShowEdit.jsx";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 
-function ModerationActionReport({ userObject, reportId, contentType, reportObject, closeHandlingReport }) {
+const userAccountOptions = [{key: "nothing", value: "No Action"},
+    {key: "warn", value: "Warn User"}, {key: "edit", value:"Edit User Account"},
+    {key: "ban", value: "Ban User"}]
+const djProfileOptions = [{key: "nothing", value: "No Action"},
+    {key: "edit", value: "Edit Dj Profile"}, {key: "delete", value: "Delete DJ Profile"}]
+const showOptions = [{key: "nothing", value: "No Action"},
+    {key: "edit", value: "Edit Show Listing"}, {key: "delete", value: "Delete Show Listing"}]
+const showAudioOptions = [{key: "nothing", value: "No Action"},
+    {key: "delete", value: "Delete Show Audio"}]
+const commentOptions = [{key: "nothing", value: "No Action"}, {key: "delete", value: "Delete Comment"}]
+
+function ModerationActionReport({ contentObject, reportId, contentType, reportObject, closeHandlingReport }) {
     const [activeAction, setActiveAction] = React.useState("");
     const [explanation, setExplanation] = React.useState("");
     const [textFormData, setTextFormData] = React.useState(null);
     const [imageFormData, setImageFormData] = React.useState(null);
+    const [modifiedEditedShow, setModifiedEditedShow] = React.useState(null);
     const [savedReport, setSavedReport] = React.useState(false);
     const globalUser = useUserAuth();
     const {submitReport} = useModeration();
@@ -39,16 +51,64 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
         if (contentType === "user-account") {
             if (activeAction === "noting") {
                 return (<></>);
-            } else if (activeAction === "warn") {
-                return (<></>);
-            } else if (activeAction === "edit") {
-                return (<ReportUserEdit userObject={userObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
-            } else if (activeAction === "ban") {
-                return (<input id={reportId + "-BanLengthInput"} type="datetime-local"></input>);
-            } else {
+            }
+            if (activeAction === "warn") {
                 return (<></>);
             }
-        } else {
+            if (activeAction === "edit") {
+                return (<ReportUserEdit userObject={contentObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
+            }
+            if (activeAction === "ban") {
+                return (<input id={reportId + "-BanLengthInput"} type="datetime-local"></input>);
+            }
+            return (<></>);
+        }
+        if (contentType === "comment") {
+            if (activeAction === "noting") {
+                return (<></>);
+            }
+            if (activeAction === "edit") {
+                // return (<ReportUserEdit userObject={userObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
+            }
+            if (activeAction === "delete") {
+                return (<></>);
+            }
+            return (<></>);
+        }
+        if (contentType === "dj-profile") {
+            if (activeAction === "noting") {
+                return (<></>);
+            }
+            if (activeAction === "edit") {
+                // return (<ReportUserEdit userObject={userObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
+            }
+            if (activeAction === "delete") {
+                return (<></>);
+            }
+            return (<></>);
+        }
+        if (contentType === "show") {
+            if (activeAction === "noting") {
+                return (<></>);
+            }
+            if (activeAction === "edit") {
+                return (<ReportShowEdit show={contentObject} reportId={reportId} contentType={contentType} setModifiedEditedShow={setModifiedEditedShow} />);
+            }
+            if (activeAction === "delete") {
+                return (<></>);
+            }
+            return (<></>);
+        }
+        if (contentType === "show-audio") {
+            if (activeAction === "noting") {
+                return (<></>);
+            }
+            if (activeAction === "delete") {
+                return (<></>);
+            }
+            return (<></>);
+        }
+        else {
             return (<></>);
         }
     }
@@ -89,7 +149,7 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
 
         if(!savedReport) {
             setSavedReport(true);
-            let result = await submitReport(formData, textFormData, imageFormData, actionOption)
+            let result = await submitReport(formData, textFormData, imageFormData, actionOption, contentType)
 
             if(result.success) {
                 cancelReport()
@@ -111,15 +171,40 @@ function ModerationActionReport({ userObject, reportId, contentType, reportObjec
         setActiveAction(actionOption.value)
     })
 
+    const getOptionsForContent = () => {
+        if(contentType === "user-account") {
+            return (userAccountOptions.map((options, index) => (
+                <option value={options.key} key={options.key}>{options.value}</option>
+            )))
+        }
+        if (contentType === "comment") {
+            return (commentOptions.map((options, index) => (
+                <option value={options.key} key={options.key}>{options.value}</option>
+            )))
+        }
+        if (contentType === "dj-profile") {
+            return (djProfileOptions.map((options, index) => (
+                <option value={options.key} key={options.key}>{options.value}</option>
+            )))
+        }
+        if (contentType === "show") {
+            return (showOptions.map((options, index) => (
+                <option value={options.key} key={options.key}>{options.value}</option>
+            )))
+        }
+        if (contentType === "show-audio") {
+            return (showAudioOptions.map((options, index) => (
+                <option value={options.key} key={options.key}>{options.value}</option>
+            )))
+        }
+    }
+
 
     const isSubmitting = () => {
         if(!savedReport) {
             return (<div id={reportId + "ModerationReport"} className="ModerationActionReport">
                 <select id={reportId + "-Action-Dropdown"} onChange={changeActionType}>
-                    <option value="nothing">No Action</option>
-                    <option value="warn">Warning</option>
-                    <option value="edit">Edit Account</option>
-                    <option value="ban">Ban Account</option>
+                    {getOptionsForContent()}
                 </select>
                 {showActiveAction()}
                 <select id={reportId + "-Explanation-Dropdown"} onChange={changeExplanation}>

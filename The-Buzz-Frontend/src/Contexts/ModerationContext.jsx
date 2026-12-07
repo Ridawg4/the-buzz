@@ -100,19 +100,47 @@ export function ModerationContextProvider({ children }) {
             })
     }
 
-    const submitReport = async (formData, textFormData, imageFormData, actionOption) => {
+    const submitReport = async (formData, textFormData, imageFormData, actionOption, contentType) => {
         return await fetch("http://localhost:8080/api/v1/reports/submit-report", {
             method: "POST",
             credentials: "include",
             body: formData
         }).then(res => {
             if (res.status === 202) {
-                if(actionOption.value === "edit") {
-                    if(textFormData !== null) {
-                        alterUserAccountDetails();
+                if(contentType === "user-account") {
+                    if (actionOption.value === "edit") {
+                        if (textFormData !== null) {
+                            alterUserAccountDetails();
+                        }
+                        if (imageFormData !== null) {
+                            alterUserProfilePicture();
+                        }
                     }
-                    if(imageFormData !== null) {
-                        alterUserProfilePicture();
+                }
+                if(contentType === "comment") {
+                    if (actionOption.value === "delete") {
+
+                    }
+                }
+                if(contentType === "dj-profile") {
+                    if (actionOption.value === "edit") {
+
+                    }
+                    if (actionOption.value === "delete") {
+
+                    }
+                }
+                if(contentType === "show") {
+                    if (actionOption.value === "edit") {
+
+                    }
+                    if (actionOption.value === "delete") {
+
+                    }
+                }
+                if(contentType === "show-audio") {
+                    if (actionOption.value === "delete") {
+
                     }
                 }
                 setMessage("Report saved", "success")
