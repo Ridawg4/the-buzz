@@ -26,11 +26,9 @@ export function ModerationContextProvider({ children }) {
                 credentials: "include",
                 redirect: "error"
             }).then((response) => {
-                console.log("get all permission lists");
                 if (response.status === 200) {
                     return response.json()
                         .then((data) => {
-                            console.log("permissions received")
                             setPermissionData(data.permissions)
                             setIsLoadingUserData(false);
                             return {success: true};
@@ -100,7 +98,7 @@ export function ModerationContextProvider({ children }) {
             })
     }
 
-    const submitReport = async (formData, textFormData, imageFormData, actionOption, contentType) => {
+    const submitReport = async (formData, editedShow, showData, djFormText, djFormPhoto, textFormData, imageFormData, actionOption, contentType) => {
         return await fetch("http://localhost:8080/api/v1/reports/submit-report", {
             method: "POST",
             credentials: "include",
@@ -108,7 +106,7 @@ export function ModerationContextProvider({ children }) {
         }).then(res => {
             if (res.status === 202) {
                 if(contentType === "user-account") {
-                    if (actionOption.value === "edit") {
+                    if (actionOption === "edit") {
                         if (textFormData !== null) {
                             alterUserAccountDetails();
                         }
@@ -118,29 +116,31 @@ export function ModerationContextProvider({ children }) {
                     }
                 }
                 if(contentType === "comment") {
-                    if (actionOption.value === "delete") {
+                    if (actionOption === "delete") {
 
                     }
                 }
                 if(contentType === "dj-profile") {
-                    if (actionOption.value === "edit") {
-
-                    }
-                    if (actionOption.value === "delete") {
-
+                    if (actionOption === "edit") {
+                        if (djFormText !== null) {
+                            editDjProfile(djFormText)
+                        }
+                        if (djFormPhoto !== null) {
+                            editDjProfilePicture(djFormPhoto)
+                        }
                     }
                 }
                 if(contentType === "show") {
-                    if (actionOption.value === "edit") {
-
+                    if (actionOption === "edit") {
+                        editShow(editedShow)
                     }
-                    if (actionOption.value === "delete") {
-
+                    if (actionOption === "delete") {
+                        deleteShow(editedShow)
                     }
                 }
                 if(contentType === "show-audio") {
-                    if (actionOption.value === "delete") {
-
+                    if (actionOption === "delete") {
+                        deleteShowAudio(showData)
                     }
                 }
                 setMessage("Report saved", "success")
@@ -153,6 +153,8 @@ export function ModerationContextProvider({ children }) {
                 setMessage()
                 return {success: false, error: "unknown error"};
             }
+        }).catch((error) => {
+            setMessage(error)
         })
     }
 
@@ -193,6 +195,156 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
+    const editShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.title === "" || show.description === "" || show.showDate === ""
+            || show.startTime === "" || show.endTime === "") {
+            console.log("show is missing a field");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+        form.append("title", show.title);
+        form.append("description", show.description);
+        form.append("dayOfWeek", show.showDate);
+        form.append("startTime", show.startTime);
+        form.append("endTime", show.endTime);
+
+        return await fetch("http://localhost:8080/api/v1/shows/modify-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            console.log(response.status)
+            if (response.ok) {
+                return {success: true}
+            } if(response.status === 403) {
+                return {success: false}
+            } if(response.status === 400) {
+                return {success: false}
+            }
+        }).catch((error) => {
+            console.log(error)
+        })
+    }
+
+    const deleteShow = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.showId === "") {
+            console.log("showId is missing");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+
+        console.log(form);
+
+        return await fetch("http://localhost:8080/api/v1/shows/delete-show", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                setMessage("Show was deleted", "success")
+                return {success: true}
+            } else {
+                // setMessage();
+                return {success: false}
+            }
+        }).catch((error) => {
+            // setMessage(error)
+        })
+    }
+
+    const deleteDjProfile = async () => {
+        await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+            method: "POST",
+            credentials: "include",
+        }).then((response) => {
+            if (response.ok) {
+                // loadUserDjDetails()
+            }
+            if(response.status === 409) {
+                response.text().then(text => {
+                    // setMessage(text)
+
+                })
+            }
+        }).catch((error) => {
+            // setMessage(error)
+        })
+    }
+
+    const editDjProfile = async (djForm) => {
+        fetch("http://localhost:8080/api/v1/dj/edit-dj-profile", {
+            method: "POST",
+            credentials: "include",
+            body: djForm
+        }).then(res => {
+            if (res.status === 403) {
+                console.log("forbidden")
+            }
+            if (res.status === 400) {
+                res.text().then(text => {
+                    console.log("bad request " + text)
+                    // setMessage(text, "error")
+                })
+            }
+        })
+    }
+
+    const editDjProfilePicture = async (djForm) => {
+        fetch("http://localhost:8080/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
+            method: "POST",
+            credentials: "include",
+            body: djForm
+        }).then(res => {
+            if (res.status === 201) {
+
+            }
+            if(res.status === 403) {
+                // setMessage("You are not allowed to do this action", "error");
+            }
+            if(res.status === 400) {
+                res.text().then(text => {
+                    // setMessage(text, "error");
+                })
+            }
+        })
+    }
+
+    const deleteShowAudio = async (show) => {
+        if(show === null || show === undefined) {
+            console.log("show was null or undefined");
+        }
+        if(show.showId === "") {
+            console.log("showId is missing");
+        }
+
+        let form = new FormData();
+        form.append("showId", show.showId);
+
+        return await fetch("http://localhost:8080/api/v1/shows/delete-show-audio", {
+            method: "POST",
+            credentials: 'include',
+            body: form
+        }).then((response) => {
+            if (response.ok) {
+                // setMessage("Show audio was deleted", "success")
+                return {success: true}
+            } else {
+                // setMessage();
+                return {success: false}
+            }
+        }).catch((error) => {
+            // setMessage(error)
+        })
+    }
+
     const loadUserDetailsOfReport = async (userId) => {
         return await fetch("http://localhost:8080/api/v1/content/user/load-profile-info?userId=" + userId,
             {credentials: "include"}
@@ -221,7 +373,6 @@ export function ModerationContextProvider({ children }) {
         let reportDataInterval;
 
         if (location.pathname === "/admin/permissions") {
-            console.log("in permissions page")
             getPermissions()
             permissionDataInterval = setInterval(async () => {
                 let data = await getPermissions();

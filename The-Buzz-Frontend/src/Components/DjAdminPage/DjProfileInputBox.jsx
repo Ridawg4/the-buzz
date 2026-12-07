@@ -1,8 +1,7 @@
 import React, {useState} from "react";
-import {useNavigate} from "react-router-dom";
 import {useMessage} from "../../Contexts/MessageContext.jsx";
 
-function AccountDetailsInputBox({ djId = null, inputId, labelName, defaultText, canEdit = true, type = "text", sendChangesToParent = null, children }) {
+function DjProfileInputBox({ djId = null, inputId, labelName, defaultText, canEdit = true, type = "text", sendChangesToParent = null, children }) {
     const [isModifyValue, setModifyValue] = useState(false);
     const [lastValue, setLastValue] = useState('');
     const {setMessage} = useMessage()
@@ -82,4 +81,4 @@ function AccountDetailsInputBox({ djId = null, inputId, labelName, defaultText, 
         </div>
     )
 }
-export default AccountDetailsInputBox;
+export default DjProfileInputBox;

@@ -123,7 +123,7 @@ export function DjActionsContextProvider({ children }) {
         if(show === null || show === undefined) {
             console.log("show was null or undefined");
         }
-        if(show.name === "" || show.desc === "" || show.weekDate === ""
+        if(show.name === "" || show.desc === "" || show.dayOfWeek === ""
             || show.startTime === "" || show.endTime === "") {
             console.log("show is missing a field");
         }
@@ -131,7 +131,7 @@ export function DjActionsContextProvider({ children }) {
         let form = new FormData();
         form.append("showName", show.name);
         form.append("showDesc", show.desc);
-        form.append("showWeekDate", show.weekDate);
+        form.append("dayOfWeek", show.dayOfWeek);
         form.append("showStartTime", show.startTime);
         form.append("showEndTime", show.endTime);
 
@@ -259,7 +259,6 @@ export function DjActionsContextProvider({ children }) {
 
         let form = new FormData();
         form.append("showId", show.showId);
-        console.log(show)
 
         console.log(form);
 

@@ -2,7 +2,7 @@ import fileUploadIcon from "../../assets/uploadIcon.svg";
 import {useNavigate} from "react-router-dom";
 import {useMessage} from "../../Contexts/MessageContext.jsx";
 
-function AccountDetailsProfilePictureInput({djId = null, id, sendChangesToParent = null }) {
+function DjProfilePictureEditBox({djId = null, id, sendChangesToParent = null }) {
     const navigate = useNavigate();
     const {setMessage} = useMessage()
 
@@ -54,4 +54,4 @@ function AccountDetailsProfilePictureInput({djId = null, id, sendChangesToParent
     )
 }
 
-export default AccountDetailsProfilePictureInput
+export default DjProfilePictureEditBox

@@ -14,7 +14,6 @@ function ShowsPopup({showId}) {
         }).then(response => {
             if(response.ok) {
                 return response.json().then(data => {
-                    console.log(data)
                     setShow(data);
                     setIsLoading(false)
                 })

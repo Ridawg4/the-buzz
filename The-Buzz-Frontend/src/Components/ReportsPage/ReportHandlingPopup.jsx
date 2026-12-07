@@ -35,7 +35,8 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
                 <ShowsPopup showId={contentUUID}/></>)
         }
         if(contentType === "show-audio") {
-
+            return (<><label>Reported Show Audio:</label>
+                <ShowsPopup showId={contentUUID}/></>)
         }
         return (<p>{contentType}</p>)
     }
@@ -105,7 +106,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
             loadShowDetails()
         }
         if(contentType === "show-audio") {
-
+            loadShowDetails()
         }
     }
 

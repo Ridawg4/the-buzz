@@ -174,6 +174,25 @@ public class DjController {
                     .body("You do not have permission to edit a DJ profile.");
         }
 
+        Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
+
+        if(potentialDjProfile.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("You do not have a DJ profile");
+        }
+
+        DJ djProfile = potentialDjProfile.get();
+
+
+        if(!djId.equals(djProfile.getDjId())) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_DJ_PROFILE"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to edit a DJ profile.");
+            }
+        }
+
         try {
 
             boolean updated = djService.updateDJProfile(

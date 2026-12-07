@@ -5,6 +5,7 @@ function ReportShowEdit({show, setModifiedEditedShow}) {
     const editedShowRef = useRef(structuredClone(show));
 
     const updateModifiedEditedShow = (event) => {
+        console.log("updateModifiedEditedShow", editedShowRef.current);
         switch (event.target.id) {
             case "showName":
                 editedShowRef.current.title = event.target.value;

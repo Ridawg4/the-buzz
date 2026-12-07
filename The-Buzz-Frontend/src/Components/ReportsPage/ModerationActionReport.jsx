@@ -1,5 +1,6 @@
 import React, {useContext} from "react";
 import ReportUserEdit from "./ReportUserEdit.jsx";
+import ReportDjEdit from "./ReportDjEdit.jsx";
 import ReportShowEdit from "./ReportShowEdit.jsx";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
@@ -9,7 +10,7 @@ const userAccountOptions = [{key: "nothing", value: "No Action"},
     {key: "warn", value: "Warn User"}, {key: "edit", value:"Edit User Account"},
     {key: "ban", value: "Ban User"}]
 const djProfileOptions = [{key: "nothing", value: "No Action"},
-    {key: "edit", value: "Edit Dj Profile"}, {key: "delete", value: "Delete DJ Profile"}]
+    {key: "edit", value: "Edit Dj Profile"}]
 const showOptions = [{key: "nothing", value: "No Action"},
     {key: "edit", value: "Edit Show Listing"}, {key: "delete", value: "Delete Show Listing"}]
 const showAudioOptions = [{key: "nothing", value: "No Action"},
@@ -22,6 +23,8 @@ function ModerationActionReport({ contentObject, reportId, contentType, reportOb
     const [textFormData, setTextFormData] = React.useState(null);
     const [imageFormData, setImageFormData] = React.useState(null);
     const [modifiedEditedShow, setModifiedEditedShow] = React.useState(null);
+    const [modifiedDjProfileForm, setModifiedDjProfileForm] = React.useState(null);
+    const [modifiedDjProfilePicForm, setModifiedDjProfilePicForm] = React.useState(null);
     const [savedReport, setSavedReport] = React.useState(false);
     const globalUser = useUserAuth();
     const {submitReport} = useModeration();
@@ -80,7 +83,7 @@ function ModerationActionReport({ contentObject, reportId, contentType, reportOb
                 return (<></>);
             }
             if (activeAction === "edit") {
-                // return (<ReportUserEdit userObject={userObject} reportId={reportId} contentType={contentType} sendValuesToParent={saveChangesFromForm} />);
+                return (<ReportDjEdit dj={contentObject} reportId={reportId} contentType={contentType} setDjProfileForm={setModifiedDjProfileForm} setDjProfilePicForm={setModifiedDjProfilePicForm}/>);
             }
             if (activeAction === "delete") {
                 return (<></>);
@@ -128,6 +131,7 @@ function ModerationActionReport({ contentObject, reportId, contentType, reportOb
     const startSubmitReport = async () => {
         let formData = new FormData();
         let actionOption = document.getElementById(reportId + "-Action-Dropdown");
+        let actionOptionValue = actionOption.value;
 
         formData.append("reportId", reportId);
         formData.append("originalReport", JSON.stringify(reportObject));
@@ -149,14 +153,14 @@ function ModerationActionReport({ contentObject, reportId, contentType, reportOb
 
         if(!savedReport) {
             setSavedReport(true);
-            let result = await submitReport(formData, textFormData, imageFormData, actionOption, contentType)
+
+            let result = await submitReport(formData, modifiedEditedShow, contentObject, modifiedDjProfileForm, modifiedDjProfilePicForm, textFormData, imageFormData, actionOptionValue, contentType)
 
             if(result.success) {
                 cancelReport()
             }
             if(result.success) {
                 setSavedReport(false);
-                console.log("error submitting report");
             }
         }
     }

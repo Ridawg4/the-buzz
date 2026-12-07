@@ -129,7 +129,7 @@ public class ShowController {
     @PostMapping("/create-show")
     public ResponseEntity<String> createShow(
             @RequestParam String showName, @RequestParam String showDesc,
-            @RequestParam String showWeekDate, @RequestParam String showStartTime,
+            @RequestParam String dayOfWeek, @RequestParam String showStartTime,
             @RequestParam String showEndTime,
             Authentication authentication) {
 
@@ -162,7 +162,7 @@ public class ShowController {
         Show newShow;
             try {
                 newShow = new Show(showName, showDesc, potentialDjProfile.get().getDjId(),
-                        Time.valueOf(showStartTime), Time.valueOf(showEndTime), Integer.parseInt(showWeekDate));
+                        Time.valueOf(showStartTime  + ":00"), Time.valueOf(showEndTime  + ":00"), Integer.parseInt(dayOfWeek));
             } catch(Exception e) {
                 return ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -223,18 +223,67 @@ public class ShowController {
         Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
 
         if(potentialDjProfile.isEmpty()) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("You do not have a DJ profile to create this show under");
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_SHOW_LISTING"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to modify other peoples show listings.");
+            } else {
+
+                try {
+                    boolean updated = showService.updateShow(
+                            showId,
+                            new Show(title, description, showService.getShowById(showId).getDjId(),
+                                    Time.valueOf(startTime + ":00"), Time.valueOf(endTime + ":00"), Integer.parseInt(dayOfWeek))
+                    );
+
+                    if (!updated) {
+                        return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body("Show not found.");
+                    }
+
+                    return ResponseEntity.ok(
+                            "Show updated successfully!");
+
+                } catch (IllegalArgumentException exception) {
+                    exception.printStackTrace();
+                    return ResponseEntity
+                            .badRequest()
+                            .body(exception.getMessage());
+                }
+            }
         }
 
         DJ djProfile = potentialDjProfile.get();
 
         if(!showService.getShowById(showId).getDjId().equals(djProfile.getDjId())) {
-            if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_SHOW_LISTING"))) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_MODIFY_ANY_SHOW_LISTING"))) {
                 return ResponseEntity
                         .status(HttpStatus.FORBIDDEN)
                         .body("You do not have permission to modify other peoples show listings.");
+            }
+
+            try {
+                boolean updated = showService.updateShow(
+                        showId,
+                        new Show(title, description, showService.getShowById(showId).getDjId(),
+                                Time.valueOf(startTime + ":00"), Time.valueOf(endTime + ":00"), Integer.parseInt(dayOfWeek))
+                );
+
+                if (!updated) {
+                    return ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body("Show not found.");
+                }
+
+                return ResponseEntity.ok(
+                        "Show updated successfully!");
+
+            } catch (IllegalArgumentException exception) {
+                exception.printStackTrace();
+                return ResponseEntity
+                        .badRequest()
+                        .body(exception.getMessage());
             }
         }
 
@@ -327,10 +376,28 @@ public class ShowController {
 
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
+        Optional<DJ> potentialDjProfile = djService.getDJProfileByUserId(UUID.fromString(user.getUserId()));
+
+        if(potentialDjProfile.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("You do not have a DJ profile to delete shows");
+        }
+
+        DJ djProfile = potentialDjProfile.get();
+
         if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_SHOW_LISTING"))) {
             return ResponseEntity
                     .status(HttpStatus.FORBIDDEN)
                     .body("You do not have permission to delete show listings.");
+        }
+
+        if(!showService.getShowById(showId).getDjId().equals(djProfile.getDjId())) {
+            if (!PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_SHOW_LISTING"))) {
+                return ResponseEntity
+                        .status(HttpStatus.FORBIDDEN)
+                        .body("You do not have permission to modify other peoples show listings.");
+            }
         }
 
         try {
@@ -369,11 +436,24 @@ public class ShowController {
         BuzzUser user = (BuzzUser) authentication.getPrincipal();
 
         if (!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_PRERECORDED_SHOW_AUDIO"))) {
-            Logger.getGlobal().info("doesnt have the right to delete show audio");
             if (PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_PRERECORDED_SHOW_AUDIO"))) {
-                return ResponseEntity
-                        .status(HttpStatus.NOT_IMPLEMENTED)
-                        .body("Admins cannot currently delete show audio.");
+                try {
+                    boolean deleted = episodeService.deleteEpisodeAudio(showId);
+
+                    if (!deleted) {
+                        return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body("Show audio not found");
+                    }
+
+                    return ResponseEntity.ok(
+                            "Show deleted successfully!");
+
+                } catch (IllegalArgumentException exception) {
+                    return ResponseEntity
+                            .badRequest()
+                            .body(exception.getMessage());
+                }
             }
 
             return ResponseEntity

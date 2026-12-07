@@ -20,6 +20,7 @@ function ReportContent({contentToReport, isVisible, closeReportPopup}) {
     const contentTypeRef = useRef(null);
     const contentIdTypeRef = useRef(null);
     const contentIdRef = useRef(null);
+    const showTypeToReportRef = useRef(null);
 
     const showTextarea = () => {
         if(showTextArea) {
@@ -78,6 +79,28 @@ function ReportContent({contentToReport, isVisible, closeReportPopup}) {
         reportContent(form);
     }
 
+    const changeContentTypeBetweenShowAndAudio = () => {
+        let selectBox = document.getElementById("select-report-form-show-or-audio-box")
+
+        if(selectBox.value === "show-audio") {
+            contentTypeRef.current = "show-audio"
+        } else {
+            contentTypeRef.current = "show"
+        }
+    }
+
+    const isContentShowOrShowAudio = () => {
+        if(contentToReport.showId !== null && contentToReport.showId !== undefined) {
+            return (<>
+                <label htmlFor="select-report-form-show-or-audio-box">Which part of the show do you want to report?</label>
+                <select id="select-report-form-show-or-audio-box" onChange={changeContentTypeBetweenShowAndAudio}>
+                <option key="show" value="show">Show</option>
+                <option key="show-audio" value="show-audio">Show Audio</option>
+            </select></>)
+        }
+        return null;
+    }
+
     if(!isVisible) {
         return null;
     }
@@ -90,6 +113,8 @@ function ReportContent({contentToReport, isVisible, closeReportPopup}) {
                     {showContentPreview()}
                 </div>
                 <form className="report-form">
+                    {isContentShowOrShowAudio()}
+                    <label htmlFor="select-report-form-box">Select a reason</label>
                     <select id="select-report-form-box" onChange={onSelectionChange}>
                         {reportOptions.map((option) => (
                             <option key={option} value={option}>{option}</option>

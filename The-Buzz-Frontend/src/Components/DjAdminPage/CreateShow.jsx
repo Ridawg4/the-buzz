@@ -6,11 +6,11 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
         event.preventDefault()
         let showName = document.getElementById("showName").value;
         let showDesc = document.getElementById("showDesc").value;
-        let showWeekDate = document.getElementById("showWeekDate").value;
+        let dayOfWeek = document.getElementById("dayOfWeek").value;
         let showStartTime = document.getElementById("showStartTime").value + ":00";
         let showEndTime = document.getElementById("showEndTime").value + ":00";
 
-        let showObject = {name: showName, desc: showDesc, weekDate: showWeekDate,
+        let showObject = {name: showName, desc: showDesc, dayOfWeek: dayOfWeek,
             startTime: showStartTime, endTime: showEndTime};
 
         createShow(showObject)
@@ -34,7 +34,7 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal}) {
                 </div>
                 <div className="show-form-input">
                     <label htmlFor="showWeekDate">Show Weekday</label>
-                    <select id="showWeekDate" name="showWeekDate">
+                    <select id="dayOfWeek" name="dayOfWeek">
                         {daysOfWeek.map((day, index) => (
                             <option key={day} value={index}>{day}</option>
                         ))}
