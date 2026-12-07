@@ -2,7 +2,7 @@ import "./css/Schedule.css";
 import {useEffect, useState} from "react";
 
 import Navbar from "../Components/Navigation/Navbar.jsx";
-import ScheduleGrid from "../Components/SchedulePage/ScheduleGrid.jsx";
+import ScheduleGrid from "../Components/ShowSchedule/ScheduleGrid.jsx";
 import {useContent} from "../Contexts/ContentContext.jsx";
 
 function Schedule() {
