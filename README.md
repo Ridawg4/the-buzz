@@ -10,7 +10,7 @@ ANYONE CAN:
 - report content - DONE EXCEPT COMMENTS, waiting on frontend components
 - View DJ profiles - BACKEND BUILT
 - View showtimes - BACKEND BUILT
-- View shows - BACKEND BUILT
+- View shows - DONE
 - View comments
 ALL USERS CAN:
 - Add favorites - BACKEND BUILT

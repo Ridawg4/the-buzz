@@ -1,6 +1,7 @@
 package com.teamwhite.thebuzz.Services;
 
 import com.teamwhite.thebuzz.Repositories.ShowRepository;
+import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import com.teamwhite.thebuzz.model.DJ;
 import com.teamwhite.thebuzz.model.Show;
 
@@ -10,6 +11,7 @@ import jakarta.json.JsonArrayBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.MalformedURLException;
 import java.sql.Date;
 import java.sql.Time;
 import java.time.LocalDateTime;
@@ -200,7 +202,7 @@ public class ShowService {
 
             shows[i] = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
                     (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalTime) currShow[4],
-                    (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7]);
+                    (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7], (boolean) currShow[8]);
         }
 
         JsonArrayBuilder arrBuilder = Json.createArrayBuilder();
@@ -240,6 +242,10 @@ public class ShowService {
         );
 
         return shows;
+    }
+
+    public void modifyShowAudioStatus(UUID showId, boolean isAudioPresent) {
+        showRepository.updateHasEpisodeAudioByShowId(showId.toString(), isAudioPresent);
     }
 
     /**

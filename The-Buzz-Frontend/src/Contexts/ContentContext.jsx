@@ -9,19 +9,22 @@ export function ContentContextProvider({ children }) {
     const { setMessage } = useMessage();
     const [contentToReport , setContentToReport] = useState(null);
     const [reportMenuVisible, setReportMenuVisible] = useState(false);
+    const [playingShow, setPlayingShow] = useState(false);
     const [urlToPlay, setUrlToPlay] = useState("http://localhost:8080/api/v1/content/audio/live");
 
 
     // const { isModerator, userId } = useUserAuth();
 
-    const fetchShowAudio = (showId) => {
-        if(showId === null || showId === undefined) {
+    const fetchShowAudio = (show) => {
+        if(show.showId === null || show.showId === undefined) {
+            setUrlToPlay("http://localhost:8080/api/v1/content/audio/live")
+        } if(show.showId === "live-audio") {
             setUrlToPlay("http://localhost:8080/api/v1/content/audio/live")
         }
-    }
-
-    const changeUrlToPlay = () => {
-        setUrlToPlay("http://localhost:8080/api/v1/content/audio/91b3f8df-1d06-4428-96d9-bf5bc0174d50/recorded.m3u8");
+        else {
+            setPlayingShow(show)
+            setUrlToPlay("http://localhost:8080/api/v1/content/audio/" + show.showId + "/recorded.m3u8")
+        }
     }
 
     const initReportContentPopup = (content) => {
@@ -57,6 +60,28 @@ export function ContentContextProvider({ children }) {
         })
     }
 
+    const getShowListings = async () => {
+        return await fetch("http://localhost:8080/api/v1/content/shows", {
+            method: "GET",
+            credentials: "include",
+        }).then((res) => {
+            if(res.status === 200) {
+                return res.json().then(data => {
+                    return {success: true, data: data}
+                })
+            }
+            if(res.status === 400) {
+                setMessage()
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to view show listings", "error")
+            }
+            if(res.status === 500) {
+                setMessage()
+            }
+        })
+    }
+
 
 
     // useEffect(() => {
@@ -67,7 +92,7 @@ export function ContentContextProvider({ children }) {
     //     };
     // }, [])
 
-    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio, changeUrlToPlay, initReportContentPopup, reportContent }} >
+    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio, initReportContentPopup, reportContent, getShowListings, playingShow }} >
             <ReportContent contentToReport={contentToReport} isVisible={reportMenuVisible}
             closeReportPopup={closeReportPopup}/>
         {children}

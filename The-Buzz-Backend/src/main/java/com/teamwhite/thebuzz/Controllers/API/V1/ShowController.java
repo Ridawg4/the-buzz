@@ -489,6 +489,7 @@ public class ShowController {
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body("Show audio not found");
                     }
+                    showService.modifyShowAudioStatus(UUID.fromString(showId), false);
 
                     return ResponseEntity.ok(
                             "Show deleted successfully!");
@@ -513,6 +514,7 @@ public class ShowController {
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
                         .body("Show audio not found");
             }
+            showService.modifyShowAudioStatus(UUID.fromString(showId), false);
 
             return ResponseEntity.ok(
                     "Show deleted successfully!");

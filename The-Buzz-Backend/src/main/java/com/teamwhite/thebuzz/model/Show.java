@@ -51,6 +51,9 @@ public class Show {
     @Column(name = "is_visible")
     private Boolean isVisible = true;
 
+    @Column(name = "has_episode_audio")
+    private Boolean hasEpisodeAudio = false;
+
     public Show() {}
 
     public Show(UUID showId, String title, String description, UUID djId,
@@ -75,18 +78,20 @@ public class Show {
         this.endTime = endTime;
         this.showDate = showDate;
         this.isVisible = true;
+        this.hasEpisodeAudio = false;
     }
 
     public Show(UUID showId, String title, String description, UUID djId,
-                Time startTime, Time endTime, int showDate) {
-        this.showId = UUID.randomUUID();
+                LocalTime startTime, LocalTime endTime, short showDate, boolean isVisible, boolean hasEpisodeAudio) {
+        this.showId = showId;
         this.title = title;
         this.description = description;
         this.djId = djId;
-        this.startTime = startTime;
-        this.endTime = endTime;
+        this.startTime = Time.valueOf(startTime);
+        this.endTime = Time.valueOf(endTime);
         this.showDate = showDate;
-        this.isVisible = true;
+        this.isVisible = isVisible;
+        this.hasEpisodeAudio = hasEpisodeAudio;
     }
 
     public UUID getShowId() {
@@ -153,6 +158,14 @@ public class Show {
         this.isVisible = isVisible;
     }
 
+    public boolean getHasEpisodeAudio() {
+        return hasEpisodeAudio;
+    }
+
+    public void setHasEpisodeAudio(boolean hasEpisodeAudio) {
+        this.hasEpisodeAudio = hasEpisodeAudio;
+    }
+
     public JsonObject asJsonObject() {
         JsonObjectBuilder builder = Json.createObjectBuilder();
 
@@ -165,6 +178,7 @@ public class Show {
                     .add("endTime", endTime.toString())
                     .add("showWeekDay", showDate)
                     .add("isVisible", isVisible)
+                    .add("hasEpisodeAudio", hasEpisodeAudio)
                     .build();
         } else {
             return null;
@@ -182,6 +196,7 @@ public class Show {
                     .add("endTime", endTime.toString())
                     .add("showWeekDay", showDate)
                     .add("isVisible", isVisible)
+                    .add("hasEpisodeAudio", hasEpisodeAudio)
                     .build();
     }
 }

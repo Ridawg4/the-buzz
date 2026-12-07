@@ -11,7 +11,7 @@ import Hls from "hls.js";
 function AudioPlayer() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [playButtonIcon, setPlayButtonIcon] = useState(playIcon);
-    const { urlToPlay, changeUrlToPlay } = useContent()
+    const { urlToPlay, playingShow } = useContent()
     const [isExpanded, setIsExpanded] = useState(true);
     const audioBarRef = useRef(null);
     const scrubbableProgressInput = useRef(null);
@@ -76,8 +76,8 @@ function AudioPlayer() {
                     <p>The current stream live</p></>)
             } else {
                 return (<>
-                    <h3>Temp to fill with show name</h3>
-                    <p>Temp to fill with show desc</p>
+                    <h3>{playingShow.title}</h3>
+                    <p>{playingShow.description}</p>
                     <div className="audio-progress-container">
 
                         <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
@@ -164,7 +164,6 @@ function AudioPlayer() {
                 <button disabled={isLoading} className="audio-player-play-button" onClick={togglePlay}>
                     <img src={playButtonIcon} alt="Play/Pause Audio" />
                 </button>
-                <button onClick={changeUrlToPlay} className="audio-player-play-button">play recorded audio test</button>
                 {getEpisodeDetails()}
                 <button className="audio-player-hide-button" onClick={showHideAudioControls}>
                     <img src={downArrowIcon} alt="Show/Hide Audio Bar" />

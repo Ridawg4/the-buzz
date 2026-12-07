@@ -5,6 +5,7 @@ import ReportContent from "../ReportContent.jsx";
 import ReportButton from "../ReportButton.jsx";
 
 function ShowCard({ show, live = false, showReportButton = true }) {
+    const {fetchShowAudio} = useContent();
 
     const convertTimeToAMPM = (time) => {
         let date = new Date();
@@ -15,6 +16,10 @@ function ShowCard({ show, live = false, showReportButton = true }) {
             minute: '2-digit',
             hour: '2-digit'
         });
+    }
+
+    const setShowToPlay = () => {
+        fetchShowAudio(show)
     }
 
     return (
@@ -62,6 +67,9 @@ function ShowCard({ show, live = false, showReportButton = true }) {
                 </p>
 
             </div>
+
+            {(show.hasEpisodeAudio) && <button onClick={setShowToPlay}>Play Most Recent Episode</button>}
+            {(show.isLiveAudio) && <button onClick={setShowToPlay}>Play Live Stream</button>}
 
         </article>
     );

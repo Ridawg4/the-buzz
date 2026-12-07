@@ -7,10 +7,7 @@ package com.teamwhite.thebuzz.Controllers.API.V1;
 import com.teamwhite.thebuzz.Records.ContentTypes;
 import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
-import com.teamwhite.thebuzz.Services.AudioProcessingService;
-import com.teamwhite.thebuzz.Services.EpisodeService;
-import com.teamwhite.thebuzz.Services.FFMpegController;
-import com.teamwhite.thebuzz.Services.LocalStorage;
+import com.teamwhite.thebuzz.Services.*;
 import com.teamwhite.thebuzz.model.BuzzUser;
 import org.springframework.boot.actuate.web.exchanges.HttpExchange;
 import org.springframework.core.io.Resource;
@@ -36,6 +33,11 @@ import java.util.logging.Logger;
 public class AudioEncoderController {
     private static String[] lastThreeLiveSegmentFiles =  {"", "", ""};
     private static final FFMpegController ffMpegController = new FFMpegController();
+    private final ShowService showService;
+
+    public AudioEncoderController(ShowService showService) {
+        this.showService = showService;
+    }
 
 
     @PostMapping("/upload-live-segments")
@@ -107,7 +109,9 @@ public class AudioEncoderController {
         String fileType = file.getContentType();
         fileType = fileType.substring(fileType.indexOf("/") + 1);
 
-        if(!fileType.equals("mp3")) {
+        Logger.getGlobal().info(fileType);
+
+        if(!fileType.equals("mpeg")) {
             return new ResponseEntity<>("File provided is not a valid file type: Accepted types .mp3",
                     HttpStatus.BAD_REQUEST);
         }
@@ -139,6 +143,8 @@ public class AudioEncoderController {
                 }
             }
         }).start(); // Starts this thread
+
+        showService.modifyShowAudioStatus(UUID.fromString(showId), true);
 
         return new ResponseEntity<>(HttpStatus.ACCEPTED);
     }

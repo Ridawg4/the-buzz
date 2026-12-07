@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS  shows (
     end_time TIME,
     show_date SMALLINT,
     is_visible BOOLEAN DEFAULT FALSE,
+    has_episode_audio BOOLEAN DEFAULT FALSE,
 
     FOREIGN KEY (dj_id)
         REFERENCES djs(dj_id)
