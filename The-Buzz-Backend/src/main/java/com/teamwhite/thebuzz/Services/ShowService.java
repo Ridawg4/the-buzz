@@ -171,6 +171,26 @@ public class ShowService {
                 .orElse(null);
     }
 
+    public Show[] getShowsByDjId(UUID djId) {
+        List<Object[]> results = showRepository.getShowByDjId(djId.toString());
+
+        if(results.isEmpty()) {
+            return null;
+        }
+
+        Show[] shows = new Show[results.size()];
+
+        for(int i = 0; i < shows.length; i++) {
+            Object[] currShow = results.get(i);
+
+            shows[i] = new Show(UUID.fromString((String) currShow[0]), (String) currShow[1],
+                    (String) currShow[2], UUID.fromString((String) currShow[3]), (LocalTime) currShow[4],
+                    (LocalTime) currShow[5], (short) currShow[6], (boolean) currShow[7], (boolean) currShow[8]);
+        }
+
+        return shows;
+    }
+
     /**
      * Retrieves a specific radio show by its ownerID.
      */

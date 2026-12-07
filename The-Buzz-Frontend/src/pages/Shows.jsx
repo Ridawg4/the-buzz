@@ -7,53 +7,6 @@ import {useContent} from "../Contexts/ContentContext.jsx";
 import ShowCard from "../Components/ShowsPage/ShowCard.jsx";
 import LoadingCircle from "../Components/LoadingCircle.jsx";
 
-// Temporary show data until backend integration
-const liveShows = [
-    {
-        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
-        name: "Morning Buzz",
-        host: "DJ Name",
-        genre: "Pop / Indie",
-        schedule: "Monday, 9 AM - 11 AM",
-        description: "Start your morning with The Buzz.",
-    },
-];
-
-const allShows = [
-    {
-        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
-        name: "Morning Buzz",
-        host: "DJ Name",
-        genre: "Pop / Indie",
-        schedule: "Monday, 9 AM - 11 AM",
-        description: "Start your morning with The Buzz.",
-    },
-    {
-        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
-        name: "The Mix",
-        host: "DJ Name",
-        genre: "Pop",
-        schedule: "Tuesday, 2 PM - 4 PM",
-        description: "A mix of popular music.",
-    },
-    {
-        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
-        name: "Late Night Buzz",
-        host: "DJ Name",
-        genre: "Alternative",
-        schedule: "Wednesday, 8 PM - 10 PM",
-        description: "Late night music and entertainment.",
-    },
-    {
-        showId: 'e10ebc59-ed1a-11f1-af91-bc24110de9f3',
-        name: "Rock Hour",
-        host: "DJ Name",
-        genre: "Rock",
-        schedule: "Thursday, 4 PM - 5 PM",
-        description: "An hour of rock music.",
-    },
-];
-
 function Shows() {
     const {getShowListings} = useContent();
     const [showListings, setShowListings] = useState([]);

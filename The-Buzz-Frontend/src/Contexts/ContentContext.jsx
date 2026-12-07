@@ -82,6 +82,28 @@ export function ContentContextProvider({ children }) {
         })
     }
 
+    const getDjProfiles = async () => {
+        return await fetch("http://localhost:8080/api/v1/content/dj", {
+            method: "GET",
+            credentials: "include",
+        }).then((res) => {
+            if(res.status === 200) {
+                return res.json().then(data => {
+                    return {success: true, data: data}
+                })
+            }
+            if(res.status === 400) {
+                setMessage()
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to view show listings", "error")
+            }
+            if(res.status === 500) {
+                setMessage()
+            }
+        })
+    }
+
 
 
     // useEffect(() => {
@@ -92,7 +114,7 @@ export function ContentContextProvider({ children }) {
     //     };
     // }, [])
 
-    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio, initReportContentPopup, reportContent, getShowListings, playingShow }} >
+    return (<ContentContext.Provider value={{ urlToPlay, fetchShowAudio, initReportContentPopup, reportContent, getShowListings, playingShow, getDjProfiles }} >
             <ReportContent contentToReport={contentToReport} isVisible={reportMenuVisible}
             closeReportPopup={closeReportPopup}/>
         {children}

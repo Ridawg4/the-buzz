@@ -5,12 +5,14 @@ import ReportButton from "../ReportButton.jsx";
 
 function DJCard({ dj, live = false, showReportButton = true }) {
 
+    console.log(dj);
+
     return (
         <article className="dj-card">
 
             <div className="dj-photo">
                 {dj.image ? (
-                    <img src={dj.image} alt={dj.name} />
+                    <img src={dj.image} alt={dj.djName} />
                 ) : (
                     <span>WSBU</span>
                 )}
@@ -24,15 +26,15 @@ function DJCard({ dj, live = false, showReportButton = true }) {
                     </span>
                 )}
 
-                <h3>{dj.name}</h3>
+                <h3>{dj.djName}</h3>
 
                 <p className="dj-genre">{dj.genre}</p>
 
-                <p className="shows-label">Shows:</p>
+                {(dj.showName.length > 0) ? (<p className="shows-label">Shows:</p>) : null}
 
                 <ul className="dj-shows">
-                    {dj.shows?.map((show, index) => (
-                        <li key={index}>{show}</li>
+                    {dj.showName?.map((showTitle, index) => (
+                        <li key={index}>{showTitle}</li>
                     ))}
                 </ul>
 

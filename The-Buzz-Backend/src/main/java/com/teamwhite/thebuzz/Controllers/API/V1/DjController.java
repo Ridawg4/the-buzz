@@ -131,7 +131,8 @@ public class DjController {
                 dj.getDjId(),
                 dj.getDjName(),
                 dj.getGenre(),
-                dj.getDjPfpLocation()
+                dj.getDjPfpLocation(),
+                null
         );
     }
 
@@ -142,7 +143,8 @@ public class DjController {
             UUID djId,
             String djName,
             String genre,
-            String djPfpLocation
+            String djPfpLocation,
+            String[] showName
     ) {}
 
     @GetMapping("/all-dj-users-that-can-have-shows")

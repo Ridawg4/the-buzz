@@ -7,6 +7,7 @@ import com.teamwhite.thebuzz.Resources.PermissionNames;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import com.teamwhite.thebuzz.Services.*;
 import com.teamwhite.thebuzz.model.*;
+import jakarta.json.JsonArray;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -178,6 +179,43 @@ public class ContentController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    private DjController.DJProfileResponse toPublicProfile(DJ dj, String[] showTitles) {
+
+        return new DjController.DJProfileResponse(
+                dj.getDjId(),
+                dj.getDjName(),
+                dj.getGenre(),
+                dj.getDjPfpLocation(),
+                showTitles
+        );
+    }
+
+    /**
+     * Retrieves all DJ profiles.
+     * Returns only public information.
+     */
+    @GetMapping("/dj")
+    public ResponseEntity<List<DjController.DJProfileResponse>> getAllDJProfiles() {
+        List<DjController.DJProfileResponse> djs =
+                djService.getAllDJProfiles()
+                        .stream()
+                        .map((dj) -> {
+                            Show[] shows = showService.getShowsByDjId(dj.getDjId());
+                            if(shows == null) {
+                                return toPublicProfile(dj, new String[0]);
+                            } else {
+                                String[] showTitles = new String[shows.length];
+                                for (int i = 0; i < showTitles.length; i++) {
+                                    showTitles[i] = shows[i].getTitle();
+                                }
+                                return toPublicProfile(dj, showTitles);
+                            }
+                        })
+                        .toList();
+
+        return ResponseEntity.ok(djs);
     }
 
     @GetMapping("/dj/load-profile-picture")

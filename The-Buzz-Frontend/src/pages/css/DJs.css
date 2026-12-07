@@ -59,6 +59,7 @@
   box-shadow: 0 4px 10px rgba(84, 33, 15, 0.08);
   transition: transform 0.2s ease,
               box-shadow 0.2s ease;
+  height: fit-content;
 }
 
 .dj-card:hover {
@@ -114,10 +115,14 @@
 }
 
 .dj-shows {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   margin: 0;
   padding-left: 20px;
   font-size: 14px;
   color: #682b16;
+  max-width: 100%;
 }
 
 .dj-shows li {

@@ -6,9 +6,9 @@ This application is built using Spring Boot
 ALL FUNCTIONALITIES:
 ANYONE CAN:
 - Play live stream - DONE
-- Play prerecorded streams - PARTIALLY DONE
+- Play prerecorded streams - DONE
 - report content - DONE EXCEPT COMMENTS, waiting on frontend components
-- View DJ profiles - BACKEND BUILT
+- View DJ profiles - DONE
 - View showtimes - BACKEND BUILT
 - View shows - DONE
 - View comments
