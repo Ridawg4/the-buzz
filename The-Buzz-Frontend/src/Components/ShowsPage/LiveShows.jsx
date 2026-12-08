@@ -17,7 +17,6 @@ function LiveShows({ shows = [] }) {
         });
     }
 
-    console.log(shows)
     return (
         <section className="shows-section">
 

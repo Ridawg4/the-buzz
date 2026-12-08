@@ -3,6 +3,9 @@ package com.teamwhite.thebuzz.Repositories;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Map;
+
 @Repository
 public class ShowLikeRepository {
 
@@ -31,5 +34,13 @@ public class ShowLikeRepository {
             """;
 
         return jdbcTemplate.update(sql, userId, showId);
+    }
+
+    public List<Map<String, Object>> getAllLikes() {
+        String sql = """
+            SELECT BIN_TO_UUID(user_id) AS userId, BIN_TO_UUID(show_id) AS showId FROM show_likes
+            """;
+
+        return jdbcTemplate.queryForList(sql);
     }
 }

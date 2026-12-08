@@ -22,10 +22,11 @@ public class ShowLikeController {
         this.showLikeService = showLikeService;
     }
 
-    @PostMapping("/like-show")
-    @PreAuthorize("hasAuthority('" + PermissionNames.CAN_LIKE_SHOWS + "')")
-    public ResponseEntity<Void> likeShow(
-            @RequestParam("show_id") String showId,
+    @PostMapping("/toggle-show-like")
+    @PreAuthorize("hasAuthority('CAN_LIKE_SHOWS')")
+    public ResponseEntity<String> likeShow(
+            @RequestParam() String showId,
+            @RequestParam() String likeShow,
             Authentication userAuth) {
 
         if (userAuth == null || !(userAuth.getPrincipal() instanceof BuzzUser user)) {
@@ -38,10 +39,10 @@ public class ShowLikeController {
 
         try {
             UUID.fromString(showId);
-            showLikeService.likeShow(user.getUserId().toString(), showId);
+            showLikeService.toggleLike(user.getUserId().toString(), showId, Boolean.parseBoolean(likeShow));
             return ResponseEntity.status(HttpStatus.CREATED).build();
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 

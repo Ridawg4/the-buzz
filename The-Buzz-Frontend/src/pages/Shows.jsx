@@ -8,8 +8,9 @@ import ShowCard from "../Components/ShowsPage/ShowCard.jsx";
 import LoadingCircle from "../Components/LoadingCircle.jsx";
 
 function Shows() {
-    const {getShowListings} = useContent();
+    const {getShowListings, getShowLikes} = useContent();
     const [showListings, setShowListings] = useState([]);
+    const [showLikes, setShowLikes] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
     const getListings = async () => {
@@ -23,13 +24,28 @@ function Shows() {
         }
     }
 
+    const getListingLikes = async () => {
+        let result = await getShowLikes()
+
+        if(result.success) {
+            setShowLikes(result.data);
+            setIsLoading(false);
+        } else {
+            setIsLoading(true);
+        }
+    }
+
     useEffect(() => {
         let showsTimeout = setTimeout(() => {
             getListings()
         })
+        let likesTimeout = setTimeout(() => {
+            getListingLikes()
+        })
 
         return () => {
             clearTimeout(showsTimeout);
+            clearTimeout(likesTimeout);
         }
     }, [])
 
@@ -46,7 +62,7 @@ function Shows() {
 
                     <hr className="section-divshowIder" />
 
-                    <AllShows shows={showListings} />
+                    <AllShows shows={showListings} likes={showLikes}/>
 
                 </main>
             </>

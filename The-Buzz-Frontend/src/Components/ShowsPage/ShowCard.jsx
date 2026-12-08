@@ -3,9 +3,14 @@ import {getDayOfWeek} from "../DaysOfWeek.js";
 import {useContent} from "../../Contexts/ContentContext.jsx";
 import ReportContent from "../ReportContent.jsx";
 import ReportButton from "../ReportButton.jsx";
+import {useEffect, useState} from "react";
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
-function ShowCard({ show, live = false, showReportButton = true }) {
-    const {fetchShowAudio} = useContent();
+function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
+    const {fetchShowAudio, toggleLikedShow} = useContent();
+    const [liked, setLiked] = useState(false);
+    const [likeCount, setLikeCount] = useState(0);
+    const {userId} = useUserAuth()
 
     const convertTimeToAMPM = (time) => {
         let date = new Date();
@@ -18,9 +23,45 @@ function ShowCard({ show, live = false, showReportButton = true }) {
         });
     }
 
+    const likeOrUnlikeShow = async () => {
+        let result = await toggleLikedShow(show.showId, !liked)
+
+        if(result.success) {
+            setLiked(!liked);
+            updateLikeCounter(!liked);
+        }
+    }
+
+    const updateLikeCounter = (liked) => {
+        if(liked) {
+            setLikeCount(likeCount + 1)
+        } else {
+            setLikeCount(likeCount - 1)
+        }
+    }
+
     const setShowToPlay = () => {
         fetchShowAudio(show)
     }
+
+    const getLikeCount = () => {
+        let count = 0;
+
+        likes.filter((item) => {
+            if(item.showId === show.showId) {
+                count = count + 1;
+                if((userId !== null && userId !== undefined) && item.userId === userId) {
+                    setLiked(true)
+                }
+            }
+        })
+
+        setLikeCount(count);
+    }
+
+    useEffect(() => {
+        getLikeCount()
+    }, [])
 
     return (
         <article className="show-card">
@@ -65,6 +106,7 @@ function ShowCard({ show, live = false, showReportButton = true }) {
                 <p className="show-description">
                     {show.description}
                 </p>
+                {!show.isLiveAudio && <button onClick={likeOrUnlikeShow}>{liked ? likeCount + " Unlike show" : likeCount + " Like show"}</button>}
 
             </div>
 

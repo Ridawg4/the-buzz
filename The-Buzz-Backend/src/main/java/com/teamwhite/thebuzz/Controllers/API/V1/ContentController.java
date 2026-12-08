@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.List;
 import java.util.UUID;
@@ -32,18 +33,20 @@ public class ContentController {
     private final AccountModerationService accountModerationService;
     private final ShowService showService;
     private final DjService djService;
+    private final ShowLikeService showLikeService;
 
     public ContentController(
             ReportService reportService,
             UserService userService,
             AccountModerationService accountModerationService,
-            ShowService showService, DjService djService) {
+            ShowService showService, DjService djService, ShowLikeService showLikeService) {
 
         this.reportService = reportService;
         this.userService = userService;
         this.accountModerationService = accountModerationService;
         this.showService = showService;
         this.djService = djService;
+        this.showLikeService = showLikeService;
     }
 
     @PostMapping("/report/report-content")
@@ -273,6 +276,15 @@ public class ContentController {
     public ResponseEntity<List<Show>> getAllShows() {
     List<Show> shows = showService.getAllShows();
     return ResponseEntity.ok(shows);
+    }
+
+    /**
+     * Retrieves all radio shows likes.
+     */
+    @GetMapping("/shows-likes")
+    public ResponseEntity<List<Map<String, Object>>> getAllShowsLikes() {
+        List<Map<String, Object>> likes = showLikeService.getAllLikes();
+        return ResponseEntity.ok(likes);
     }
     /**
      * Retrieves a specific radio show by its ID.

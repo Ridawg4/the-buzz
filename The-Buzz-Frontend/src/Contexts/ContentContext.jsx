@@ -7,6 +7,7 @@ import {
 
 import {useMessage} from "./MessageContext.jsx";
 import ReportContent from "../Components/ReportContent.jsx";
+import {useUserAuth} from "./UserContext.jsx";
 
 const ContentContext = createContext(null);
 
@@ -23,6 +24,7 @@ export function ContentContextProvider({ children }) {
     const [urlToPlay, setUrlToPlay] = useState(
         "http://localhost:8080/api/v1/content/audio/live"
     );
+    const {userId} = useUserAuth()
 
     // Existing audio playback functionality
     const fetchShowAudio = (show) => {
@@ -151,6 +153,48 @@ export function ContentContextProvider({ children }) {
         });
     };
 
+    const getShowLikes = async () => {
+
+        return await fetch(
+            "http://localhost:8080/api/v1/content/shows-likes",
+            {
+                method: "GET",
+                credentials: "include",
+            }
+        ).then((res) => {
+
+            if (res.status === 200) {
+
+                return res.json().then(data => {
+
+                    return {
+                        success: true,
+                        data: data
+                    };
+
+                });
+            }
+
+            if (res.status === 400) {
+                setMessage();
+            }
+
+            if (res.status === 403) {
+
+                setMessage(
+                    "You are not authorized to view show listings",
+                    "error"
+                );
+
+            }
+
+            if (res.status === 500) {
+                setMessage();
+            }
+
+        });
+    };
+
     // Retrieves the weekly show schedule from the backend
     const getShowSchedule = useCallback(async () => {
 
@@ -201,6 +245,31 @@ export function ContentContextProvider({ children }) {
 
     }, []);
 
+    const toggleLikedShow = async (showId, isLiked) => {
+        if(userId === null) {
+            return {success: false};
+        } else {
+            let form = new FormData();
+            form.append("showId", showId)
+            form.append("likeShow", isLiked)
+
+            return fetch("http://localhost:8080/api/v1/show/toggle-show-like", {
+                method: "POST",
+                credentials: "include",
+                body: form
+            }).then((res) => {
+                if(res.status === 201) {
+                    return {success: true};
+                } else {
+                    return res.text().then(text => {
+                        setMessage(text, "error")
+                        return {success: false};
+                    })
+                }
+            })
+        }
+    }
+
     return (
         <ContentContext.Provider value={{
             urlToPlay,
@@ -209,7 +278,9 @@ export function ContentContextProvider({ children }) {
             reportContent,
             getShowListings,
             playingShow,
-            getShowSchedule
+            getShowSchedule,
+            getShowLikes,
+            toggleLikedShow
         }}>
 
             <ReportContent

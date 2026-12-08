@@ -3,6 +3,9 @@ package com.teamwhite.thebuzz.Services;
 import com.teamwhite.thebuzz.Repositories.ShowLikeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -14,15 +17,20 @@ public class ShowLikeService {
         this.showLikeRepository = showLikeRepository;
     }
 
-    public void likeShow(String userId, String showId) {
+    public boolean toggleLike(String userId, String showId, boolean like) {
         UUID.fromString(userId);
         UUID.fromString(showId);
 
-        int rowsInserted = showLikeRepository.likeShow(userId, showId);
+        if(like) {
+            int rowsInserted = showLikeRepository.likeShow(userId, showId);
 
-        if (rowsInserted != 1) {
-            throw new IllegalStateException("Show was not liked");
+            if (rowsInserted != 1) {
+                throw new IllegalStateException("Show was not liked");
+            }
+        } else {
+            return showLikeRepository.unlikeShow(userId, showId) > 0;
         }
+        return true;
     }
 
     public boolean unlikeShow(String userId, String showId) {
@@ -30,5 +38,22 @@ public class ShowLikeService {
         UUID.fromString(showId);
 
         return showLikeRepository.unlikeShow(userId, showId) > 0;
+    }
+
+    public record Like (
+            String userId,
+            String showId
+    ) {}
+
+    public List<Map<String, Object>> getAllLikes() {
+        List<Map<String, Object>> likeResults = showLikeRepository.getAllLikes();
+
+        List<Like> likesList = new ArrayList<>();
+
+        for(Map<String, Object> likeResultEntry : likeResults) {
+            likesList.add(new Like((String) likeResultEntry.get("user_id"), (String) likeResultEntry.get("show_id")));
+        }
+
+        return likeResults;
     }
 }
