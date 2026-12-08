@@ -15,7 +15,7 @@ ANYONE CAN:
 ALL USERS CAN:
 - Add favorites - BACKEND BUILT
 - remove favorites - BACKEND BUILT
-- like shows
+- like shows - DONE
 - like comments
 - post comments
 - delete comments
