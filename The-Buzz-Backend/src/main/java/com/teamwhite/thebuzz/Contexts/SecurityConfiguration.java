@@ -138,19 +138,4 @@ class SecurityConfiguration {
         authenticationManagerBuilder.userDetailsService(buzzUserDetailsManager).passwordEncoder(passwordEncoder);
         return authenticationManagerBuilder.build();
     }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowCredentials(true);
-        corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
-        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Credentials"));
-        corsConfiguration.addAllowedOrigin("http://teamwhite.redzulu.com");
-        corsConfiguration.addAllowedOrigin("http://localhost");
-        corsConfiguration.addAllowedOrigin("http://127.0.0.1");
-
-        UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
-        urlBasedCorsConfigurationSource.registerCorsConfiguration("/**", corsConfiguration);
-        return urlBasedCorsConfigurationSource;
-    }
 }
