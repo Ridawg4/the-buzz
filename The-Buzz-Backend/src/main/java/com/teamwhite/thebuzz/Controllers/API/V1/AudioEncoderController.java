@@ -9,6 +9,7 @@ import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Resources.ResourcePaths;
 import com.teamwhite.thebuzz.Services.*;
 import com.teamwhite.thebuzz.model.BuzzUser;
+import com.teamwhite.thebuzz.model.DJ;
 import org.springframework.boot.actuate.web.exchanges.HttpExchange;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -34,9 +35,11 @@ public class AudioEncoderController {
     private static String[] lastThreeLiveSegmentFiles =  {"", "", ""};
     private static final FFMpegController ffMpegController = new FFMpegController();
     private final ShowService showService;
+    private final DjService djService;
 
-    public AudioEncoderController(ShowService showService) {
+    public AudioEncoderController(ShowService showService, DjService djService) {
         this.showService = showService;
+        this.djService = djService;
     }
 
 
@@ -94,10 +97,11 @@ public class AudioEncoderController {
     }
 
     @PostMapping("/upload-show-audio")
-    @PreAuthorize("hasAnyAuthority('CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO')")
+    @PreAuthorize("hasAnyAuthority('CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO', 'CAN_UPLOAD_PRERECORDED_SHOW_AUDIO')")
     public ResponseEntity<String> uploadPrerecordedAudio
             (@RequestParam("file") MultipartFile file,
-             @RequestParam String showId) throws IOException {
+             @RequestParam String showId,
+             Authentication auth) throws IOException {
         // Adds the newly created file into the queue to create the playlist with
         String createdFileName;
 
@@ -113,6 +117,64 @@ public class AudioEncoderController {
         if(!fileType.equals("mpeg")) {
             return new ResponseEntity<>("File provided is not a valid file type: Accepted types .mp3",
                     HttpStatus.BAD_REQUEST);
+        }
+
+        BuzzUser requestingUser = null;
+        if(auth.getPrincipal() instanceof BuzzUser) {
+            requestingUser = (BuzzUser) auth.getPrincipal();
+        }
+
+        if(requestingUser == null) {
+            return ResponseEntity.status(403).build();
+        }
+
+
+        if(!PermissionValues.IF_OWNER.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_PRERECORDED_SHOW_AUDIO"))) {
+            if(!PermissionValues.ALLOWED.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO"))) {
+                createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.TEMP_DIRECTORY, showId);
+
+                final String fileName = createdFileName;
+        /* For long-running tasks, it is necessary to create a new Thread to run the tasks
+           Otherwise, further code will not be sent until the tasks are completed,
+           which can cause users to believe something is broken
+
+           Creating a new Thread solves this problem, as it allows the current thread to
+           finish execution and the new Thread will run the tasks separately as called.
+
+           Be careful when using this technique for requests that have received data,
+           make sure that data is saved elsewhere first, or else when the request finishes,
+           the data will be removed */
+                Executors.defaultThreadFactory().newThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            // Processing live stream audio clips is separate than prerecorded audio clips
+                            // Doesn't need to preserve any files upon processing
+                            AudioProcessingService.processPrerecordedAudioFiles(ffMpegController,
+                                    showId, fileName);
+                        } catch (IOException e) {
+                            // In the case the thread encounters an error
+                            throw new RuntimeException(e.getMessage());
+                        }
+                    }
+                }).start(); // Starts this thread
+
+                showService.modifyShowAudioStatus(UUID.fromString(showId), true);
+
+                return new ResponseEntity<>(HttpStatus.ACCEPTED);
+            }
+
+            return ResponseEntity.status(403).body("You are not authorized to upload show audio");
+        }
+
+        Optional<DJ> potentialDj = djService.getDJProfileByUserId(UUID.fromString(requestingUser.getUserId()));
+
+        if(potentialDj.isEmpty()) {
+            return ResponseEntity.status(404).body("Server does not have DJ to verify request");
+        }
+
+        if(!showService.getShowById(UUID.fromString(showId)).getDjId().equals(potentialDj.get().getDjId())) {
+            return ResponseEntity.status(403).body("You You do not own this show");
         }
 
         createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.TEMP_DIRECTORY, showId);
