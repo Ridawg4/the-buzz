@@ -41,12 +41,6 @@ class SecurityConfiguration {
         this.buzzUserDetailsManager = buzzUserDetailsManager;
         this.passwordEncoder = passwordEncoder;
         this.urlBasedCorsConfigurationSource = urlBasedCorsConfigurationSource;
-        CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowCredentials(true);
-        corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
-        corsConfiguration.addAllowedOrigin("http://teamwhite.redzulu.com");
-        corsConfiguration.addAllowedOrigin("http://localhost:80");
-        this.urlBasedCorsConfigurationSource.registerCorsConfiguration("**", corsConfiguration);
         this.successfulAuthenticationHandler = successfulAuthenticationHandler;
     }
 
@@ -74,7 +68,7 @@ class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 // @TODO REINSTANTE CORS POLICY
                 .cors(cors -> {
-                    cors.configurationSource(urlBasedCorsConfigurationSource);
+                    cors.configurationSource(corsConfigurationSource());
                 })
                 /**
                  * This is where we determine what is required to access an endpoint
@@ -144,5 +138,20 @@ class SecurityConfiguration {
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
         authenticationManagerBuilder.userDetailsService(buzzUserDetailsManager).passwordEncoder(passwordEncoder);
         return authenticationManagerBuilder.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration corsConfiguration = new CorsConfiguration();
+        corsConfiguration.setAllowCredentials(true);
+        corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
+        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Credentials"));
+        corsConfiguration.addAllowedOrigin("http://teamwhite.redzulu.com");
+        corsConfiguration.addAllowedOrigin("http://localhost");
+        corsConfiguration.addAllowedOrigin("http://127.0.0.1");
+
+        UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
+        urlBasedCorsConfigurationSource.registerCorsConfiguration("/**", corsConfiguration);
+        return urlBasedCorsConfigurationSource;
     }
 }
