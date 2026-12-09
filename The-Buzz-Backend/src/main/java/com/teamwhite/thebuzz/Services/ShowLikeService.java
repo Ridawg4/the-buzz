@@ -22,6 +22,12 @@ public class ShowLikeService {
         UUID.fromString(showId);
 
         if(like) {
+            List<Map<String, Object>> likeResults = showLikeRepository.getLikesByShowAndUserIds(showId, userId);
+
+            if(!likeResults.isEmpty()) {
+                return true;
+            }
+
             int rowsInserted = showLikeRepository.likeShow(userId, showId);
 
             if (rowsInserted != 1) {

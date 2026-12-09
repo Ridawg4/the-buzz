@@ -43,4 +43,13 @@ public class ShowLikeRepository {
 
         return jdbcTemplate.queryForList(sql);
     }
+
+    public List<Map<String, Object>> getLikesByShowAndUserIds(String showId, String userId) {
+        String sql = """
+            SELECT BIN_TO_UUID(user_id) AS userId, BIN_TO_UUID(show_id) AS showId FROM show_likes
+            WHERE show_id = UUID_TO_BIN(?) AND user_id = UUID_TO_BIN(?)
+            """;
+
+        return jdbcTemplate.queryForList(sql, showId, userId);
+    }
 }
