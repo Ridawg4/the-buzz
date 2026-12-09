@@ -64,7 +64,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
 
     useEffect(() => {
         if (!isLoadingAllPermissionValues) {
-            setRetrievedPermissions([...permissionVals]);
+            getPermissionValues()
         }
     }, [isLoadingAllPermissionValues, permissionVals]);
 

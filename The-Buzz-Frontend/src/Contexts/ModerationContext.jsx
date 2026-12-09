@@ -667,7 +667,6 @@ export function ModerationContextProvider({ children }) {
             getPermissions()
             permissionDataInterval = setInterval(async () => {
                 let data = await getPermissions();
-                console.log(data);
                 if (data.success) {
                     setIsLoadingPermissionData(false)
                 } else {
