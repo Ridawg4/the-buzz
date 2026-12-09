@@ -45,10 +45,9 @@ function UserListItem({userId, username, email, joinDate, fullName, userDesc, pe
                 </div>
             )
         } else {
-            console.log(object.permission_name)
             return (
                 <div className="user-list-item-actions">
-                    <AccountEditPermissions defaultValue={object.permission_name} userId = {userId} permissionGroups={permissionGroups}/>
+                    <AccountEditPermissions defaultValue={object.permission_id} userId = {userId} permissionGroups={permissionGroups}/>
                     <button onClick={editUser}>Edit User</button>
                 </div>
             )
