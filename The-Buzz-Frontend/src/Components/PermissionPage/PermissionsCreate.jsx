@@ -9,8 +9,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
     const [isLoading, setIsLoading] = useState(true);
 
     const getPermissionValues = async () => {
-        if(permissionId !== null && permissionId !== undefined) {
-            return await fetch("/api/v1/permissions/defaults?permissionId=" + permissionId, {
+            return await fetch("/api/v1/permissions/defaults", {
                 method: "GET",
                 credentials: "include",
             }).then((response) => {
@@ -34,9 +33,6 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                     return {success: false, error: "not authorized"};
                 }
             })
-        } else {
-            return {success: false, error: "permissionId is null or undefined"};
-        }
     }
 
     const submitPermissions = () => {
