@@ -1,0 +1,78 @@
+/*
+   FAVORITES PAGE
+*/
+
+.favorites-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px;
+    min-height: 70vh;
+}
+
+.favorites-page h1 {
+    color: #54210f;
+    margin-bottom: 25px;
+}
+
+.favorites-page p {
+    color: #555555;
+    font-size: 16px;
+}
+
+/* FAVORITES LIST */
+
+.favorites-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+/* FAVORITE SHOW ITEM */
+
+.favorite-show-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.favorite-show-item .show-card {
+    width: 100%;
+}
+
+/* REMOVE FAVORITE BUTTON */
+
+.favorite-show-item button {
+    background-color: #54210f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.favorite-show-item button:hover {
+    background-color: #87664d;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+    .favorites-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .favorites-page {
+        padding: 15px;
+    }
+
+    .favorites-list {
+        grid-template-columns: 1fr;
+    }
+}
