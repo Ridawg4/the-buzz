@@ -1,4 +1,7 @@
+import {useMessage} from "../../Contexts/MessageContext.jsx";
+
 function AccountEditPermissions({defaultValue, userId, permissionGroups}) {
+    const {setMessage} = useMessage()
 
     const changeUserPermissionGroup = () => {
         const permissionSelector = document.getElementById(userId);
@@ -6,8 +9,10 @@ function AccountEditPermissions({defaultValue, userId, permissionGroups}) {
             method: "POST",
             credentials: "include",
         }).then((response) => {
-            if(response.status !== 202) {
-                console.log(response);
+            if(response.status === 202) {
+                setMessage("User's permissions have been changed!", "success")
+            } else {
+                setMessage()
             }
         })
     }
