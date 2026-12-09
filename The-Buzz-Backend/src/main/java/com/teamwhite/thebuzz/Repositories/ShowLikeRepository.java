@@ -52,4 +52,13 @@ public class ShowLikeRepository {
 
         return jdbcTemplate.queryForList(sql, showId, userId);
     }
+
+    public int deleteLikesByShowId(String showId) {
+        String sql = """
+            DELETE FROM show_likes
+            WHERE show_id = UUID_TO_BIN(?)
+            """;
+
+        return jdbcTemplate.update(sql, showId);
+    }
 }

@@ -17,6 +17,10 @@ public class ShowLikeService {
         this.showLikeRepository = showLikeRepository;
     }
 
+    public boolean deleteAllLikesForShow(String showId) {
+        return (showLikeRepository.deleteLikesByShowId(showId) != 0);
+    }
+
     public boolean toggleLike(String userId, String showId, boolean like) {
         UUID.fromString(userId);
         UUID.fromString(showId);

@@ -30,12 +30,15 @@ public class ShowService {
     private final ShowRepository showRepository;
     private final EpisodeService episodeService;
     private final DjService djService;
+    private final ShowLikeService showLikeService;
 
     // Constructor connects the service to the repository
-    public ShowService(ShowRepository showRepository, EpisodeService episodeService, DjService djService) {
+    public ShowService(ShowRepository showRepository, EpisodeService episodeService, DjService djService,
+                       ShowLikeService showLikeService) {
         this.showRepository = showRepository;
         this.episodeService = episodeService;
         this.djService = djService;
+        this.showLikeService = showLikeService;
     }
 
     /**
@@ -137,6 +140,7 @@ public class ShowService {
             return false;
         }
 
+        showLikeService.deleteAllLikesForShow(showId.toString());
         showRepository.deleteById(showId);
         episodeService.deleteEpisode(showId);
 
