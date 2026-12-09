@@ -28,7 +28,8 @@ public class Beans {
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:80", "http://127.0.0.1"));
+        configuration.setAllowedOrigins(List.of("http://localhost:80", "http://127.0.0.1:80",
+                "http://teamwhite.redzulu.com:80", "http://teamwhite.redzulu.com:2080"));
         configuration.setAllowedMethods(Arrays.asList("GET","POST","DELETE","OPTIONS"));
         configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
