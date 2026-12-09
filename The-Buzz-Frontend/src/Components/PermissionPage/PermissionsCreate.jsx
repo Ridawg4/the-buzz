@@ -4,7 +4,8 @@ import {useModeration} from "../../Contexts/ModerationContext.jsx";
 
 function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
-    const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, editPermissionId} = useModeration();
+    const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, editPermissionId} = useModeration();
+    const [isLoading, setIsLoading] = useState(true);
 
     const getPermissionValues = async () => {
         if(permissionId !== null && permissionId !== undefined) {
@@ -25,6 +26,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                         console.log(object.permissionDataVals);
 
                         setRetrievedPermissions(object);
+                        setIsLoading(false)
                         return object;
                     })
                 } else if (response.status === 403 || response.status === 401) {
@@ -63,16 +65,16 @@ function PermissionsEdit({permissionId, removeCreating} ) {
     }
 
     useEffect(() => {
-        if (!isLoadingAllPermissionValues) {
+        if (!isLoading) {
             getPermissionValues()
         }
-    }, [isLoadingAllPermissionValues, permissionVals]);
+    }, [isLoading, permissionVals]);
 
     // @TODO Make getting all permission entries, this current file for editing those, setting default
     // permission groups, and creating permission entries
 
     const isReady = () => {
-        if(isLoadingAllPermissionValues) {
+        if(isLoading) {
             return null;
         } else {
             return (<>
