@@ -37,6 +37,8 @@ function UserListItem({userId, username, email, joinDate, fullName, userDesc, pe
             }
         }
 
+        console.log(object)
+
         if(userId === globalUser.userId){
             return (
                 <div className="user-list-item-actions">
