@@ -5,6 +5,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,7 +30,7 @@ import java.util.List;
 class SecurityConfiguration {
     private final BuzzUserDetailsManager buzzUserDetailsManager;
     private final PasswordEncoder passwordEncoder;
-    private final UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource;
+//    private final UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource;
     private final SuccessfulAuthenticationHandler successfulAuthenticationHandler;
 
     /**
@@ -40,7 +41,7 @@ class SecurityConfiguration {
     public SecurityConfiguration(BuzzUserDetailsManager buzzUserDetailsManager, PasswordEncoder passwordEncoder, UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource, SuccessfulAuthenticationHandler successfulAuthenticationHandler) {
         this.buzzUserDetailsManager = buzzUserDetailsManager;
         this.passwordEncoder = passwordEncoder;
-        this.urlBasedCorsConfigurationSource = urlBasedCorsConfigurationSource;
+//        this.urlBasedCorsConfigurationSource = customCorsPolicy();
         this.successfulAuthenticationHandler = successfulAuthenticationHandler;
     }
 
@@ -67,9 +68,7 @@ class SecurityConfiguration {
                 // @TODO FIX CSRF POLICY
                 .csrf(csrf -> csrf.disable())
                 // @TODO REINSTANTE CORS POLICY
-                .cors(cors -> {
-                    cors.configurationSource(customCorsPolicy());
-                })
+                .cors(Customizer.withDefaults())
                 /**
                  * This is where we determine what is required to access an endpoint
                  * To map a specific endpoint, use .requestMathers() with a string value of your endpoint,
@@ -141,7 +140,7 @@ class SecurityConfiguration {
     }
 
     @Bean
-    public CorsConfigurationSource customCorsPolicy() {
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
