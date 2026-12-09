@@ -21,6 +21,7 @@ function UserListItem({userId, username, email, joinDate, fullName, userDesc, pe
         const index = permissionGroups.findIndex((object) => object.permission_id === permissionId);
         let object = permissionGroups[index];
         if(object === undefined) {
+            console.log("object undefined")
             if(userId === globalUser.userId){
                 return (
                     <div className="user-list-item-actions">
@@ -37,7 +38,6 @@ function UserListItem({userId, username, email, joinDate, fullName, userDesc, pe
             }
         }
 
-        console.log(object)
 
         if(userId === globalUser.userId){
             return (
