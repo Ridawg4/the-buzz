@@ -15,7 +15,7 @@ function AccountEditPermissions({defaultValue, userId, permissionGroups}) {
     return (
             <select id={userId} onChange={changeUserPermissionGroup} defaultValue={defaultValue}>
                 {permissionGroups.map((object, index) => (
-                    <option key={index} value={object.permission_name}>{object.permission_name}</option>
+                    <option key={index} value={object.permission_id}>{object.permission_name}</option>
                 ))}
             </select>
     )
