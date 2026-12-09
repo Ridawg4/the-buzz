@@ -16,7 +16,7 @@ export function UserContextProvider({ children }) {
 const checkUserAuth = async () => {
         if(location.pathname !== "/login" && location.pathname !== "/signup") {
             if(!isLoggingOut) {
-                return await fetch("http://localhost:8080/api/v1/user/AuthValid",
+                return await fetch("/api/v1/user/AuthValid",
                     {credentials: "include", redirect: "error"})
                     .then(async res => {
                             if ((res.ok)) {

@@ -20,7 +20,7 @@ function Account( {userId, username, email, joinDate, fullName, userDesc, endEdi
     }
 
     const deleteAccount = () => {
-        fetch("http://localhost:8080/api/v1/user/delete-account?approved=true", {
+        fetch("/api/v1/user/delete-account?approved=true", {
             method: "POST",
             credentials: "include"
         }).then(res => {

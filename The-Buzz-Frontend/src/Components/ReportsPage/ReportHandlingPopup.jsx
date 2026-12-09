@@ -44,7 +44,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
 
     const loadUserDetails = () => {
-        fetch("http://localhost:8080/api/v1/user/load-details?userId=" + contentUUID,
+        fetch("/api/v1/user/load-details?userId=" + contentUUID,
             {credentials: "include"}
         ).then((response) => {
 
@@ -63,7 +63,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
 
     const loadShowDetails = async () => {
-        return await fetch ("http://localhost:8080/api/v1/shows/" + contentUUID, {
+        return await fetch ("/api/v1/shows/" + contentUUID, {
             method: "GET",
             credentials: "include"
         }).then((response) => {
@@ -79,7 +79,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
 
     const loadCommentById = async () => {
-        return await fetch("http://localhost:8080/api/v1/comment/" + contentId,
+        return await fetch("/api/v1/comment/" + contentId,
             {credentials: "include"}
         ).then((response) => {
             if (response.status === 200) {
@@ -95,7 +95,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
     }
 
     const loadDjProfileDetails = async () => {
-        return await fetch ("http://localhost:8080/api/v1/dj/" + contentUUID, {
+        return await fetch ("/api/v1/dj/" + contentUUID, {
             method: "GET",
             credentials: "include"
         }).then((response) => {

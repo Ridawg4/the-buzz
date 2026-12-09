@@ -14,7 +14,7 @@ function PermissionListItem({ permissionId, permissionName, permissionDesc, crea
     }
 
     const setDefaultPermissionGroup = () => {
-        fetch("http://localhost:8080/api/v1/permissions/update-default-permission-group?permissionId=" + permissionId + "&isDefaultPermissionGroup=true", {
+        fetch("/api/v1/permissions/update-default-permission-group?permissionId=" + permissionId + "&isDefaultPermissionGroup=true", {
             method: "POST",
             credentials: "include",
         }).then((response) => {
@@ -26,7 +26,7 @@ function PermissionListItem({ permissionId, permissionName, permissionDesc, crea
         })
     }
     const deletePermission = () => {
-            fetch("http://localhost:8080/api/v1/permissions/delete-permission-group?permissionId=" + permissionId + "&isConfirmed=true", {
+            fetch("/api/v1/permissions/delete-permission-group?permissionId=" + permissionId + "&isConfirmed=true", {
                 method: "POST",
                 credentials: "include"
             }).then(res => {

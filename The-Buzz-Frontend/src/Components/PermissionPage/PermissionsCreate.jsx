@@ -21,7 +21,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
         form.append("permissionName", document.getElementById("permission-name-input").value)
         form.append("permissionDesc", document.getElementById("permission-description-input").value)
 
-        fetch("http://localhost:8080/api/v1/permissions/create-permission-group", {
+        fetch("/api/v1/permissions/create-permission-group", {
             method: "POST",
             credentials: "include",
             body: form

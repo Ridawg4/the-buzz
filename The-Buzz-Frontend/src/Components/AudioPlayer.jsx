@@ -79,7 +79,7 @@ function AudioPlayer() {
 
     const isStreamLive = () => {
         if(isAudioBarExpanded) {
-            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(urlToPlay === "/api/v1/content/audio/live") {
                 return (<><h3>Live Audio</h3>
                     <p>The current stream live</p></>)
             } else {
@@ -100,7 +100,7 @@ function AudioPlayer() {
             </div></>)
             }
         } else {
-            if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
+            if(urlToPlay === "/api/v1/content/audio/live") {
                 return (<><h3>Live Audio</h3></>)
             } else {
                 return (<>
@@ -122,7 +122,7 @@ function AudioPlayer() {
     }
 
     const updateTime = (event) => {
-        if(!(urlToPlay === "http://localhost:8080/api/v1/content/audio/live")) {
+        if(!(urlToPlay === "/api/v1/content/audio/live")) {
             setAudioCurrTime(Math.trunc(audioBarRef.current.currentTime))
 
             let audioDateLength = new Date(Math.trunc(audioBarRef.current.currentTime) * 1000)

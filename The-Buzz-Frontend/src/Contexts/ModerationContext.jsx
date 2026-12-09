@@ -27,7 +27,7 @@ export function ModerationContextProvider({ children }) {
             setIsLoadingShowData(true)
         }
 
-        return await fetch("http://localhost:8080/api/v1/shows", {
+        return await fetch("/api/v1/shows", {
             method: "GET",
             credentials: "include"
         }).then((response) => {
@@ -46,7 +46,7 @@ export function ModerationContextProvider({ children }) {
             setIsLoadingDjData(true)
         }
 
-        return await fetch("http://localhost:8080/api/v1/dj", {
+        return await fetch("/api/v1/dj", {
             method: "GET",
             credentials: "include"
         }).then((response) => {
@@ -64,7 +64,7 @@ export function ModerationContextProvider({ children }) {
 
     const getPermissions = async () => {
         if(editPermissionId.current === null || editPermissionId.current === -1) {
-            return await fetch("http://localhost:8080/api/v1/permissions", {
+            return await fetch("/api/v1/permissions", {
                 method: "GET",
                 credentials: "include",
                 redirect: "error"
@@ -103,7 +103,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const getUsers = async () => {
-        return await fetch("http://localhost:8080/api/v1/user", {
+        return await fetch("/api/v1/user", {
             method: "GET",
             credentials: "include",
         }).then((response) => {
@@ -122,7 +122,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const getReportEntries = async () => {
-            return await fetch("http://localhost:8080/api/v1/reports", {
+            return await fetch("/api/v1/reports", {
                 method: "GET",
                 credentials: "include",
             }).then((response) => {
@@ -142,7 +142,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const submitReport = async (formData, editedShow, showData, djFormText, djFormPhoto, textFormData, imageFormData, actionOption, contentType, commentId) => {
-        return await fetch("http://localhost:8080/api/v1/reports/submit-report", {
+        return await fetch("/api/v1/reports/submit-report", {
             method: "POST",
             credentials: "include",
             body: formData
@@ -204,7 +204,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const alterUserAccountDetails = async (textFormData) => {
-        fetch("http://localhost:8080/api/v1/user/modify-user", {
+        fetch("/api/v1/user/modify-user", {
             method: "POST",
             credentials: "include",
             body: textFormData
@@ -221,7 +221,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const alterUserProfilePicture = async (imageFormData) => {
-        fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userData.userId, {
+        fetch("/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userData.userId, {
             method: "POST",
             credentials: "include",
             body: imageFormData
@@ -257,7 +257,7 @@ export function ModerationContextProvider({ children }) {
         form.append("startTime", show.startTime);
         form.append("endTime", show.endTime);
 
-        return await fetch("http://localhost:8080/api/v1/shows/modify-show", {
+        return await fetch("/api/v1/shows/modify-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -286,7 +286,7 @@ export function ModerationContextProvider({ children }) {
         let form = new FormData();
         form.append("showId", show.showId);
 
-        return await fetch("http://localhost:8080/api/v1/shows/delete-show", {
+        return await fetch("/api/v1/shows/delete-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -305,7 +305,7 @@ export function ModerationContextProvider({ children }) {
 
     const deleteDjProfile = async (form) => {
         if(form !== null && form !== undefined) {
-            return await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+            return await fetch("/api/v1/dj/delete-dj-profile", {
                 method: "POST",
                 credentials: "include",
                 body: form
@@ -325,7 +325,7 @@ export function ModerationContextProvider({ children }) {
                 return {success: false}
             })
         } else {
-            return await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+            return await fetch("/api/v1/dj/delete-dj-profile", {
                 method: "POST",
                 credentials: "include",
             }).then((response) => {
@@ -348,7 +348,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const editDjProfile = async (djForm) => {
-        return fetch("http://localhost:8080/api/v1/dj/edit-dj-profile", {
+        return fetch("/api/v1/dj/edit-dj-profile", {
             method: "POST",
             credentials: "include",
             body: djForm
@@ -371,7 +371,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const editDjProfilePicture = async (djForm) => {
-        return fetch("http://localhost:8080/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
+        return fetch("/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
             method: "POST",
             credentials: "include",
             body: djForm
@@ -403,7 +403,7 @@ export function ModerationContextProvider({ children }) {
         let form = new FormData();
         form.append("showId", show.showId);
 
-        return await fetch("http://localhost:8080/api/v1/shows/delete-show-audio", {
+        return await fetch("/api/v1/shows/delete-show-audio", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -421,7 +421,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const uploadEpisodeAudio = async (form, show) => {
-        return await fetch("http://localhost:8080/api/v1/audio/upload-show-audio?showId=" + show.showId, {
+        return await fetch("/api/v1/audio/upload-show-audio?showId=" + show.showId, {
             method: "POST",
             credentials: 'include',
             body: form
@@ -451,7 +451,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const uploadLiveStreamAudio = async (form) => {
-        return await fetch("http://localhost:8080/api/v1/audio/upload-live-segments", {
+        return await fetch("/api/v1/audio/upload-live-segments", {
             method: "POST",
             credentials: 'include',
             body: form,
@@ -506,7 +506,7 @@ export function ModerationContextProvider({ children }) {
             form.append("owner", show.owner);
         }
 
-        return await fetch("http://localhost:8080/api/v1/shows/create-show", {
+        return await fetch("/api/v1/shows/create-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -531,7 +531,7 @@ export function ModerationContextProvider({ children }) {
         form.append("showId", show.showId);
         form.append("visibility", isVisible);
 
-        return await fetch("http://localhost:8080/api/v1/shows/change-show-visibility", {
+        return await fetch("/api/v1/shows/change-show-visibility", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -565,7 +565,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const loadCommentById = async (commentId) => {
-        return await fetch("http://localhost:8080/api/v1/comment/" + commentId,
+        return await fetch("/api/v1/comment/" + commentId,
             {credentials: "include"}
         ).then((response) => {
             if (response.status === 200) {
@@ -581,7 +581,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const getAllComments = async () => {
-        return await fetch("http://localhost:8080/api/v1/comment/get-all-comments",
+        return await fetch("/api/v1/comment/get-all-comments",
             {credentials: "include"}
         ).then((response) => {
             if (response.status === 200) {
@@ -598,7 +598,7 @@ export function ModerationContextProvider({ children }) {
 
     const deleteComment = async (commentId) => {
         console.log(commentId);
-        return await fetch("http://localhost:8080/api/v1/comment/delete-comment?commentId=" + commentId, {
+        return await fetch("/api/v1/comment/delete-comment?commentId=" + commentId, {
             method: "POST",
             credentials: 'include',
         }).then(response => {
@@ -615,7 +615,7 @@ export function ModerationContextProvider({ children }) {
     }
 
     const loadUserDetailsOfReport = async (userId) => {
-        return await fetch("http://localhost:8080/api/v1/content/user/load-profile-info?userId=" + userId,
+        return await fetch("/api/v1/content/user/load-profile-info?userId=" + userId,
             {credentials: "include"}
         ).then((response) => {
             if(response.status === 200) {
@@ -639,7 +639,7 @@ export function ModerationContextProvider({ children }) {
     const submitCreateDjProfileRequest = async (form) => {
         let formData = new FormData();
 
-        return await fetch("http://localhost:8080/api/v1/dj/create-dj-profile", {
+        return await fetch("/api/v1/dj/create-dj-profile", {
             method: "POST",
             credentials: "include",
             body: form

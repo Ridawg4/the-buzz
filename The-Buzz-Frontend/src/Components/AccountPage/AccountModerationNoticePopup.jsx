@@ -82,7 +82,7 @@ function AccountModerationNoticePopup({ key, userId, actions, closePopup }) {
         formData.append("reportId", actions.moderationId);
         formData.append("isAcknowledged", true);
 
-        fetch("http://localhost:8080/api/v1/content/action/acknowledge", {
+        fetch("/api/v1/content/action/acknowledge", {
             method: "POST",
             body: formData
         })

@@ -106,7 +106,7 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
                     <div className="dj-details-header">
                         <div className="dj-photo popup">
                             {dj.djPfpLocation !== "/" ? (
-                                <img src={"http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + dj.djId + "&time=" + new Date().getTime()} alt={dj.djName} />
+                                <img src={"/api/v1/content/dj/load-profile-picture?djId=" + dj.djId + "&time=" + new Date().getTime()} alt={dj.djName} />
                             ) : (
                                 <span>WSBU</span>
                             )}

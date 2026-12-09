@@ -25,7 +25,7 @@ function ModerationDjCreateProfile({closeModal, submitCreateRequest}) {
 
     useEffect(() => {
         let ownersInterval = setTimeout( () => {
-            let result = fetch("http://localhost:8080/api/v1/user/can-own-dj-profiles", {
+            let result = fetch("/api/v1/user/can-own-dj-profiles", {
                 method: "GET",
                 credentials: "include"
             }).then(result => {

@@ -40,7 +40,7 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
 
         if(userId != null) {
             formData.append("userId", userId);
-            fetch("http://localhost:8080/api/v1/user/modify-password", {
+            fetch("/api/v1/user/modify-password", {
                 method: "POST",
                 credentials: "include",
                 body: formData
@@ -60,7 +60,7 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
                 }
             })
         } else {
-            fetch("http://localhost:8080/api/v1/user/modify-password", {
+            fetch("/api/v1/user/modify-password", {
                 method: "POST",
                 credentials: "include",
                 body: formData

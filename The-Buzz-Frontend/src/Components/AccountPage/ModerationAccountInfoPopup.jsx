@@ -17,12 +17,12 @@ function ModerationAccountInfoPopup({ userId, forComment = false }) {
         if(!isLoading) {
             if(forComment) {
                 return (<div className="comment-account-info-popup">
-                    <img className="popup-profile-picture" src={"http://localhost:8080/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
+                    <img className="popup-profile-picture" src={"/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
                     <p>{userObject.username}</p>
                 </div>)
             }
            return ( <div className="account-info-popup">
-                <img className="popup-profile-picture" src={"http://localhost:8080/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
+                <img className="popup-profile-picture" src={"/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
                 <p>{userObject.username}</p>
                 <p>{userObject.fullName}</p>
                 <p>{userObject.userDesc}</p>

@@ -8,7 +8,7 @@ function ShowsPopup({showId}) {
     const [show, setShow] = useState(null);
 
     const getShowEntry = async () => {
-        return await fetch("http://localhost:8080/api/v1/shows/" + showId, {
+        return await fetch("/api/v1/shows/" + showId, {
             method: "GET",
             credentials: "include"
         }).then(response => {

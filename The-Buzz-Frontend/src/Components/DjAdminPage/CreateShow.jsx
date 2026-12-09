@@ -9,7 +9,7 @@ function CreateShow({createShow, hasAtLeastOneShow = false, closeModal, haveAnot
     useEffect(() => {
         if(haveAnotherOwnerBesideCreator) {
             setTimeout(() => {
-                let result = fetch("http://localhost:8080/api/v1/dj/all-dj-users-that-can-have-shows", {
+                let result = fetch("/api/v1/dj/all-dj-users-that-can-have-shows", {
                     method: "GET",
                     credentials: "include"
                 }).then(res => {

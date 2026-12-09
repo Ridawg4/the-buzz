@@ -9,7 +9,7 @@ function DjPopup({ djId }) {
     const [dj, setDj] = useState(true);
 
     const getUserDetailsForUser = async () => {
-        let result = await fetch("http://localhost:8080/api/v1/dj/" + djId, {
+        let result = await fetch("/api/v1/dj/" + djId, {
             method: "GET",
             credentials: "include",
         }).then((res) => {
@@ -39,7 +39,7 @@ function DjPopup({ djId }) {
         return (<p>Could not load content</p>)
     }
     return ( <div className="dj-popup">
-        <img className="popup-profile-picture" src={"http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + djId}></img>
+        <img className="popup-profile-picture" src={"/api/v1/content/dj/load-profile-picture?djId=" + djId}></img>
         <p>{dj.name}</p>
         <p>{dj.genre}</p>
     </div> )

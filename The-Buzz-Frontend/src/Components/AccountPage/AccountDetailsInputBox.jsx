@@ -46,7 +46,7 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
         if(userId != null) {
             if(sendChangesToParent == null) {
                 formData.append("userId", userId);
-                fetch("http://localhost:8080/api/v1/user/modify-user", {
+                fetch("/api/v1/user/modify-user", {
                     method: "POST",
                     credentials: "include",
                     body: formData
@@ -67,7 +67,7 @@ function AccountDetailsInputBox({ userId = null, id, labelName, defaultText, can
                 sendChangesToParent(formData, "text");
             }
         } else {
-            fetch("http://localhost:8080/api/v1/user/modify-user", {
+            fetch("/api/v1/user/modify-user", {
                 method: "POST",
                 credentials: "include",
                 body: formData

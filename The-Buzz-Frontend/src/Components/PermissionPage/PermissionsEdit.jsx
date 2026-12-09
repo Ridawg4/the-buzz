@@ -10,7 +10,7 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
 
     const getPermissionValues = async () => {
         if(permissionId !== null && permissionId !== undefined) {
-            return await fetch("http://localhost:8080/api/v1/permissions/defaults?permissionId=" + permissionId, {
+            return await fetch("/api/v1/permissions/defaults?permissionId=" + permissionId, {
                 method: "GET",
                 credentials: "include",
             }).then((response) => {
@@ -68,7 +68,7 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
         form.append("permissionName", document.getElementById("permission-name-input").value)
         form.append("permissionDesc", document.getElementById("permission-description-input").value)
 
-        fetch("http://localhost:8080/api/v1/permissions/update-permission-group", {
+        fetch("/api/v1/permissions/update-permission-group", {
             method: "POST",
             credentials: "include",
             body: form

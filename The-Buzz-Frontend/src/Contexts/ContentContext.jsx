@@ -18,7 +18,7 @@ export function ContentContextProvider({ children }) {
     const [playingShow, setPlayingShow] = useState(false);
     const [isAudioBarExpanded, setIsAudioBarExpanded] = useState(true);
     const [urlToPlay, setUrlToPlay] = useState(
-        "http://localhost:8080/api/v1/content/audio/live"
+        "/api/v1/content/audio/live"
     );
     const {userId} = useUserAuth()
 
@@ -28,7 +28,7 @@ export function ContentContextProvider({ children }) {
         if (show.showId === null || show.showId === undefined) {
 
             setUrlToPlay(
-                "http://localhost:8080/api/v1/content/audio/live"
+                "/api/v1/content/audio/live"
             );
 
         }
@@ -36,7 +36,7 @@ export function ContentContextProvider({ children }) {
         if (show.showId === "live-audio") {
 
             setUrlToPlay(
-                "http://localhost:8080/api/v1/content/audio/live"
+                "/api/v1/content/audio/live"
             );
 
         } else {
@@ -44,7 +44,7 @@ export function ContentContextProvider({ children }) {
             setPlayingShow(show);
 
             setUrlToPlay(
-                "http://localhost:8080/api/v1/content/audio/"
+                "/api/v1/content/audio/"
                 + show.showId + "/recorded.m3u8"
             );
 
@@ -71,7 +71,7 @@ export function ContentContextProvider({ children }) {
     const reportContent = async (form) => {
 
         return await fetch(
-            "http://localhost:8080/api/v1/content/report/report-content",
+            "/api/v1/content/report/report-content",
             {
                 method: "POST",
                 credentials: "include",
@@ -107,7 +107,7 @@ export function ContentContextProvider({ children }) {
     };
 
     const getDjProfiles = async () => {
-        return await fetch("http://localhost:8080/api/v1/content/dj", {
+        return await fetch("/api/v1/content/dj", {
             method: "GET",
             credentials: "include",
         }).then((res) => {
@@ -129,7 +129,7 @@ export function ContentContextProvider({ children }) {
     }
 
     const getDjProfilesByDjId = async (djId) => {
-        return await fetch("http://localhost:8080/api/v1/content/dj/" + djId, {
+        return await fetch("/api/v1/content/dj/" + djId, {
             method: "GET",
             credentials: "include",
         }).then((res) => {
@@ -152,7 +152,7 @@ export function ContentContextProvider({ children }) {
 
     const getCommentsByPostIdAndContentType = async (postId, contentType) => {
 
-        return await fetch("http://localhost:8080/api/v1/content/comment/get-all-comments-by-post-and-type?postId=" + postId + "&contentType=" + contentType, {
+        return await fetch("/api/v1/content/comment/get-all-comments-by-post-and-type?postId=" + postId + "&contentType=" + contentType, {
             method: "GET",
             credentials: "include",
         }).then((res) => {
@@ -177,7 +177,7 @@ export function ContentContextProvider({ children }) {
     }
 
     const loadUserDetails = async (userId) => {
-        return await fetch("http://localhost:8080/api/v1/content/user/load-profile-info?userId=" + userId,
+        return await fetch("/api/v1/content/user/load-profile-info?userId=" + userId,
             {credentials: "include"}
         ).then((response) => {
             if(response.status === 200) {
@@ -204,7 +204,7 @@ export function ContentContextProvider({ children }) {
         form.append("postId", postId);
         form.append("contentType", contentType);
 
-        return await fetch("http://localhost:8080/api/v1/comment/create-comment", {
+        return await fetch("/api/v1/comment/create-comment", {
             method: "POST",
             credentials: "include",
             body: form,
@@ -232,7 +232,7 @@ export function ContentContextProvider({ children }) {
     const getShowListings = async () => {
 
         return await fetch(
-            "http://localhost:8080/api/v1/content/shows",
+            "/api/v1/content/shows",
             {
                 method: "GET",
                 credentials: "include",
@@ -274,7 +274,7 @@ export function ContentContextProvider({ children }) {
     const getShowLikes = async () => {
 
         return await fetch(
-            "http://localhost:8080/api/v1/content/shows-likes",
+            "/api/v1/content/shows-likes",
             {
                 method: "GET",
                 credentials: "include",
@@ -319,7 +319,7 @@ export function ContentContextProvider({ children }) {
         try {
 
             const res = await fetch(
-                "http://localhost:8080/api/v1/shows/schedule",
+                "/api/v1/shows/schedule",
                 {
                     method: "GET",
                     credentials: "include",
@@ -371,7 +371,7 @@ export function ContentContextProvider({ children }) {
             form.append("showId", showId)
             form.append("likeShow", isLiked)
 
-            return fetch("http://localhost:8080/api/v1/show/toggle-show-like", {
+            return fetch("/api/v1/show/toggle-show-like", {
                 method: "POST",
                 credentials: "include",
                 body: form
@@ -389,7 +389,7 @@ export function ContentContextProvider({ children }) {
     }
 
     const deleteComment = async (commentId) => {
-        return await fetch("http://localhost:8080/api/v1/comment/delete-comment?commentId=" + commentId, {
+        return await fetch("/api/v1/comment/delete-comment?commentId=" + commentId, {
             method: "POST",
             credentials: 'include',
         }).then(response => {

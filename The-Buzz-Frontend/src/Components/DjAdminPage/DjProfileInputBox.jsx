@@ -39,7 +39,7 @@ function DjProfileInputBox({ djId = null, inputId, labelName, defaultText, canEd
 
             if(sendChangesToParent == null) {
                 formData.append("djId", djId);
-                fetch("http://localhost:8080/api/v1/dj/edit-dj-profile", {
+                fetch("/api/v1/dj/edit-dj-profile", {
                     method: "POST",
                     credentials: "include",
                     body: formData

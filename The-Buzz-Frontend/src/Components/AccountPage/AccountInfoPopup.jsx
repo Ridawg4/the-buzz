@@ -16,7 +16,7 @@ function AccountInfoPopup({ userId }) {
     const getUserInfoPopup = () => {
         if(!isLoading) {
            return ( <div className="comment-account-info-popup">
-                <img className="popup-profile-picture" src={"http://localhost:8080/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
+                <img className="popup-profile-picture" src={"/api/v1/content/user/load-profile-picture?userId=" + userId}></img>
                 <p>{userObject.username}</p>
             </div> )
         } else {

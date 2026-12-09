@@ -2,15 +2,15 @@ import fileUploadIcon from "../../assets/uploadIcon.svg";
 import {useNavigate} from "react-router-dom";
 import {useMessage} from "../../Contexts/MessageContext.jsx";
 
-function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http://localhost:8080/api/v1/user/profile-picture?time=0", sendChangesToParent = null }) {
+function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "/api/v1/user/profile-picture?time=0", sendChangesToParent = null }) {
     const navigate = useNavigate();
     const {setMessage} = useMessage()
 
     const refreshImage = () => {
         if (userId != null) {
-            document.getElementById(id).src = "http://localhost:8080/api/v1/user/profile-picture?userId=" + userId + "&time=" + Date.now();
+            document.getElementById(id).src = "/api/v1/user/profile-picture?userId=" + userId + "&time=" + Date.now();
         } else {
-        document.getElementById(id).src = "http://localhost:8080/api/v1/user/profile-picture?time=" + Date.now();
+        document.getElementById(id).src = "/api/v1/user/profile-picture?time=" + Date.now();
         }
     }
 
@@ -23,7 +23,7 @@ function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http
         if (userId != null) {
             if(sendChangesToParent == null) {
                 formData.append("userId", userId);
-                fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userId, {
+                fetch("/api/v1/user/modify-profile-picture?time=" + Date.now() + "&userId=" + userId, {
                     method: "POST",
                     credentials: "include",
                     body: formData
@@ -47,13 +47,13 @@ function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "http
                 sendChangesToParent(formData, "image");
             }
         } else {
-            fetch("http://localhost:8080/api/v1/user/modify-profile-picture?time=" + Date.now(), {
+            fetch("/api/v1/user/modify-profile-picture?time=" + Date.now(), {
                 method: "POST",
                 credentials: "include",
                 body: formData
             }).then(res => {
                 if (res.status === 201) {
-                    document.getElementById(id).src = "http://localhost:8080/api/v1/user/profile-picture?time=" + Date.now();
+                    document.getElementById(id).src = "/api/v1/user/profile-picture?time=" + Date.now();
                 }
                 if (res.status === 401) {
                     console.log("unauthorized")

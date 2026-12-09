@@ -15,7 +15,7 @@ export function DjActionsContextProvider({ children }) {
         let formData = new FormData();
 
 
-        await fetch("http://localhost:8080/api/v1/dj/create-dj-profile", {
+        await fetch("/api/v1/dj/create-dj-profile", {
             method: "POST",
             credentials: "include",
             body: form
@@ -29,7 +29,7 @@ export function DjActionsContextProvider({ children }) {
     }
 
     const deleteDjProfile = async () => {
-        await fetch("http://localhost:8080/api/v1/dj/delete-dj-profile", {
+        await fetch("/api/v1/dj/delete-dj-profile", {
             method: "POST",
             credentials: "include",
         }).then((response) => {
@@ -50,7 +50,7 @@ export function DjActionsContextProvider({ children }) {
 
     const checkForUserDjProfile = async () => {
         if(userId !== null) {
-            await fetch("http://localhost:8080/api/v1/dj/get-user-dj?userId=" + userId, {
+            await fetch("/api/v1/dj/get-user-dj?userId=" + userId, {
                 credentials: 'include',
             }).then(result => {
                 if(result.status === 404) {
@@ -74,7 +74,7 @@ export function DjActionsContextProvider({ children }) {
 
     const loadUserDjDetails = async () => {
         if(userId !== null) {
-            return await fetch("http://localhost:8080/api/v1/dj/get-user-dj?userId=" + userId, {
+            return await fetch("/api/v1/dj/get-user-dj?userId=" + userId, {
                 credentials: 'include',
             }).then(result => {
                 if(result.status === 404) {
@@ -97,7 +97,7 @@ export function DjActionsContextProvider({ children }) {
     }
 
     const loadUserDjShows = async () => {
-        return await fetch("http://localhost:8080/api/v1/shows/owned-shows?userId=" + userId, {
+        return await fetch("/api/v1/shows/owned-shows?userId=" + userId, {
             credentials: 'include',
         }).then(result => {
             if(result.status === 404) {
@@ -135,7 +135,7 @@ export function DjActionsContextProvider({ children }) {
         form.append("showStartTime", show.startTime);
         form.append("showEndTime", show.endTime);
 
-        return await fetch("http://localhost:8080/api/v1/shows/create-show", {
+        return await fetch("/api/v1/shows/create-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -175,7 +175,7 @@ export function DjActionsContextProvider({ children }) {
         console.log(show)
         console.log(form);
 
-        return await fetch("http://localhost:8080/api/v1/shows/modify-show", {
+        return await fetch("/api/v1/shows/modify-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -205,7 +205,7 @@ export function DjActionsContextProvider({ children }) {
 
         console.log(form);
 
-        return await fetch("http://localhost:8080/api/v1/shows/delete-show", {
+        return await fetch("/api/v1/shows/delete-show", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -223,7 +223,7 @@ export function DjActionsContextProvider({ children }) {
     }
 
     const uploadEpisodeAudio = async (form, show) => {
-        return await fetch("http://localhost:8080/api/v1/audio/upload-show-audio?showId=" + show.showId, {
+        return await fetch("/api/v1/audio/upload-show-audio?showId=" + show.showId, {
             method: "POST",
             credentials: 'include',
             body: form
@@ -265,7 +265,7 @@ export function DjActionsContextProvider({ children }) {
 
         console.log(form);
 
-        return await fetch("http://localhost:8080/api/v1/shows/delete-show-audio", {
+        return await fetch("/api/v1/shows/delete-show-audio", {
             method: "POST",
             credentials: 'include',
             body: form
@@ -287,7 +287,7 @@ export function DjActionsContextProvider({ children }) {
         form.append("showId", show.showId);
         form.append("visibility", isVisible);
 
-        return await fetch("http://localhost:8080/api/v1/shows/change-show-visibility", {
+        return await fetch("/api/v1/shows/change-show-visibility", {
             method: "POST",
             credentials: 'include',
             body: form

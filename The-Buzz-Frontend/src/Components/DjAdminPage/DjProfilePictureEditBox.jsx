@@ -7,7 +7,7 @@ function DjProfilePictureEditBox({djId = null, id, sendChangesToParent = null })
     const {setMessage} = useMessage()
 
     const refreshImage = () => {
-        document.getElementById(id).src = "http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + djId + "&time=" + Date.now();
+        document.getElementById(id).src = "/api/v1/content/dj/load-profile-picture?djId=" + djId + "&time=" + Date.now();
     }
 
     const uploadDjProfilePicture = () => {
@@ -17,7 +17,7 @@ function DjProfilePictureEditBox({djId = null, id, sendChangesToParent = null })
         formData.append("file", file);
 
             if(sendChangesToParent == null) {
-                fetch("http://localhost:8080/api/v1/dj/modify-profile-picture?time=" + Date.now() + "&djId=" + djId, {
+                fetch("/api/v1/dj/modify-profile-picture?time=" + Date.now() + "&djId=" + djId, {
                     method: "POST",
                     credentials: "include",
                     body: formData
@@ -43,7 +43,7 @@ function DjProfilePictureEditBox({djId = null, id, sendChangesToParent = null })
 
     return (
         <div className="dj-profile-picture">
-            <img src={"http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + djId} id={id} alt="User's profile picture"/>
+            <img src={"/api/v1/content/dj/load-profile-picture?djId=" + djId} id={id} alt="User's profile picture"/>
             <input id="fileUploadInput" type="file" onChange={uploadDjProfilePicture} />
             <div id="image-upload-identifier" onClick={() => {
                 document.getElementById("fileUploadInput").click()
