@@ -2,11 +2,13 @@ import PermissionEditBox from "./PermissionEditBox.jsx";
 import {useRef, useContext, useEffect, useState} from "react";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEditing, isNew = false} ) {
     // const {} = useModeration();
     const [permissionSetObject, setPermissionSetObject] = useState({});
     const [isLoading, setIsLoading] = useState(true);
+    const { setMessage } = useMessage();
 
     const getPermissionValues = async () => {
         if(permissionId !== null && permissionId !== undefined) {
@@ -74,7 +76,10 @@ function PermissionsEdit({permissionId, permissionName, permissionDesc, removeEd
             body: form
         }).then(res => {
             if(res.ok){
+                setMessage("Your permission group changes has beem saved!", "success")
                 removeEditing()
+            } else {
+                setMessage()
             }
         })
     }

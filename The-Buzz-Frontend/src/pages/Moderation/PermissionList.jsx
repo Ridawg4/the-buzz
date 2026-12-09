@@ -18,7 +18,7 @@ function PermissionList() {
     let isNewPermission = useRef(false);
     const { permissionData, isLoadingPermissionData, permissionLoadError, setEditPermissionId } = useModeration();
     const { isModerator } = useUserAuth();
-    const { setError } = useMessage();
+    const { setMessage } = useMessage();
     const navigate = useNavigate();
 
     const prepareForEditing = (permissionId, permissionName, permissionDesc) => {

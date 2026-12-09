@@ -2,12 +2,14 @@ import PermissionEditBox from "./PermissionEditBox.jsx";
 import {useContext, useEffect, useState} from "react";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
+import {useMessage} from "../../Contexts/MessageContext.jsx";
 
 function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
     const [ editedPermissions, setEditedPermissions ] = useState([]);
     const {editPermissionId} = useModeration();
     const [isLoading, setIsLoading] = useState(true);
+    const { setMessage } = useMessage();
 
     const getPermissionValues = async () => {
             return await fetch("/api/v1/permissions/defaults", {
@@ -71,7 +73,10 @@ function PermissionsEdit({permissionId, removeCreating} ) {
             body: form
         }).then(res => {
             if(res.ok){
+                setMessage("Your permission group has been created!", "success")
                 removeCreating()
+            } else {
+                setMessage()
             }
         })
     }
