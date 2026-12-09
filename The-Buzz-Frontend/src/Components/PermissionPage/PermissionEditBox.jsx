@@ -4,6 +4,7 @@ function PermissionEditBox({ keyName, value, allKeys, allVals}) {
     const [isLoading, setIsLoading] = useState(true);
     const [options, setOptions] = useState([]);
 
+    console.log(value)
     const optionsList = () => {
         const indexOfKey = allKeys.indexOf(keyName);
 
