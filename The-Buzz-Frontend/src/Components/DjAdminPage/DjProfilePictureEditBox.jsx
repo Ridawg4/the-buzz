@@ -15,6 +15,7 @@ function DjProfilePictureEditBox({djId = null, id, sendChangesToParent = null })
 
         const formData = new FormData();
         formData.append("file", file);
+        formData.encType = "multipart/form-data";
 
             if(sendChangesToParent == null) {
                 fetch("/api/v1/dj/modify-profile-picture?time=" + Date.now() + "&djId=" + djId, {

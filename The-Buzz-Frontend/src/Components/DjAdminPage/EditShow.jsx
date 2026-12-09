@@ -30,6 +30,7 @@ function EditShow({show, setModifiedEditedShow, confirmDeleteShow, confirmDelete
 
         const formData = new FormData();
         formData.append("file", file);
+        formData.encType = "multipart/form-data";
 
         setAudioIsUploading(true)
         let result = await uploadEpisodeAudio(formData, show)

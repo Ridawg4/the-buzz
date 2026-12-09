@@ -19,6 +19,7 @@ function AccountDetailsProfilePictureInput({userId = null, id, imagePath = "/api
 
         const formData = new FormData();
         formData.append("file", file);
+        formData.encType = "multipart/form-data";
 
         if (userId != null) {
             if(sendChangesToParent == null) {

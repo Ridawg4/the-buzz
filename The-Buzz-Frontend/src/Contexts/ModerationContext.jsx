@@ -371,6 +371,8 @@ export function ModerationContextProvider({ children }) {
     }
 
     const editDjProfilePicture = async (djForm) => {
+        djForm.encType = "multipart/form-data";
+
         return fetch("/api/v1/dj/modify-profile-picture?time=" + Date.now(), {
             method: "POST",
             credentials: "include",
