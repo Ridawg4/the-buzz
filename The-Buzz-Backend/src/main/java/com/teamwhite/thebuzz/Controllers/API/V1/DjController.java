@@ -125,7 +125,7 @@ public class DjController {
      * Converts a DJ entity into a public response.
      * Excludes the linked user ID.
      */
-    private DJProfileResponse toPublicProfile(DJ dj) {
+    public DJProfileResponse toPublicProfile(DJ dj) {
 
         return new DJProfileResponse(
                 dj.getDjId(),

@@ -1,12 +1,10 @@
 import Navbar from "../Components/Navigation/Navbar.jsx";
-import React, {useContext} from "react";
 import {useUserAuth} from "../Contexts/UserContext.jsx";
 import {useNavigate} from "react-router-dom";
 import "./css/Account.css"
 import AccountDetailsInputBox from "../Components/AccountPage/AccountDetailsInputBox.jsx";
 import AccountDetailsProfilePictureInput from "../Components/AccountPage/AccountDetailsProfilePictureInput.jsx";
 import AccountPasswordInputBox from "../Components/AccountPage/AccountPasswordInputBox.jsx";
-import LogoutButton from "../Components/LogoutButton.jsx";
 
 function Account() {
     const { userId, deleteAccount, loadUserDetails } = useUserAuth();

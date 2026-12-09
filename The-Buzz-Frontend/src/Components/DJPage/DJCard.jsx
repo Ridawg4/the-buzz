@@ -1,14 +1,14 @@
 // Reusable component for displaying individual DJs
-
-import {useContent} from "../../Contexts/ContentContext.jsx";
 import ReportButton from "../ReportButton.jsx";
 
-function DJCard({ dj, live = false, showReportButton = true }) {
+function DJCard({ dj, live = false, showReportButton = true, djPopupCallback }) {
 
-    console.log(dj);
+    const openDjDetails = () => {
+        djPopupCallback(dj)
+    }
 
     return (
-        <article className="dj-card">
+        <article className="dj-card" onClick={openDjDetails}>
 
             <div className="dj-photo">
                 {dj.image ? (
@@ -30,13 +30,6 @@ function DJCard({ dj, live = false, showReportButton = true }) {
 
                 <p className="dj-genre">{dj.genre}</p>
 
-                {(dj.showName.length > 0) ? (<p className="shows-label">Shows:</p>) : null}
-
-                <ul className="dj-shows">
-                    {dj.showName?.map((showTitle, index) => (
-                        <li key={index}>{showTitle}</li>
-                    ))}
-                </ul>
 
             </div>
             {showReportButton && <ReportButton isVisible={showReportButton} content={dj} /> }

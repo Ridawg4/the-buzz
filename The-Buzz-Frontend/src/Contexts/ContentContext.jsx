@@ -12,15 +12,11 @@ import {useUserAuth} from "./UserContext.jsx";
 const ContentContext = createContext(null);
 
 export function ContentContextProvider({ children }) {
-
     const { setMessage } = useMessage();
-
     const [contentToReport, setContentToReport] = useState(null);
-
     const [reportMenuVisible, setReportMenuVisible] = useState(false);
-
     const [playingShow, setPlayingShow] = useState(false);
-
+    const [isAudioBarExpanded, setIsAudioBarExpanded] = useState(true);
     const [urlToPlay, setUrlToPlay] = useState(
         "http://localhost:8080/api/v1/content/audio/live"
     );
@@ -109,6 +105,128 @@ export function ContentContextProvider({ children }) {
 
         });
     };
+
+    const getDjProfiles = async () => {
+        return await fetch("http://localhost:8080/api/v1/content/dj", {
+            method: "GET",
+            credentials: "include",
+        }).then((res) => {
+            if(res.status === 200) {
+                return res.json().then(data => {
+                    return {success: true, data: data}
+                })
+            }
+            if(res.status === 400) {
+                setMessage()
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to view show listings", "error")
+            }
+            if(res.status === 500) {
+                setMessage()
+            }
+        })
+    }
+
+    const getDjProfilesByDjId = async (djId) => {
+        return await fetch("http://localhost:8080/api/v1/content/dj/" + djId, {
+            method: "GET",
+            credentials: "include",
+        }).then((res) => {
+            if(res.status === 200) {
+                return res.json().then(data => {
+                    return {success: true, data: data}
+                })
+            }
+            if(res.status === 400) {
+                setMessage()
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to view DJs", "error")
+            }
+            if(res.status === 500) {
+                setMessage()
+            }
+        })
+    }
+
+    const getCommentsByPostIdAndContentType = async (postId, contentType) => {
+
+        return await fetch("http://localhost:8080/api/v1/content/comment/get-all-comments-by-post-and-type?postId=" + postId + "&contentType=" + contentType, {
+            method: "GET",
+            credentials: "include",
+        }).then((res) => {
+            if(res.status === 200) {
+                return res.json().then(data => {
+                    return {success: true, data: data}
+                })
+            }
+            if(res.status === 404) {
+                return {success: true, data: []}
+            }
+            if(res.status === 400) {
+                setMessage()
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to view comments", "error")
+            }
+            if(res.status === 500) {
+                setMessage()
+            }
+        })
+    }
+
+    const loadUserDetails = async (userId) => {
+        return await fetch("http://localhost:8080/api/v1/content/user/load-profile-info?userId=" + userId,
+            {credentials: "include"}
+        ).then((response) => {
+            if(response.status === 200) {
+                return response.json()
+                    .then((json) => {
+                        let userObject = {};
+                        userObject.username = json.username;
+                        userObject.userJoinDate = json.join_date;
+                        userObject.fullName = json.full_name;
+                        userObject.userDesc = json.user_desc;
+
+                        return userObject;
+                    })
+            } else {
+                // setMessage()
+                return null;
+            }
+        })
+    }
+
+    const postComment = async (commentText, postId, contentType) => {
+        let form = new FormData();
+        form.append("commentContent", commentText);
+        form.append("postId", postId);
+        form.append("contentType", contentType);
+
+        return await fetch("http://localhost:8080/api/v1/comment/create-comment", {
+            method: "POST",
+            credentials: "include",
+            body: form,
+        }).then((res) => {
+            if(res.status === 201) {
+                setMessage("Comment posted!", "success")
+                return {success: true}
+            }
+            if(res.status === 400) {
+                setMessage()
+                return {success: false}
+            }
+            if(res.status === 403) {
+                setMessage("You are not authorized to create comments", "error")
+                return {success: false}
+            }
+            if(res.status === 500) {
+                setMessage()
+                return {success: false}
+            }
+        })
+    }
 
     // Existing show listings functionality
     const getShowListings = async () => {
@@ -270,6 +388,24 @@ export function ContentContextProvider({ children }) {
         }
     }
 
+    const deleteComment = async (commentId) => {
+        return await fetch("http://localhost:8080/api/v1/comment/delete-comment?commentId=" + commentId, {
+            method: "POST",
+            credentials: 'include',
+        }).then(response => {
+            if (response.status === 204) {
+                setMessage("Comment deleted successfully!", "success");
+                return {success: true};
+            }
+            if(response.status === 403) {
+                setMessage("You are not authorized to delete comments", "error")
+                return {success: false};
+            }
+            setMessage()
+            return {success: false};
+        })
+    }
+
     return (
         <ContentContext.Provider value={{
             urlToPlay,
@@ -280,7 +416,15 @@ export function ContentContextProvider({ children }) {
             playingShow,
             getShowSchedule,
             getShowLikes,
-            toggleLikedShow
+            toggleLikedShow,
+            getDjProfiles,
+            getDjProfilesByDjId,
+            getCommentsByPostIdAndContentType,
+            postComment,
+            loadUserDetails,
+            isAudioBarExpanded,
+            setIsAudioBarExpanded,
+            deleteComment
         }}>
 
             <ReportContent
@@ -301,7 +445,7 @@ export function useContent() {
 
     if (context === null) {
 
-        throw new Error("UserAuth must be defined");
+        throw new Error("ContentContext must be defined");
 
     }
 

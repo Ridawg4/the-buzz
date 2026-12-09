@@ -6,7 +6,7 @@ import ReportButton from "../ReportButton.jsx";
 import {useEffect, useState} from "react";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
-function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
+function ShowCard({ show, live = false, showReportButton = true, likes = [], showPopupCallback}) {
     const {fetchShowAudio, toggleLikedShow} = useContent();
     const [liked, setLiked] = useState(false);
     const [likeCount, setLikeCount] = useState(0);
@@ -14,7 +14,7 @@ function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
 
     const convertTimeToAMPM = (time) => {
         let date = new Date();
-        date.setHours(time.split(":")[0], show.startTime.split(":")[1], 0)
+        date.setHours(time.split(":")[0], time.split(":")[1], 0)
 
         return date.toLocaleTimeString(undefined, {
             hour12: true,
@@ -23,7 +23,8 @@ function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
         });
     }
 
-    const likeOrUnlikeShow = async () => {
+    const likeOrUnlikeShow = async (event) => {
+        event.stopPropagation()
         let result = await toggleLikedShow(show.showId, !liked)
 
         if(result.success) {
@@ -40,7 +41,8 @@ function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
         }
     }
 
-    const setShowToPlay = () => {
+    const setShowToPlay = (event) => {
+        event.stopPropagation()
         fetchShowAudio(show)
     }
 
@@ -59,18 +61,22 @@ function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
         setLikeCount(count);
     }
 
+    const openShowDetails = () => {
+        showPopupCallback(show, likeCount, liked)
+    }
+
     useEffect(() => {
         getLikeCount()
     }, [])
 
     return (
-        <article className="show-card">
+        <div className="show-card" onClick={openShowDetails}>
             {showReportButton && <ReportButton isVisible={showReportButton} content={show}/>}
 
             {/* Show image */}
             <div className="show-photo">
                 {show.image ? (
-                    <img src={show.image} alt={show.name} />
+                    <img src={show.image} alt={show.title} />
                 ) : (
                     <span>WSBU</span>
                 )}
@@ -87,33 +93,28 @@ function ShowCard({ show, live = false, showReportButton = true, likes = [] }) {
 
                 <h3>{show.title}</h3>
 
-                <p className="show-host">
-                    Hosted by: {show.host}
+                <p className="show-schedule">
+                    Plays on:  {getDayOfWeek(show.showDate)}
                 </p>
 
                 <p className="show-schedule">
-                    {/*Starts at:  {convertTimeToAMPM(show.startTime)}*/}
+                    Starts at:  {convertTimeToAMPM(show.startTime)}
                 </p>
 
                 <p className="show-schedule">
-                    {/*Ends at:  {convertTimeToAMPM(show.endTime)}*/}
-                </p>
-
-                <p className="show-schedule">
-                    {/*Plays on:  {getDayOfWeek(show.showWeekDay)}*/}
+                    Ends at:  {convertTimeToAMPM(show.endTime)}
                 </p>
 
                 <p className="show-description">
                     {show.description}
                 </p>
                 {!show.isLiveAudio && <button onClick={likeOrUnlikeShow}>{liked ? likeCount + " Unlike show" : likeCount + " Like show"}</button>}
+                {(show.hasEpisodeAudio) && <button onClick={setShowToPlay}>Play Most Recent Episode</button>}
+                {(show.isLiveAudio) && <button onClick={setShowToPlay}>Play Live Stream</button>}
 
             </div>
 
-            {(show.hasEpisodeAudio) && <button onClick={setShowToPlay}>Play Most Recent Episode</button>}
-            {(show.isLiveAudio) && <button onClick={setShowToPlay}>Play Live Stream</button>}
-
-        </article>
+        </div>
     );
 }
 

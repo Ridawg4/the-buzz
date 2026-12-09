@@ -1,6 +1,7 @@
 package com.teamwhite.thebuzz.Controllers.API.V1;
 
 import com.teamwhite.thebuzz.Resources.PermissionNames;
+import com.teamwhite.thebuzz.Resources.PermissionValues;
 import com.teamwhite.thebuzz.Services.CommentService;
 import com.teamwhite.thebuzz.model.BuzzUser;
 
@@ -26,9 +27,10 @@ public class CommentController {
     @PostMapping("/create-comment")
     @PreAuthorize("hasAuthority('" + PermissionNames.CAN_POST_COMMENTS + "')")
     public ResponseEntity<Void> createComment(
-            @RequestParam("post_id") int postId,
-            @RequestParam(value = "reply_id", required = false) Integer replyId,
-            @RequestParam("comment_content") String commentContent,
+            @RequestParam() String postId,
+            @RequestParam() String contentType,
+            @RequestParam(required = false) Integer replyId,
+            @RequestParam() String commentContent,
             Authentication userAuth) {
 
         if (userAuth == null
@@ -47,16 +49,17 @@ public class CommentController {
             user.getUserId().toString(),
             postId,
             replyId,
-            commentContent
+            commentContent,
+                contentType
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @DeleteMapping("/delete-comment")
-    @PreAuthorize("hasAuthority('" + PermissionNames.CAN_DELETE_COMMENTS + "')")
-    public ResponseEntity<Void> deleteComment(
-            @RequestParam("comment_id") int commentId,
+    @PostMapping("/delete-comment")
+    @PreAuthorize("hasAnyAuthority('CAN_DELETE_COMMENTS', 'CAN_DELETE_ANY_COMMENT')")
+    public ResponseEntity<String> deleteComment(
+            @RequestParam() int commentId,
             Authentication userAuth) {
 
         if (userAuth == null
@@ -68,13 +71,35 @@ public class CommentController {
             return ResponseEntity.badRequest().build();
         }
 
+        if(!PermissionValues.IF_OWNER.equals(user.getPermissions().getPermission("CAN_DELETE_COMMENTS"))) {
+            if(PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_COMMENT"))) {
+                boolean deleted = commentService.deleteComment(
+                        commentId
+                );
+
+                if (!deleted) {
+                    return ResponseEntity.internalServerError().build();
+                }
+
+                return ResponseEntity.noContent().build();
+            }
+
+            return ResponseEntity.status(403).body("You are not authorized to delete comments");
+        }
+        try {
+            if (!commentService.getCommentByCommentId(commentId).get("user_id").equals(user.getUserId())) {
+                return ResponseEntity.status(400).body("You are not authorized to delete others comments");
+            }
+        } catch (NullPointerException nullObj) {
+            return ResponseEntity.status(404).body("Comment not found");
+        }
+
         boolean deleted = commentService.deleteComment(
-            commentId,
-            user.getUserId().toString()
+            commentId
         );
 
         if (!deleted) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.internalServerError().build();
         }
 
         return ResponseEntity.noContent().build();
@@ -84,5 +109,13 @@ public class CommentController {
     @GetMapping("/get-all-comments")
     public List<Map<String, Object>> getAllComments() {
         return commentService.getAllComments();
+    }
+
+    // Get comment by id
+    @GetMapping("/{commentId}")
+    public Map<String, Object> getCommentById(
+            @PathVariable String commentId
+    ) {
+        return commentService.getCommentByCommentId(Integer.parseInt(commentId));
     }
 }

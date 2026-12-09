@@ -11,8 +11,7 @@ import Hls from "hls.js";
 function AudioPlayer() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [playButtonIcon, setPlayButtonIcon] = useState(playIcon);
-    const { urlToPlay, playingShow } = useContent()
-    const [isExpanded, setIsExpanded] = useState(true);
+    const { urlToPlay, playingShow, isAudioBarExpanded, setIsAudioBarExpanded } = useContent()
     const audioBarRef = useRef(null);
     const scrubbableProgressInput = useRef(null);
     const [audioLength, setAudioLength] = useState(-1);
@@ -70,7 +69,7 @@ function AudioPlayer() {
     }
 
     const isStreamLive = () => {
-        if(isExpanded) {
+        if(isAudioBarExpanded) {
             if(urlToPlay === "http://localhost:8080/api/v1/content/audio/live") {
                 return (<><h3>Live Audio</h3>
                     <p>The current stream live</p></>)
@@ -123,7 +122,7 @@ function AudioPlayer() {
     }
 
     const getEpisodeDetails = () => {
-        if(isExpanded) {
+        if(isAudioBarExpanded) {
             if(isLoading) {
                 return (<div className="episode-details"><LoadingCircle /></div>)
             }
@@ -149,7 +148,7 @@ function AudioPlayer() {
     const showHideAudioControls = () => {
         let audioControlBar = document.getElementById("audio-player-div");
 
-        setIsExpanded(!isExpanded)
+        setIsAudioBarExpanded(!isAudioBarExpanded)
     }
 
     const audioPlayerComponent = () => {
@@ -157,7 +156,7 @@ function AudioPlayer() {
     }
 
 
-    if (isExpanded) {
+    if (isAudioBarExpanded) {
         return (
             <div id="audio-player-div-expanded">
                 {audioPlayerComponent()}

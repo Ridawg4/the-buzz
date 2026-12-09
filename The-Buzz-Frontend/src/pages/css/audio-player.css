@@ -7,9 +7,10 @@
     align-items: center;
     margin: 5px;
     left: 2.5%;
-    bottom: 5vh;
+    bottom: 2.5vh;
     background-color: #f4b942;
     border-radius: 15px;
+    z-index: 1;
 }
 
 .audio-player-play-button {
@@ -67,6 +68,7 @@
     align-items: center;
     bottom: 0;
     background-color: #f4b942;
+    z-index: 1;
 }
 
 .audio-player-play-button-shrunk {

@@ -79,7 +79,9 @@ public class ActiveReport {
         this.contentType = jsonActiveReport.getString("contentType");
         this.reportId = jsonActiveReport.getInt("reportId");
         this.contentIntId = jsonActiveReport.getInt("contentId");
-        this.contentUuidId = UUID.fromString(jsonActiveReport.getString("contentUUID"));
+        if(!jsonActiveReport.getString("contentUUID").equals("null")) {
+            this.contentUuidId = UUID.fromString(jsonActiveReport.getString("contentUUID"));
+        }
         this.reporter = UUID.fromString(jsonActiveReport.getString("userWhoReported"));
         this.reasonForReporting = jsonActiveReport.getString("reason");
         this.dateReported = Timestamp.valueOf(jsonActiveReport.getString("dateReported"));
@@ -90,6 +92,9 @@ public class ActiveReport {
     }
 
     public String getContentUuidId() {
+        if(contentUuidId == null) {
+            return null;
+        }
         return contentUuidId.toString();
     }
 
@@ -119,7 +124,11 @@ public class ActiveReport {
         builder.add("reason", reasonForReporting);
         builder.add("dateReported", dateReported.toString());
 
-        builder.add("contentUUID", contentUuidId.toString());
+        if(contentUuidId == null) {
+            builder.add("contentUUID", "null");
+        } else {
+            builder.add("contentUUID", contentUuidId.toString());
+        }
         builder.add("contentId", contentIntId);
 
         return builder.build();

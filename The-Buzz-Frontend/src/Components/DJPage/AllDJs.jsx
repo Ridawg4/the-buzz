@@ -1,7 +1,7 @@
 import DJCard from "./DJCard.jsx";
 
 // Displays all registered DJs
-function AllDJs({ djs = [] }) {
+function AllDJs({ djs = [], djPopupCallback}) {
     return (
         <section className="djs-section">
 
@@ -12,6 +12,7 @@ function AllDJs({ djs = [] }) {
                     <DJCard
                         key={dj.djId}
                         dj={dj}
+                        djPopupCallback={djPopupCallback}
                     />
                 ))}
             </div>

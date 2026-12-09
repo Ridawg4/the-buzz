@@ -74,12 +74,11 @@
 }
 
 .report-button {
-  position: relative;
   display: flex;
   top: 0;
   left: 0;
   width: 8%;
-  height: 10%;
+  height: 8%;
   padding: 0;
   margin: 0;
 }

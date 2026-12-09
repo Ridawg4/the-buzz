@@ -34,12 +34,15 @@ public class ContentController {
     private final ShowService showService;
     private final DjService djService;
     private final ShowLikeService showLikeService;
+    private final CommentService commentService;
+    private final CommentLikeService commentLikeService;
 
     public ContentController(
             ReportService reportService,
             UserService userService,
             AccountModerationService accountModerationService,
-            ShowService showService, DjService djService, ShowLikeService showLikeService) {
+            ShowService showService, DjService djService, ShowLikeService showLikeService,
+            CommentService commentService, CommentLikeService commentLikeService) {
 
         this.reportService = reportService;
         this.userService = userService;
@@ -47,6 +50,8 @@ public class ContentController {
         this.showService = showService;
         this.djService = djService;
         this.showLikeService = showLikeService;
+        this.commentService = commentService;
+        this.commentLikeService = commentLikeService;
     }
 
     @PostMapping("/report/report-content")
@@ -65,14 +70,14 @@ public class ContentController {
             if(contentUUID != null) {
                 receivedReport = new ActiveReport(contentType, contentUUID, reporter, reason);
             } else {
-                receivedReport = new ActiveReport(contentType, contentId, reporter, reason);
+                receivedReport = new ActiveReport(contentType, Integer.parseInt(contentId), reporter, reason);
             }
 
         } else {
             if(contentUUID != null) {
                 receivedReport = new ActiveReport(contentType, contentUUID, reason);
             } else {
-                receivedReport = new ActiveReport(contentType, contentId, reason);
+                receivedReport = new ActiveReport(contentType, Integer.parseInt(contentId), reason);
             }
         }
 
@@ -144,6 +149,20 @@ public class ContentController {
         }
 
         return resp;
+    }
+
+    // Get all comments
+    @GetMapping("/comment/get-all-comments")
+    public List<Map<String, Object>> getAllComments() {
+        return commentService.getAllComments();
+    }
+
+    @GetMapping("/comment/get-all-comments-by-post-and-type")
+    public List<Map<String, Object>> getAllCommentsByPostIdAndContentType(
+            @RequestParam String postId,
+            @RequestParam String contentType
+    ) {
+        return commentService.getCommentsByPostIdAndContentType(UUID.fromString(postId), contentType);
     }
 
     @GetMapping("user/load-profile-info")
@@ -219,6 +238,38 @@ public class ContentController {
                         .toList();
 
         return ResponseEntity.ok(djs);
+    }
+
+    /**
+     * Retrieves a specific DJ profile by ID.
+     */
+
+    /**
+     * Converts a DJ entity into a public response.
+     * Excludes the linked user ID.
+     */
+    public DjController.DJProfileResponse toPublicProfile(DJ dj) {
+
+        return new DjController.DJProfileResponse(
+                dj.getDjId(),
+                dj.getDjName(),
+                dj.getGenre(),
+                dj.getDjPfpLocation(),
+                null
+        );
+    }
+
+    @GetMapping("/dj/{djId}")
+    public ResponseEntity<DjController.DJProfileResponse> getDJProfile(
+            @PathVariable UUID djId) {
+
+        Optional<DJ> dj = djService.getDJProfileById(djId);
+
+        return dj
+                .map(this::toPublicProfile)
+                .map(ResponseEntity::ok)
+                .orElseGet(() ->
+                        ResponseEntity.notFound().build());
     }
 
     @GetMapping("/dj/load-profile-picture")

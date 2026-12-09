@@ -142,13 +142,14 @@ export function ModerationContextProvider({ children }) {
             })
     }
 
-    const submitReport = async (formData, editedShow, showData, djFormText, djFormPhoto, textFormData, imageFormData, actionOption, contentType) => {
+    const submitReport = async (formData, editedShow, showData, djFormText, djFormPhoto, textFormData, imageFormData, actionOption, contentType, commentId) => {
         return await fetch("http://localhost:8080/api/v1/reports/submit-report", {
             method: "POST",
             credentials: "include",
             body: formData
         }).then(res => {
             if (res.status === 202) {
+                console.log("submitted report")
                 if(contentType === "user-account") {
                     if (actionOption === "edit") {
                         if (textFormData !== null) {
@@ -161,7 +162,8 @@ export function ModerationContextProvider({ children }) {
                 }
                 if(contentType === "comment") {
                     if (actionOption === "delete") {
-
+                        console.log("going to delete comment id: " + commentId);
+                        deleteComment(commentId);
                     }
                 }
                 if(contentType === "dj-profile") {
@@ -527,6 +529,39 @@ export function ModerationContextProvider({ children }) {
         setShowData(modifiedOwnedShows);
     }
 
+    const loadCommentById = async (commentId) => {
+        return await fetch("http://localhost:8080/api/v1/comment/" + commentId,
+            {credentials: "include"}
+        ).then((response) => {
+            if (response.status === 200) {
+                return response.json()
+                    .then((json) => {
+                        return json;
+                    })
+            } else {
+                setMessage()
+                return undefined;
+            }
+        })
+    }
+
+    const deleteComment = async (commentId) => {
+        return await fetch("http://localhost:8080/api/v1/comment/delete-comment?commentId=" + commentId, {
+            method: "POST",
+            credentials: 'include',
+        }).then(response => {
+            if (response.status === 204) {
+                return {success: true};
+            }
+            if(response.status === 403) {
+                setMessage("You are not authorized to delete comments", "error")
+                return {success: false};
+            }
+            setMessage()
+            return {success: false};
+        })
+    }
+
     const loadUserDetailsOfReport = async (userId) => {
         return await fetch("http://localhost:8080/api/v1/content/user/load-profile-info?userId=" + userId,
             {credentials: "include"}
@@ -656,7 +691,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility, getAllDjs, djData, isLoadingDjData, editDjProfilePicture, editDjProfile, deleteDjProfile, submitCreateDjProfileRequest }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility, getAllDjs, djData, isLoadingDjData, editDjProfilePicture, editDjProfile, deleteDjProfile, submitCreateDjProfileRequest, loadCommentById }} >
         {children}
     </ModerationContext.Provider>);
 }

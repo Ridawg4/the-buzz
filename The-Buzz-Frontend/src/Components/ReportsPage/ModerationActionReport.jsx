@@ -150,11 +150,16 @@ function ModerationActionReport({ contentObject, reportId, contentType, reportOb
             let banInput = document.getElementById(reportId + "-BanLengthInput");
             formData.append("unbanDate", banInput.value);
         }
+        let commentId = -1
+
+        if(contentObject.comment_id !== null && contentObject.comment_id !== undefined) {
+            commentId = contentObject.comment_id
+        }
 
         if(!savedReport) {
             setSavedReport(true);
 
-            let result = await submitReport(formData, modifiedEditedShow, contentObject, modifiedDjProfileForm, modifiedDjProfilePicForm, textFormData, imageFormData, actionOptionValue, contentType)
+            let result = await submitReport(formData, modifiedEditedShow, contentObject, modifiedDjProfileForm, modifiedDjProfilePicForm, textFormData, imageFormData, actionOptionValue, contentType, commentId)
 
             if(result.success) {
                 cancelReport()

@@ -1,0 +1,106 @@
+.show-details-popup {
+    display: flex;
+    position: fixed;
+    flex-direction: column;
+    top: 2.5%;
+    left: 2.5%;
+    width: 95%;
+    max-height: 88vh;
+    height: 88vh;
+    background: #d6d6d6;
+    overflow: hidden;
+    border-radius: 5px;
+    z-index: 1;
+}
+
+.show-details-popup.shrunk {
+    max-height: 78vh;
+    height: 78vh;
+}
+
+.action-bar {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: fit-content;
+    background-color: #f4b942;
+}
+
+.show-details-content-container {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 15px;
+    width: 100%;
+    height: 88%;
+    margin: 15px 15px 15px 0;
+}
+
+.show-details-container {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+.show-details-header {
+    display: flex;
+    flex-direction: row;
+    padding: 10px;
+    gap: 15px;
+    width: 100%
+}
+
+.show-details-text-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.show-details-text-header h3 {
+    text-indent: 2%;
+}
+
+.show-photo.popup {
+    display: flex;
+    margin: 0 0 0 10px;
+    flex-direction: row;
+    width: 25%;
+    height: fit-content;
+}
+
+.show-comment-container {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    margin: 15px;
+    height: 90%;
+    max-height: 90%;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    overflow: scroll;
+}
+
+.show-details-actions {
+    display: flex;
+    flex-direction: row;
+    /*padding: 5px;*/
+    margin: 5px;
+    width: 75%;
+    height: fit-content;
+    justify-content: space-between;
+    background-color: #f4b942;
+    border-radius: 5px;
+}
+
+.show-details-time-details {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 90%;
+    gap: 25px;
+}

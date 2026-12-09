@@ -147,9 +147,9 @@ function App() {
 
                             {/* Reports page */}
                             <Route path="/admin/reports" element={
-                                <ModerationContextProvider>
-                                    <ReportsList />
-                                </ModerationContextProvider>
+                                    <ModerationContextProvider>
+                                        <ReportsList />
+                                    </ModerationContextProvider>
                             } />
 
                             {/* Admin Shows page */}

@@ -2,7 +2,7 @@ import ShowCard from "./ShowCard.jsx";
 
 const liveShow = {showId: "live-audio",
     description: "The live 88.3 FM The Buzz Feed", title: "Live Audio",
-    hasEpisodeAudio: false, isLiveAudio: true}
+    hasEpisodeAudio: false, isLiveAudio: true, startTime: "00:00:00", endTime: "00:00:00"}
 
 // Displays shows that are currently live
 function LiveShows({ shows = [] }) {

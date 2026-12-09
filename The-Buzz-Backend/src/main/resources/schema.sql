@@ -98,8 +98,9 @@ CREATE TABLE IF NOT EXISTS account_moderation (
 #self referencing itself allowing one comment to reply to another comment
 CREATE TABLE IF NOT EXISTS  comments (
     comment_id INTEGER PRIMARY KEY,
+    content_type VARCHAR(50) NOT NULL,
     user_id BINARY(16) NOT NULL,
-    post_id INTEGER NOT NULL,
+    post_id BINARY(16) NOT NULL,
     reply_id INTEGER,
     comment_content VARCHAR(1000) NOT NULL,
     last_updated TIMESTAMP,

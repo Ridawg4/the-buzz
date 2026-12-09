@@ -4,6 +4,7 @@ import DJCard from "./DJPage/DJCard.jsx";
 import {useRef, useState} from "react";
 import {useUserAuth} from "../Contexts/UserContext.jsx";
 import {useContent} from "../Contexts/ContentContext.jsx";
+import Comment from "./Comments/Comment.jsx";
 
 const reportOptions = [
     "Content has profanity",
@@ -51,6 +52,12 @@ function ReportContent({contentToReport, isVisible, closeReportPopup}) {
             contentIdRef.current = contentToReport.djId
             return <DJCard dj={contentToReport} live={false} showReportButton={false}/>
         }
+        if(contentToReport.comment_id !== null && contentToReport.comment_id !== undefined) {
+            contentTypeRef.current = "comment"
+            contentIdTypeRef.current = "id"
+            contentIdRef.current = contentToReport.comment_id
+            return <Comment comment={contentToReport} showReportButton={false}/>
+        }
     }
 
     const submitReport = () => {
@@ -62,7 +69,7 @@ function ReportContent({contentToReport, isVisible, closeReportPopup}) {
         if(contentIdTypeRef.current === "uuid") {
             form.append("contentUUID", contentIdRef.current);
         } else {
-            form.append("contentId", contentTypeRef.current);
+            form.append("contentId", contentIdRef.current);
         }
 
         if(userId !== null) {

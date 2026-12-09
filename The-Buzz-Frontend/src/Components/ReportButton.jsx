@@ -4,7 +4,8 @@ import reportIcon from "../assets/reportIcon.svg";
 function ReportButton({content, isVisible}) {
     const {initReportContentPopup} = useContent()
 
-    const report = () => {
+    const report = (event) => {
+        event.stopPropagation()
         initReportContentPopup(content)
     }
 

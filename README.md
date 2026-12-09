@@ -7,18 +7,18 @@ ALL FUNCTIONALITIES:
 ANYONE CAN:
 - Play live stream - DONE
 - Play prerecorded streams - DONE
-- report content - DONE EXCEPT COMMENTS, waiting on frontend components
+- report content - DONE 
 - View DJ profiles - DONE
 - View showtimes - DONE
 - View shows - DONE
-- View comments
+- View comments - DONE
 ALL USERS CAN:
 - Add favorites - BACKEND BUILT
 - remove favorites - BACKEND BUILT
 - like shows - DONE
 - like comments
-- post comments
-- delete comments
+- post comments - DONE
+- delete comments - DONE
 - modify account info - DONE
 - delete account - DONE
 DJs CAN:
@@ -59,7 +59,7 @@ MODERATORS CAN:
 - upload stream audio - BACKEND BUILT
 - set stream audio to record or not - CUT DUE TO TIME
 - view reports - DONE
-- handle reports - DONE EXCEPT COMMENTS
+- handle reports - DONE
 SYSTEM CAN:
 - remove sessions - DONE
 - add sessions - DONE

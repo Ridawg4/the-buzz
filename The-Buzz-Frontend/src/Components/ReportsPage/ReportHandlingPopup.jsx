@@ -1,8 +1,9 @@
-import AccountInfoPopup from "../AccountPage/AccountInfoPopup.jsx";
-import {useState} from "react";
+import ModerationAccountInfoPopup from "../AccountPage/ModerationAccountInfoPopup.jsx";
+import {useEffect, useState} from "react";
 import ModerationActionReport from "./ModerationActionReport.jsx";
 import DjPopup from "../DJPage/DjPopup.jsx";
 import ShowsPopup from "../ShowsPage/ShowsPopup.jsx";
+import CommentPopup from "../Comments/CommentPopup.jsx";
 
 function ReportHandlingPopup({ reportId, contentType, contentUUID = null, contentId = null, userWhoReported, dateReported, reason, closeHandlingReport}) {
     const [creatingReport, setCreatingReport] = useState(false);
@@ -15,20 +16,21 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
         if(userWhoReported === "ec61f5f9-33dc-4905-9b84-468bc506a7a3") {
             return "Anonymous"
         } else {
-            return (<AccountInfoPopup userId ={userWhoReported} />)
+            return (<ModerationAccountInfoPopup userId ={userWhoReported} />)
         }
     }
     const showItemThatWasReported = () => {
         if(contentType === "user-account") {
             return (<><label>Reported User:</label>
-                <AccountInfoPopup userId ={contentUUID} /></>)
+                <ModerationAccountInfoPopup userId ={contentUUID} /></>)
         }
         if(contentType === "dj-profile") {
             return (<><label>Reported DJ Profile:</label>
                 <DjPopup djId ={contentUUID} /></>)
         }
         if(contentType === "comment") {
-
+            return (<><label>Reported Comment:</label>
+                <CommentPopup commentId = {contentId} /></>)
         }
         if(contentType === "show") {
             return (<><label>Reported Show:</label>
@@ -76,6 +78,22 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
         })
     }
 
+    const loadCommentById = async () => {
+        return await fetch("http://localhost:8080/api/v1/comment/" + contentId,
+            {credentials: "include"}
+        ).then((response) => {
+            if (response.status === 200) {
+                return response.json()
+                    .then((data) => {
+                        setLoadedContent(data);
+                        return {success: true};
+                    })
+            } else {
+                return {success: false};
+            }
+        })
+    }
+
     const loadDjProfileDetails = async () => {
         return await fetch ("http://localhost:8080/api/v1/dj/" + contentUUID, {
             method: "GET",
@@ -100,7 +118,7 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
             loadDjProfileDetails()
         }
         if(contentType === "comment") {
-
+            loadCommentById()
         }
         if(contentType === "show") {
             loadShowDetails()
@@ -110,12 +128,15 @@ function ReportHandlingPopup({ reportId, contentType, contentUUID = null, conten
         }
     }
 
+    useEffect(() => {
+        loadReportContent()
+    }, [])
+
     const createReport = () => {
         setCreatingReport(true);
     }
     const isCreatingReport = () => {
         if(creatingReport) {
-            loadReportContent()
             return (<>
                 <ModerationActionReport contentObject = {loadedContent} contentType = {contentType} reportId={reportId} reportObject={{reportId, contentType, contentUUID, contentId, userWhoReported, dateReported, reason}} closeHandlingReport = {cancelHandling}/>
                 <div className="reportHandlingElement" id={reportId + "-handling-popup"}>

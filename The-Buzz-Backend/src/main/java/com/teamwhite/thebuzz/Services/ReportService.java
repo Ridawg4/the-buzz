@@ -134,13 +134,22 @@ public class ReportService {
         }
         if(originalReport.getContentType().equals("comment")) {
             if (report.getAction().equals("edit")) {
-                // Waiting on the implementation of getters for CommentService
-//                BuzzUser contentOwner = userService.getUserRecordByUserId();
+                try {
+                    BuzzUser contentOwner = userService.getUserRecordByUserId((String) commentService.getCommentByCommentId(originalReport.getContentIntId()).get("user_id"));
 
-//                accountModerationService.createAccountModerationWithDefaultSeverity(contentOwner.getUserId(), report.getExplanation(), report.getHandlerId());
+                    accountModerationService.createAccountModerationWithDefaultSeverity(contentOwner.getUserId(), report.getExplanation(), report.getHandlerId());
+                } catch (NoUserFoundException e) {
+                    throw new RuntimeException(e);
+                }
             }
             if (report.getAction().equals("delete")) {
+                try {
+                    BuzzUser contentOwner = userService.getUserRecordByUserId((String) commentService.getCommentByCommentId(originalReport.getContentIntId()).get("user_id"));
 
+                    accountModerationService.createAccountModerationWithDefaultSeverity(contentOwner.getUserId(), report.getExplanation(), report.getHandlerId());
+                } catch (NoUserFoundException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
         if(originalReport.getContentType().equals("dj-profile")) {

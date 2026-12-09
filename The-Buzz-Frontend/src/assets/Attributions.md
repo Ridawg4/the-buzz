@@ -20,3 +20,5 @@ djProfileIcon -> Communication, Account, Profile: Buninux - https://www.svgrepo.
 djTurntableIcon -> Dj Turntable Vinyl Disc: wishforge.games - https://www.svgrepo.com/svg/383654/dj-turntable-vinyl-disc | CC BY
 
 reportIcon -> Report SVG Vector: SVG - https://www.svgrepo.com/svg/538849/report | SVG Repo License
+
+deleteIcon -> Delete 2 SVG Vector : Ananthanath A X Kalaiism - https://www.svgrepo.com/svg/502608/delete-2 | Public Domain

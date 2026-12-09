@@ -1,7 +1,7 @@
 import ShowCard from "./ShowCard.jsx";
 
 // Displays all available radio shows
-function AllShows({ shows = [], likes = [] }) {
+function AllShows({ shows = [], likes = [], showPopupCallback }) {
     return (
         <section className="shows-section">
 
@@ -14,6 +14,7 @@ function AllShows({ shows = [], likes = [] }) {
                             key={show.showId}
                             show={show}
                             likes={likes}
+                            showPopupCallback={showPopupCallback}
                         />
                     ))
                 ) : (
