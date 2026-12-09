@@ -3,6 +3,7 @@ import {BrowserRouter, Routes, Route} from "react-router-dom";
 import Home from "./pages/Home";
 import DJs from "./pages/DJs";
 import Shows from "./pages/Shows.jsx";
+import Favorites from "./pages/Favorites.jsx";
 import Schedule from "./pages/Schedule.jsx";
 
 import "./App.css";
@@ -102,7 +103,15 @@ function App() {
                                     <AudioPlayer />
                                 </ContentContextProvider>
                             } />
-
+                            
+                            {/* Favorites page */}
+                            <Route path="/favorites" element={
+                                <ContentContextProvider>
+                                    <Favorites />
+                                    <AudioPlayer />
+                                </ContentContextProvider>
+                            } />
+                            
                             {/* Show Schedule page */}
                             <Route path="/schedule" element={
                                 <ContentContextProvider>
