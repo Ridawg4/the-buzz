@@ -104,7 +104,7 @@ function AudioPlayer() {
                 return (<><h3>Live Audio</h3></>)
             } else {
                 return (<>
-                <h3>Temp to fill with show name</h3>
+                <h3>{playingShow.title}</h3>
                 <div className="audio-progress-container-shrunk">
 
                     <input id="audio-player-audio-progress" ref={scrubbableProgressInput}
