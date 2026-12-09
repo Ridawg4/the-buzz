@@ -85,7 +85,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                         <input type="text" placeholder="Permission Description" id="permission-description-input" />
                     </label>
                     {retrievedPermissions.permissionDefaultKeys.map((key, index) => (
-                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDefaultVals[index]} allKeys = {retrievedPermissions.permissionDefaultKeys} allVals = {retrievedPermissions.permissionDefaultVals} setValue={setEditedPermissions} />
+                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDataVals[index]} allKeys = {retrievedPermissions.permissionDefaultKeys} allVals = {retrievedPermissions.permissionDefaultVals} setValue={setEditedPermissions} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitPermissions}>Create Permissions</button>
