@@ -99,6 +99,7 @@ const checkUserAuth = async () => {
                 setMessage("An unknown error has occurred", "error")
                 return response.json()
                     .then((data) => {
+                        console.log(data)
                         if(data.error_code === "UNACK-ACC-ACTIONS") {
                             logout(new MouseEvent('click'))
                             return {success: false,
