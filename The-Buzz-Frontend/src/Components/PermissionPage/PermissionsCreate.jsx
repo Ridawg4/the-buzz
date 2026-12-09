@@ -5,6 +5,7 @@ import LoadingCircle from "../LoadingCircle.jsx";
 
 function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
+    const [ editedPermissions, setEditedPermissions ] = useState([]);
     const {editPermissionId} = useModeration();
     const [isLoading, setIsLoading] = useState(true);
 
@@ -26,6 +27,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                         console.log(object.permissionDataVals);
 
                         setRetrievedPermissions(object);
+                        setEditedPermissions(object.permissionDataVals)
                         setIsLoading(false)
                         return object;
                     })
@@ -39,8 +41,8 @@ function PermissionsEdit({permissionId, removeCreating} ) {
         const permissions = {};
         const permissionObject = {};
 
-        for(let i = 0; i < permissionKeys.length; i++) {
-            permissions[permissionKeys[i]] = retrievedPermissions[i]
+        for(let i = 0; i < retrievedPermissions.permissionDefaultKeys.length; i++) {
+            permissions[retrievedPermissions.permissionDefaultKeys[i]] = editedPermissions[i]
         }
         // console.log(permissions);
         permissionObject.permission_id = permissionId
@@ -83,7 +85,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                         <input type="text" placeholder="Permission Description" id="permission-description-input" />
                     </label>
                     {retrievedPermissions.permissionDefaultKeys.map((key, index) => (
-                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDefaultVals[index]} allKeys = {retrievedPermissions.permissionDefaultKeys} allVals = {retrievedPermissions.permissionDefaultVals} setValue={setRetrievedPermissions} />
+                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDefaultVals[index]} allKeys = {retrievedPermissions.permissionDefaultKeys} allVals = {retrievedPermissions.permissionDefaultVals} setValue={setEditedPermissions} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitPermissions}>Create Permissions</button>
