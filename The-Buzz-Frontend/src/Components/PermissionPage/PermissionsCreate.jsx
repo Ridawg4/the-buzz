@@ -5,7 +5,7 @@ import LoadingCircle from "../LoadingCircle.jsx";
 
 function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
-    const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, editPermissionId} = useModeration();
+    const {editPermissionId} = useModeration();
     const [isLoading, setIsLoading] = useState(true);
 
     const getPermissionValues = async () => {
@@ -82,8 +82,8 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                     <label>Permission Description
                         <input type="text" placeholder="Permission Description" id="permission-description-input" />
                     </label>
-                    {permissionKeys.map((key, index) => (
-                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions[index]} allKeys = {allPermissionKeys} allVals = {allPermissionVals} setValue={setRetrievedPermissions} />
+                    {retrievedPermissions.permissionDefaultKeys.map((key, index) => (
+                        <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDefaultVals[index]} allKeys = {retrievedPermissions.permissionDefaultKeys} allVals = {retrievedPermissions.permissionDefaultVals} setValue={setRetrievedPermissions} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitPermissions}>Create Permissions</button>
