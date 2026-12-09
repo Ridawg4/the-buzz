@@ -1,0 +1,23 @@
+.comments-list {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    gap: 15px;
+    margin: 25px;
+    width: 100%;
+}
+
+.delete-comment-button {
+    position: relative;
+    width: 8%;
+    height: 8%;
+    top: 0;
+    right: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.delete-comment-img {
+    position: relative;
+    width: 25%;
+}

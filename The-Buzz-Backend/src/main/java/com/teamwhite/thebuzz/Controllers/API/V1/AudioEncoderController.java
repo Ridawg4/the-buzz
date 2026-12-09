@@ -46,7 +46,6 @@ public class AudioEncoderController {
             (@RequestParam("file") MultipartFile file) throws IOException {
         // Adds the newly created file into the queue to create the playlist with
         String createdFileName;
-        // @TODO DATA VALIDATION
 
         if(file.getBytes().length == 0) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -55,7 +54,7 @@ public class AudioEncoderController {
         String fileType = file.getContentType();
         fileType = fileType.substring(fileType.indexOf("/") + 1);
 
-        if(!fileType.equals("mp3")) {
+        if(!fileType.equals("mpeg")) {
             return new ResponseEntity<>("File provided is not a valid file type: Accepted types .mp3",
                     HttpStatus.BAD_REQUEST);
         }

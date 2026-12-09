@@ -3,7 +3,6 @@ import AccountInfoPopup from "../AccountPage/AccountInfoPopup.jsx";
 import ReportButton from "../ReportButton.jsx";
 import {useUserAuth} from "../../Contexts/UserContext.jsx";
 import deleteIcon from "../../assets/deleteIcon.svg"
-import {useContent} from "../../Contexts/ContentContext.jsx";
 
 function Comment({comment, showReportButton = true, deleteComment}) {
     const {userId} = useUserAuth()

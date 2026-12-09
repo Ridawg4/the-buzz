@@ -1,0 +1,27 @@
+.show-form-audio-upload {
+    display: flex;
+    width: 150px;
+    height: 150px;
+    border-radius: 15px;
+    transition: 150ms ease;
+}
+
+.show-form-audio-upload:hover {
+    display: flex;
+    position: relative;
+    width: 150px;
+    height: 150px;
+    background: #f4b942;
+    transition: 150ms ease;
+}
+
+#upload-audio-div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    width: 150px;
+    height: 150px;
+    top: 0;
+    left: -100%;
+}

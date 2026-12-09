@@ -31,6 +31,8 @@ import {MessageContextProvider} from "./Contexts/MessageContext.jsx";
 
 import ModerationShowList from "./pages/Moderation/ModerationShowList.jsx";
 import ModerationDjList from "./pages/Moderation/ModerationDjList.jsx";
+import ModerationCommentsList from "./pages/Moderation/ModerationCommentsList.jsx";
+import ModerationUploadLiveStreamAudio from "./pages/Moderation/ModerationUploadLiveStreamAudio.jsx";
 
 function App() {
 
@@ -163,6 +165,20 @@ function App() {
                             <Route path="/admin/dj-edits" element={
                                 <ModerationContextProvider>
                                     <ModerationDjList />
+                                </ModerationContextProvider>
+                            } />
+
+                            {/* Admin comments page */}
+                            <Route path="/admin/comments" element={
+                                <ModerationContextProvider>
+                                    <ModerationCommentsList />
+                                </ModerationContextProvider>
+                            } />
+
+                            {/* Admin live stream page */}
+                            <Route path="/admin/live-stream" element={
+                                <ModerationContextProvider>
+                                    <ModerationUploadLiveStreamAudio />
                                 </ModerationContextProvider>
                             } />
 

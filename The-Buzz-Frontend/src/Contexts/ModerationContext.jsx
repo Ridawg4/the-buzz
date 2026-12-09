@@ -20,7 +20,6 @@ export function ModerationContextProvider({ children }) {
     const [isLoadingShowData, setIsLoadingShowData] = useState(true);
     const [djData, setDjData] = useState([]);
     const [isLoadingDjData, setIsLoadingDjData] = useState(true);
-
     const [isLoadingAllPermissionValues, setIsLoadingAllPermissionValues] = useState(true);
 
     const getAllShows = async (isNotRefresh) => {
@@ -451,6 +450,42 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
+    const uploadLiveStreamAudio = async (form) => {
+        return await fetch("http://localhost:8080/api/v1/audio/upload-live-segments", {
+            method: "POST",
+            credentials: 'include',
+            body: form,
+        }).then((response) => {
+            if (response.status === 202) {
+                setMessage("Audio was uploaded successfully!", "success")
+                return {success: true}
+            }
+            if(response.status === 400) {
+                return response.text().then(text => {
+                    setMessage(text, "error")
+                    return {success: false}
+                })
+            }
+            if(response.status === 403) {
+                setMessage("You are not authorized to upload episode audio.", "error")
+                return {success: false}
+            }
+            if(response.status === 500) {
+                return response.text().then(text => {
+                    setMessage(text, "error")
+                    return {success: false}
+                })
+            }
+            else {
+                setMessage()
+                return {success: false}
+            }
+        }).catch((error) => {
+            setMessage(error)
+            return {success: false}
+        })
+    }
+
     const createShow = async (show) => {
         if(show === null || show === undefined) {
             console.log("show was null or undefined");
@@ -545,7 +580,24 @@ export function ModerationContextProvider({ children }) {
         })
     }
 
+    const getAllComments = async () => {
+        return await fetch("http://localhost:8080/api/v1/comment/get-all-comments",
+            {credentials: "include"}
+        ).then((response) => {
+            if (response.status === 200) {
+                return response.json()
+                    .then((json) => {
+                        return {success: true, data: json};
+                    })
+            } else {
+                setMessage()
+                return {success: false};
+            }
+        })
+    }
+
     const deleteComment = async (commentId) => {
+        console.log(commentId);
         return await fetch("http://localhost:8080/api/v1/comment/delete-comment?commentId=" + commentId, {
             method: "POST",
             credentials: 'include',
@@ -691,7 +743,7 @@ export function ModerationContextProvider({ children }) {
         editPermissionId.current = permissionId;
     }
 
-    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility, getAllDjs, djData, isLoadingDjData, editDjProfilePicture, editDjProfile, deleteDjProfile, submitCreateDjProfileRequest, loadCommentById }} >
+    return (<ModerationContext.Provider value={{ permissionData, isLoadingPermissionData, permissionLoadError, userData, isLoadingUserData, userLoadError, reportData, reportLoadError, isLoadingReportData, submitReport, loadUserDetailsOfReport, isLoadingAllPermissionValues, setEditPermissionId, showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility, getAllDjs, djData, isLoadingDjData, editDjProfilePicture, editDjProfile, deleteDjProfile, submitCreateDjProfileRequest, loadCommentById, getAllComments, deleteComment, uploadLiveStreamAudio }} >
         {children}
     </ModerationContext.Provider>);
 }

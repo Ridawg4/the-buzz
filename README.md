@@ -36,7 +36,7 @@ MODERATORS CAN:
 - modify ANY DJ profile - DONE
 - create ANY DJ profile - DONE
 - delete ANY DJ profile - DONE
-- delete ANY comments
+- delete ANY comments - DONE
 - create ANY show listing - DONE
 - modify ANY show listing - DONE
 - delete ANY show listing - DONE
@@ -56,7 +56,7 @@ MODERATORS CAN:
 - view server runtime logs - CUT DUE TO TIME
 - view system usage statistics - CUT DUE TO TIME
 - download system usage statistics - CUT DUE TO TIME
-- upload stream audio - BACKEND BUILT
+- upload stream audio - DONE
 - set stream audio to record or not - CUT DUE TO TIME
 - view reports - DONE
 - handle reports - DONE

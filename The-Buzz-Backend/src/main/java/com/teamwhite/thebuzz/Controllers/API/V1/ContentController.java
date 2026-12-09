@@ -151,12 +151,6 @@ public class ContentController {
         return resp;
     }
 
-    // Get all comments
-    @GetMapping("/comment/get-all-comments")
-    public List<Map<String, Object>> getAllComments() {
-        return commentService.getAllComments();
-    }
-
     @GetMapping("/comment/get-all-comments-by-post-and-type")
     public List<Map<String, Object>> getAllCommentsByPostIdAndContentType(
             @RequestParam String postId,

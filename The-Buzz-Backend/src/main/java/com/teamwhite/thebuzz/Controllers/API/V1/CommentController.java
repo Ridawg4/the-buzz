@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 @RestController
 @RequestMapping("/api/v1/comment")
@@ -88,6 +89,17 @@ public class CommentController {
         }
         try {
             if (!commentService.getCommentByCommentId(commentId).get("user_id").equals(user.getUserId())) {
+                if(PermissionValues.ALLOWED.equals(user.getPermissions().getPermission("CAN_DELETE_ANY_COMMENT"))) {
+                    boolean deleted = commentService.deleteComment(
+                            commentId
+                    );
+
+                    if (!deleted) {
+                        return ResponseEntity.internalServerError().build();
+                    }
+
+                    return ResponseEntity.noContent().build();
+                }
                 return ResponseEntity.status(400).body("You are not authorized to delete others comments");
             }
         } catch (NullPointerException nullObj) {

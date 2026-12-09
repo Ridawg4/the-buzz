@@ -58,6 +58,23 @@ const checkUserAuth = async () => {
         }
     }
 
+    const checkUserPermission = async (permissionToCheck) => {
+        return await fetch("http://localhost:8080/api/v1/user/HasPermission?permissionToLookFor=" + permissionToCheck, {
+            method: "GET",
+            credentials: 'include',
+        }).then(response => {
+            if (response.status === 200) {
+                return response.text().then(text => {
+                    if(text === "allowed") {
+                        return {success: true};
+                    }
+                })
+            } else {
+                return {success: false};
+            }
+        })
+    }
+
     const login = async (form) => {
         return await fetch("http://localhost:8080/api/v1/login", {
             method: "POST",
@@ -280,7 +297,7 @@ const checkUserAuth = async () => {
     }, [])
 
 return (
-    <UserContext.Provider value={{userId, isDj, isModerator, login, signup, checkIfEmailIsNew, logout, deleteAccount, loadUserDetails}} >
+    <UserContext.Provider value={{userId, isDj, isModerator, login, signup, checkIfEmailIsNew, logout, deleteAccount, loadUserDetails, checkUserPermission}} >
         {children}
     </UserContext.Provider>
 );

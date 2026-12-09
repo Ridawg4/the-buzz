@@ -27,7 +27,6 @@ function EditShow({show, setModifiedEditedShow, confirmDeleteShow, confirmDelete
 
     const startUploadEpisodeAudio = async () => {
         let file = audioUploadRef.current.files[0]
-        console.log(audioUploadRef.current.files[0])
 
         const formData = new FormData();
         formData.append("file", file);
