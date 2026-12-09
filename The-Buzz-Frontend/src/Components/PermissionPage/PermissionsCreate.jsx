@@ -1,6 +1,7 @@
 import PermissionEditBox from "./PermissionEditBox.jsx";
 import {useContext, useEffect, useState} from "react";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
+import LoadingCircle from "../LoadingCircle.jsx";
 
 function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
@@ -65,7 +66,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
     }
 
     useEffect(() => {
-        if (!isLoading) {
+        if (isLoading) {
             getPermissionValues()
         }
     }, [isLoading, permissionVals]);
@@ -75,7 +76,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
 
     const isReady = () => {
         if(isLoading) {
-            return null;
+            return <div className="centerdiv"><LoadingCircle /></div>;
         } else {
             return (<>
                 <div id="permission-create-div">
