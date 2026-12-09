@@ -44,8 +44,9 @@ class SecurityConfiguration {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
-        corsConfiguration.addAllowedOrigin("teamwhite.redzulu.com");
-        urlBasedCorsConfigurationSource.registerCorsConfiguration("**", corsConfiguration);
+        corsConfiguration.addAllowedOrigin("http://teamwhite.redzulu.com");
+        corsConfiguration.addAllowedOrigin("http://localhost:80");
+        this.urlBasedCorsConfigurationSource.registerCorsConfiguration("**", corsConfiguration);
         this.successfulAuthenticationHandler = successfulAuthenticationHandler;
     }
 
