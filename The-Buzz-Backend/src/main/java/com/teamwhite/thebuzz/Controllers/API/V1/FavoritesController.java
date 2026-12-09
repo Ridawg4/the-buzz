@@ -3,6 +3,8 @@ package com.teamwhite.thebuzz.Controllers.API.V1;
 import com.teamwhite.thebuzz.Services.FavoritesService;
 import com.teamwhite.thebuzz.model.BuzzUser;
 
+import jakarta.json.JsonArray;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -18,24 +20,38 @@ public class FavoritesController {
         this.favoritesService = favoritesService;
     }
 
+    // Gets the logged-in user's favorites
+    @GetMapping("/get-favorites")
+    public ResponseEntity<JsonArray> getFavorites(
+            Authentication userAuth) {
+
+        if (userAuth == null
+                || !(userAuth.getPrincipal() instanceof BuzzUser user)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        JsonArray favorites = favoritesService.getFavorites(
+                user.getUserId()
+        );
+
+        return ResponseEntity.ok(favorites);
+    }
+
     // Adds a show to the logged-in user's favorites
     @PostMapping("/add-favorite")
     public ResponseEntity<Void> addFavorite(
             @RequestParam("show_id") String showId,
             Authentication userAuth) {
 
-        // Check that the user is logged in
         if (userAuth == null
                 || !(userAuth.getPrincipal() instanceof BuzzUser user)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        // Check that the show ID is valid
         if (showId == null || showId.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
 
-        // Add the show to the user's favorites
         boolean added = favoritesService.addFavorite(
                 user.getUserId(),
                 showId
@@ -54,18 +70,15 @@ public class FavoritesController {
             @RequestParam("show_id") String showId,
             Authentication userAuth) {
 
-        // Check that the user is logged in
         if (userAuth == null
                 || !(userAuth.getPrincipal() instanceof BuzzUser user)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        // Check that the show ID is valid
         if (showId == null || showId.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
 
-        // Remove the show from the user's favorites
         boolean removed = favoritesService.removeFavorite(
                 user.getUserId(),
                 showId
