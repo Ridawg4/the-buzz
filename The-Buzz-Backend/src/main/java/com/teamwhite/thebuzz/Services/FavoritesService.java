@@ -1,4 +1,3 @@
-
 package com.teamwhite.thebuzz.Services;
 
 import com.teamwhite.thebuzz.Repositories.UserRepository;
@@ -35,8 +34,8 @@ public class FavoritesService {
 
         Object[] row = records.get(0);
 
-        String permissionString = permissionService.getPermissionById((int) row[12]).getSessionPermissionsAsJsonObject().toString();
-
+        String permissionString = permissionService.getPermissionById((int) row[12])
+                .getSessionPermissionsAsJsonObject().toString();
 
         return new BuzzUser(
                 (String) row[0],
@@ -53,6 +52,22 @@ public class FavoritesService {
                 row[11] == null ? "{}" : row[11].toString(),
                 permissionString
         );
+    }
+
+    // GET FAVORITES
+    public JsonArray getFavorites(String userId) {
+
+        BuzzUser user = getUser(userId);
+
+        JsonObject favorites = user.getFavoritesAsJson();
+
+        JsonArray shows = favorites.getJsonArray("shows");
+
+        if (shows == null) {
+            return Json.createArrayBuilder().build();
+        }
+
+        return shows;
     }
 
     // ADD FAVORITE
