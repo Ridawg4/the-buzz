@@ -30,7 +30,6 @@ import java.util.List;
 class SecurityConfiguration {
     private final BuzzUserDetailsManager buzzUserDetailsManager;
     private final PasswordEncoder passwordEncoder;
-//    private final UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource;
     private final SuccessfulAuthenticationHandler successfulAuthenticationHandler;
 
     /**
@@ -41,7 +40,6 @@ class SecurityConfiguration {
     public SecurityConfiguration(BuzzUserDetailsManager buzzUserDetailsManager, PasswordEncoder passwordEncoder, UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource, SuccessfulAuthenticationHandler successfulAuthenticationHandler) {
         this.buzzUserDetailsManager = buzzUserDetailsManager;
         this.passwordEncoder = passwordEncoder;
-//        this.urlBasedCorsConfigurationSource = customCorsPolicy();
         this.successfulAuthenticationHandler = successfulAuthenticationHandler;
     }
 
