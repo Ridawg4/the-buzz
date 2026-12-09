@@ -4,9 +4,11 @@ import {useEffect, useState} from "react";
 import LoadingCircle from "../../Components/LoadingCircle.jsx";
 import CommentPopup from "../../Components/Comments/CommentPopup.jsx";
 import "../css/ModerationCommentsList.css"
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
 function ModerationCommentsList() {
     const {getAllComments} = useModeration();
+    const {isModerator} = useUserAuth()
     const [comments, setComments] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -26,7 +28,9 @@ function ModerationCommentsList() {
     }, [])
 
     const getContent = () => {
-
+        if(!isModerator) {
+            return (<><div className="centerdiv"><p>You are not authorized to access this resource</p></div></>);
+        }
         if(isLoading) {
             return (<div className="centerdiv"><LoadingCircle /></div>)
         }
