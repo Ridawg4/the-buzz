@@ -1,9 +1,11 @@
 import {useRef, useState} from "react";
 import "../../pages/css/Comments.css"
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
 function CreateComment({uploadComment}) {
     const textAreaRef = useRef(null)
     const [uploadingComment, setUploadingComment] = useState(false)
+    const {userId} = useUserAuth()
 
     const postComment = async () => {
         setUploadingComment(true)
@@ -25,7 +27,7 @@ function CreateComment({uploadComment}) {
         <textarea className="create-comment-textarea" id="create-comment-textarea" ref={textAreaRef} maxLength={999}></textarea>
         <div className="create-comment-options">
             <button onClick={cancelComment}>Clear comment</button>
-            <button onClick={postComment} disabled={uploadingComment}>Post comment</button>
+            <button onClick={postComment} disabled={uploadingComment || (userId === undefined || userId === null)}>Post comment</button>
         </div>
     </div>)
 }
