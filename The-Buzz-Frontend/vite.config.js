@@ -9,8 +9,13 @@ export default defineConfig({
   server: {
     port: 80,
     host: '0.0.0.0',
-    allowedHosts: true
+    allowedHosts: true,
 
-
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      }
+    }
   }
 })

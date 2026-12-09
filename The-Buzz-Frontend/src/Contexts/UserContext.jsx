@@ -59,7 +59,7 @@ const checkUserAuth = async () => {
     }
 
     const checkUserPermission = async (permissionToCheck) => {
-        return await fetch("http://localhost:8080/api/v1/user/HasPermission?permissionToLookFor=" + permissionToCheck, {
+        return await fetch("/api/v1/user/HasPermission?permissionToLookFor=" + permissionToCheck, {
             method: "GET",
             credentials: 'include',
         }).then(response => {
@@ -76,7 +76,7 @@ const checkUserAuth = async () => {
     }
 
     const login = async (form) => {
-        return await fetch("http://localhost:8080/api/v1/login", {
+        return await fetch("/api/v1/login", {
             method: "POST",
             body: new FormData(form),
             credentials: "include"
@@ -117,7 +117,7 @@ const checkUserAuth = async () => {
     }
 
     const signup = (signupForm) => {
-        fetch("http://localhost:8080/api/v1/signup", {
+        fetch("/api/v1/signup", {
             method: "POST",
             body: signupForm
         }).then(res => {
@@ -133,7 +133,7 @@ const checkUserAuth = async () => {
 
     const checkIfEmailIsNew = async () => {
         const emailField = document.getElementById("email")
-        return await fetch("http://localhost:8080/api/v1/signup/emailExist?email=" + emailField.value)
+        return await fetch("/api/v1/signup/emailExist?email=" + emailField.value)
             .then(res => {
                 if (res.status === 409) {
                     return {success: false}
@@ -156,7 +156,7 @@ const checkUserAuth = async () => {
         setUserId(null);
         setIsModerator(false)
         setIsDj(false)
-        fetch("http://localhost:8080/api/v1/logout", {
+        fetch("/api/v1/logout", {
             credentials: "include",
             redirect: 'error'
         }).catch(error => {
@@ -170,7 +170,7 @@ const checkUserAuth = async () => {
     })
 
     const hasAdminRole = async () => {
-            fetch("http://localhost:8080/api/v1/user/HasPermission?permissionToLookFor=CAN_SEE_ALL_SYSTEM_PANELS",
+            fetch("/api/v1/user/HasPermission?permissionToLookFor=CAN_SEE_ALL_SYSTEM_PANELS",
                 {credentials: "include"}
             ).then(response => {
                 if (response.ok) {
@@ -186,7 +186,7 @@ const checkUserAuth = async () => {
     }
 
     const hasDjRole = async () => {
-            fetch("http://localhost:8080/api/v1/user/HasPermission?permissionToLookFor=CAN_SEE_DJ_SYSTEM_PANELS",
+            fetch("/api/v1/user/HasPermission?permissionToLookFor=CAN_SEE_DJ_SYSTEM_PANELS",
                 {credentials: "include"}
             ).then(response => {
                 if (response.ok) {
@@ -202,7 +202,7 @@ const checkUserAuth = async () => {
     }
 
     const deleteAccount = async () => {
-        return await fetch("http://localhost:8080/api/v1/user/delete-account?approved=true", {
+        return await fetch("/api/v1/user/delete-account?approved=true", {
             method: "POST",
             credentials: "include"
         }).then(res => {
@@ -238,7 +238,7 @@ const checkUserAuth = async () => {
     }
 
     const loadUserDetails = async () => {
-        return await fetch("http://localhost:8080/api/v1/user/load-details",
+        return await fetch("/api/v1/user/load-details",
             {credentials: "include",}
         ).then((response) => {
             if (response.status === 403) {
