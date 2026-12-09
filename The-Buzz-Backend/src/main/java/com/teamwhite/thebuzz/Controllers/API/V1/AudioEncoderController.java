@@ -130,7 +130,7 @@ public class AudioEncoderController {
 
 
         if(!PermissionValues.IF_OWNER.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_PRERECORDED_SHOW_AUDIO"))) {
-            if(!PermissionValues.ALLOWED.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO"))) {
+            if(PermissionValues.ALLOWED.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO"))) {
                 createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.TEMP_DIRECTORY, showId);
 
                 final String fileName = createdFileName;
