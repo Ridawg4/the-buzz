@@ -38,15 +38,28 @@ function PermissionsEdit({permissionId, removeCreating} ) {
     }
 
     const submitPermissions = () => {
+        let selectBox = document.getElementsByClassName("permissionSelectBox");
+
         const permissions = {};
         const permissionObject = {};
 
-        for(let i = 0; i < retrievedPermissions.permissionDefaultKeys.length; i++) {
-            permissions[retrievedPermissions.permissionDefaultKeys[i]] = editedPermissions[i]
+        let updateFullValArray = [];
+        let permissionKeys = [...retrievedPermissions.permissionDataKeys]
+
+        for(const currSelectBox of selectBox) {
+            updateFullValArray.push(currSelectBox.value);
         }
-        // console.log(permissions);
+
+        // let indexOfKey = allKeys.indexOf(keyName);
+
+        for(let i = 0; i < permissionKeys.length; i++) {
+            permissions[permissionKeys[i]] = updateFullValArray[i]
+        }
+
         permissionObject.permission_id = permissionId
         permissionObject.permission_data = permissions
+        console.log(permissionObject.permission_data);
+
         let form = new FormData()
         form.append("permissionObject", JSON.stringify(permissionObject))
         form.append("permissionName", document.getElementById("permission-name-input").value)
