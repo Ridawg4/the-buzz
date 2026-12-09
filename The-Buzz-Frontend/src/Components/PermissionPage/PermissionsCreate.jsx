@@ -65,7 +65,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
         if (isLoading) {
             getPermissionValues()
         }
-    }, [isLoading, permissionVals]);
+    }, [isLoading, retrievedPermissions]);
 
     // @TODO Make getting all permission entries, this current file for editing those, setting default
     // permission groups, and creating permission entries
