@@ -5,6 +5,7 @@ import "./css/Account.css"
 import AccountDetailsInputBox from "../Components/AccountPage/AccountDetailsInputBox.jsx";
 import AccountDetailsProfilePictureInput from "../Components/AccountPage/AccountDetailsProfilePictureInput.jsx";
 import AccountPasswordInputBox from "../Components/AccountPage/AccountPasswordInputBox.jsx";
+import {useEffect} from "react";
 
 function Account() {
     const { userId, deleteAccount, loadUserDetails } = useUserAuth();
@@ -34,7 +35,7 @@ function Account() {
         descBox.value = results.user_desc;
     }
 
-    React.useEffect(() => {
+    useEffect(() => {
         getUserDetails()
     }, [])
 

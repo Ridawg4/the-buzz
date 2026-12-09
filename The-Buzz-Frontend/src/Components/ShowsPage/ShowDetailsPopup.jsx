@@ -92,6 +92,10 @@ function ShowDetailsPopup({ show, likeDetails, closeDetails }) {
         }
     }
 
+    const favoriteShow = () => {
+
+    }
+
     useEffect(() => {
         let contentTimeout = setTimeout(() => {
             getPopupContent()
@@ -141,7 +145,7 @@ function ShowDetailsPopup({ show, likeDetails, closeDetails }) {
 
                         {(show.hasEpisodeAudio) && <button onClick={setShowToPlay}>Play Most Recent Episode</button>}
                         {(show.isLiveAudio) && <button onClick={setShowToPlay}>Play Live Stream</button>}
-                        {(!show.isLiveAudio) && <button onClick={setShowToPlay}>Favorite Show</button>}
+                        {(!show.isLiveAudio) && <button onClick={favoriteShow}>Favorite Show</button>}
                     </div>
                 </div>
                 <div className="show-comment-container">

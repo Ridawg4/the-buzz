@@ -11,7 +11,7 @@ function Navbar() {
 
         {/* Left navigation */}
         <div className="nav-left">
-            <Link to="/news">News</Link>
+            {/*<Link to="/news">News</Link>*/}
             <Link to="/schedule">Show Schedule</Link>
             <Link to="/djs">Explore DJs</Link>
         </div>
@@ -24,7 +24,7 @@ function Navbar() {
         {/* Right navigation */}
         <div className="nav-right">
             <Link to="/shows">Explore Shows</Link>
-            <Link to="/authors">Explore Authors</Link>
+            {/*<Link to="/authors">Explore Authors</Link>*/}
             <Link to="/favorites">Favorites</Link>
             <AccountNavbarDropdown />
         </div>

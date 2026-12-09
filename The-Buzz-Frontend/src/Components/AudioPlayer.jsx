@@ -14,8 +14,10 @@ function AudioPlayer() {
     const { urlToPlay, playingShow, isAudioBarExpanded, setIsAudioBarExpanded } = useContent()
     const audioBarRef = useRef(null);
     const scrubbableProgressInput = useRef(null);
-    const [audioLength, setAudioLength] = useState(-1);
-    const [audioCurrTime, setAudioCurrTime] = useState(-2);
+    const [audioLengthText, setAudioLengthText] = useState("00:00");
+    const [audioCurrTimeText, setAudioCurrTimeText] = useState("00:00");
+    const [audioLength, setAudioLength] = useState(-2);
+    const [audioCurrTime, setAudioCurrTime] = useState(-1);
     const scrubbingAudioRef = useRef(false);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -60,6 +62,13 @@ function AudioPlayer() {
     const scrubAudio = (event) => {
         // event.preventDefault()
         setAudioCurrTime(scrubbableProgressInput.current.value)
+
+        let audioDateLength = new Date(Math.trunc(audioBarRef.current.currentTime) * 1000)
+        if(audioDateLength.getHours() !== 0) {
+            setAudioCurrTimeText(audioDateLength.toISOString().slice(14, 19));
+        } else {
+            setAudioCurrTimeText(audioDateLength.toISOString().slice(11, 19));
+        }
         scrubbingAudioRef.current = false;
         audioBarRef.current.currentTime = scrubbableProgressInput.current.value
     }
@@ -84,8 +93,8 @@ function AudioPlayer() {
                                minLength={0} defaultValue={(audioCurrTime > 0) ? audioCurrTime : 0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
-                    <span id="audio-curr-time">{audioCurrTime}</span>
-                    <span id="audio-length">{audioLength}</span>
+                    <span id="audio-curr-time">{audioCurrTimeText}</span>
+                    <span id="audio-length">{audioLengthText}</span>
                 </div>
 
             </div></>)
@@ -103,8 +112,8 @@ function AudioPlayer() {
                            minLength={0} defaultValue={(audioCurrTime > 0) ? audioCurrTime : 0} onMouseDown={scrubbingDown}></input>
 
                     <div className="audio-timestamps">
-                        <span id="audio-curr-time">{audioCurrTime}</span>
-                        <span id="audio-length">{audioLength}</span>
+                        <span id="audio-curr-time">{audioCurrTimeText}</span>
+                        <span id="audio-length">{audioLengthText}</span>
                     </div>
 
                 </div></>)
@@ -115,6 +124,13 @@ function AudioPlayer() {
     const updateTime = (event) => {
         if(!(urlToPlay === "http://localhost:8080/api/v1/content/audio/live")) {
             setAudioCurrTime(Math.trunc(audioBarRef.current.currentTime))
+
+            let audioDateLength = new Date(Math.trunc(audioBarRef.current.currentTime) * 1000)
+            if(audioDateLength.getHours() !== 0) {
+                setAudioCurrTimeText(audioDateLength.toISOString().slice(14, 19));
+            } else {
+                setAudioCurrTimeText(audioDateLength.toISOString().slice(11, 19));
+            }
             if(!scrubbingAudioRef.current) {
                 scrubbableProgressInput.current.value = audioCurrTime
             }
@@ -141,7 +157,14 @@ function AudioPlayer() {
 
     const loadAudio = (event) => {
         let audioBlock = audioBarRef.current;
-        setAudioLength(audioBlock.duration);
+        setAudioLength(audioBlock.duration)
+
+        let audioDateLength = new Date(audioBlock.duration * 1000)
+        if(audioDateLength.getHours() !== 0) {
+            setAudioLengthText(audioDateLength.toISOString().slice(14, 19));
+        } else {
+            setAudioLengthText(audioDateLength.toISOString().slice(11, 19));
+        }
         setIsLoading(false);
     }
 

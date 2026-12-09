@@ -5,6 +5,7 @@ import LoadingCircle from "../LoadingCircle.jsx";
 import {getDayOfWeek} from "../DaysOfWeek.js";
 import CreateComment from "../Comments/CreateComment.jsx";
 import Comment from "../Comments/Comment.jsx";
+import ReportButton from "../ReportButton.jsx";
 
 function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
     const { getDjProfilesByDjId, getCommentsByPostIdAndContentType,
@@ -76,6 +77,10 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
         }
     }
 
+    const favoriteDj = () => {
+
+    }
+
     useEffect(() => {
         let contentTimeout = setTimeout(() => {
             getPopupContent()
@@ -89,6 +94,8 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
     if(isLoading) {
         return (<div className={"dj-details-popup " + (isAudioBarExpanded ? "shrunk" : "")}><LoadingCircle /></div>)
     }
+
+    console.log(dj)
     return (
         <div className={"dj-details-popup " + (isAudioBarExpanded ? "shrunk" : "")}>
             <div className="action-bar">
@@ -98,8 +105,8 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
                 <div className="dj-details-content-container">
                     <div className="dj-details-header">
                         <div className="dj-photo popup">
-                            {dj.image ? (
-                                <img src={dj.image} alt={dj.djName} />
+                            {dj.djPfpLocation !== "/" ? (
+                                <img src={"http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + dj.djId + "&time=" + new Date().getTime()} alt={dj.djName} />
                             ) : (
                                 <span>WSBU</span>
                             )}
@@ -108,6 +115,7 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
                             <h1>
                                 {dj.djName}
                             </h1>
+                            <ReportButton content={dj} isVisible={true} />
                         </div>
                     </div>
                     <div className="dj-details-time-details">
@@ -124,7 +132,9 @@ function DjDetailsPopup({ dj, likeDetails, closeDetails }) {
                     </div>
 
                     <div className="dj-details-actions">
-                        {!dj.isLiveAudio && <button onClick={likeOrUnlikeShow}>{liked ? likeCount + " Unlike show" : likeCount + " Like show"}</button>}
+                        {/*{!dj.isLiveAudio && <button onClick={likeOrUnlikeShow}>{liked ? likeCount + " Unlike show" : likeCount + " Like show"}</button>}*/}
+                        {<button onClick={favoriteDj}>Favorite DJ</button>}
+
                     </div>
                 </div>
                 <div className="dj-comment-container">

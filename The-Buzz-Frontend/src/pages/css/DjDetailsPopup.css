@@ -64,8 +64,12 @@
     display: flex;
     margin: 0 0 0 10px;
     flex-direction: row;
-    width: 10%;
-    height: fit-content;
+    width: 20%;
+    height: 100%;
+}
+
+.dj-photo.popup img{
+    width: 100%;
 }
 
 .dj-comment-container {

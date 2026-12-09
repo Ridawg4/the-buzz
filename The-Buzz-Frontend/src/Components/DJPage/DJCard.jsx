@@ -11,8 +11,8 @@ function DJCard({ dj, live = false, showReportButton = true, djPopupCallback }) 
         <article className="dj-card" onClick={openDjDetails}>
 
             <div className="dj-photo">
-                {dj.image ? (
-                    <img src={dj.image} alt={dj.djName} />
+                {dj.djPfpLocation !== "/" ? (
+                    <img src={"http://localhost:8080/api/v1/content/dj/load-profile-picture?djId=" + dj.djId + "&time=" + new Date().getTime()} alt={dj.djName} />
                 ) : (
                     <span>WSBU</span>
                 )}

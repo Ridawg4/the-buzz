@@ -16,7 +16,7 @@ ALL USERS CAN:
 - Add favorites - BACKEND BUILT
 - remove favorites - BACKEND BUILT
 - like shows - DONE
-- like comments
+- like comments - CUT DUE TO TIME
 - post comments - DONE
 - delete comments - DONE
 - modify account info - DONE
