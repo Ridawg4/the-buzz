@@ -15,8 +15,11 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.session.SessionManagementFilter;
 import org.springframework.session.Session;
+import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 /**
  * The Security Configuration that all endpoints follow unless annotated separately
@@ -38,6 +41,11 @@ class SecurityConfiguration {
         this.buzzUserDetailsManager = buzzUserDetailsManager;
         this.passwordEncoder = passwordEncoder;
         this.urlBasedCorsConfigurationSource = urlBasedCorsConfigurationSource;
+        CorsConfiguration corsConfiguration = new CorsConfiguration();
+        corsConfiguration.setAllowCredentials(true);
+        corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
+        corsConfiguration.addAllowedOrigin("teamwhite.redzulu.com");
+        urlBasedCorsConfigurationSource.registerCorsConfiguration("**", corsConfiguration);
         this.successfulAuthenticationHandler = successfulAuthenticationHandler;
     }
 
