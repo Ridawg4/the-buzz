@@ -17,7 +17,7 @@ function DjAdmin() {
     const { loadingDjProfileStatus, djProfileExists } = useDjActions();
     const [isActionListHidden, setIsActionListHidden] = useState("");
     const [djPageModalSelected, setDjPageModalSelected] = useState("none");
-    const { userId } = useUserAuth();
+    const { userId, isDj } = useUserAuth();
 
     const  setHiddenActionList = () => {
         if(isActionListHidden === "") {
@@ -41,6 +41,9 @@ function DjAdmin() {
 
 
     const isLoading = () => {
+        if(!isDj) {
+            return (<div className="centerdiv"><p>You are not authorized to access this page</p></div>)
+        }
         if(loadingDjProfileStatus) {
             return (<div className="centerdiv"><LoadingCircle /></div>)
         } else {
