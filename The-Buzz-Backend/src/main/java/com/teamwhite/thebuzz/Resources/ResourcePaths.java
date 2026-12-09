@@ -17,9 +17,9 @@ public class ResourcePaths {
     public static final String APPLICATION_DIRECTORY = WORKING_DIRECTORY + "The-Buzz" + SEPARATOR;
 
     /** The local installation to FFMpeg */
-    public static final String FFMPEG_INSTALL = "/opt/homebrew/bin/ffmpeg";
+    public static final String FFMPEG_INSTALL = "/user/bin/ffmpeg";
     /** The local installation to FProbe */
-    public static final String FPROBE_INSTALL = "/opt/homebrew/bin/ffprobe";
+    public static final String FPROBE_INSTALL = "/user/bin/ffprobe";
 
     /** Reference to the Default User Permissions to set upon account creation
      * Will be changed when management portal is created */
