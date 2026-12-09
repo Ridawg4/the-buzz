@@ -12,7 +12,7 @@ function PermissionEditBox({ keyName, value, allKeys, allVals}) {
         if(isLoading) {
             setIsLoading(false)
 
-            console.log(value)
+            console.log(key + ": " + value)
             setOptions(allVals[indexOfKey].map((value) => (
                 <option
                     key={keyName + "-" + value}
