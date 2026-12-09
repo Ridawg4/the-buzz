@@ -67,11 +67,15 @@ const checkUserAuth = async () => {
                 return response.text().then(text => {
                     if(text === "allowed") {
                         return {success: true};
+                    } else {
+                        return {success: false};
                     }
                 })
             } else {
                 return {success: false};
             }
+        }).catch((e) => {
+            return {success: false};
         })
     }
 

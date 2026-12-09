@@ -7,6 +7,7 @@ import "../css/ModerationShowList.css"
 import EditShow from "../../Components/DjAdminPage/EditShow.jsx";
 import {useDjActions} from "../../Contexts/DjActionsContext.jsx";
 import CreateShow from "../../Components/DjAdminPage/CreateShow.jsx";
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
 function ModerationShowList() {
     const {showData, isLoadingShowData, getAllShows, createShow, editShow, deleteShow, uploadEpisodeAudio, deleteShowAudio, modifyShowVisibility, changeShowsOwnedVisibility} = useModeration();
@@ -14,6 +15,7 @@ function ModerationShowList() {
     const [editingShow, setEditingShow] = useState(false)
     const [editedShowObject, setEditedShowObject] = useState({})
     const [modifiedEditedShow, setModifiedEditedShow] = useState({})
+    const {isModerator} = useUserAuth()
 
     const initEditShowPanel = (show) => {
         setEditedShowObject(show)
@@ -75,6 +77,9 @@ function ModerationShowList() {
     }
 
     const getPageContent = () => {
+        if(!isModerator) {
+            return (<><div className="centerdiv"><p>You are not authorized to access this resource</p></div></>);
+        }
         if(isLoadingShowData) {
             return (<><div className="centerdiv"><LoadingCircle /></div></>);
         }

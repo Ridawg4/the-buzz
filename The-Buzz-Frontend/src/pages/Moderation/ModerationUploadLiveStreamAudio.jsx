@@ -15,8 +15,12 @@ function ModerationUploadLiveStreamAudio() {
     const [audioIsUploading, setAudioIsUploading] = useState(false);
     const [currentlyPresentFile, setCurrentlyPresentFile] = useState(false);
     const {setMessage} = useMessage()
+    const {isModerator} = useUserAuth()
 
     const showContent = () => {
+        if(!isModerator) {
+            return (<><div className="centerdiv"><p>You are not authorized to access this resource</p></div></>);
+        }
         if(isLoading) {
             return (<div className="centerdiv"><LoadingCircle /></div>)
         }

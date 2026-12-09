@@ -6,6 +6,7 @@ import "../css/ModerationShowList.css"
 import EditDJCard from "../../Components/DJPage/EditDJCard.jsx";
 import ModerationDjModifyProfile from "../../Components/DjAdminPage/ModerationDjModifyProfile.jsx";
 import ModerationDjCreateProfile from "../../Components/DjAdminPage/ModerationDjCreateProfile.jsx";
+import {useUserAuth} from "../../Contexts/UserContext.jsx";
 
 function ModerationDjList() {
     const {djData, isLoadingDjData, getAllDjs, editDjProfile, editDjProfilePicture,
@@ -15,6 +16,7 @@ function ModerationDjList() {
     const [editedDjObject, setEditedDjObject] = useState({})
     const [djTextForm, setDjTextForm] = useState(null);
     const [djPicForm, setDjPicForm] = useState(null);
+    const {isModerator} = useUserAuth()
 
     const initEditDjPanel = (dj) => {
         setEditedDjObject(dj)
@@ -65,6 +67,9 @@ function ModerationDjList() {
     }
 
     const getPageContent = () => {
+        if(!isModerator) {
+            return (<><div className="centerdiv"><p>You are not authorized to access this resource</p></div></>);
+        }
         if(isLoadingDjData) {
             return (<><div className="centerdiv"><LoadingCircle /></div></>);
         }
