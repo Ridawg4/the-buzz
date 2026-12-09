@@ -16,7 +16,7 @@ function PermissionList() {
     const [ pemissionEditingDesc, setPemissionEditingDesc ] = useState('');
     const [ isCreating, setIsCreating ] = useState(-1);
     let isNewPermission = useRef(false);
-    const { permissionData, isLoadingPermissionData, permissionLoadError, setEditPermissionId, getPermissionValues } = useModeration();
+    const { permissionData, isLoadingPermissionData, permissionLoadError, setEditPermissionId } = useModeration();
     const { isModerator } = useUserAuth();
     const { setError } = useMessage();
     const navigate = useNavigate();
@@ -43,7 +43,6 @@ function PermissionList() {
         let nonUsedIndex = permissionData[permissionData.length - 1].permission_id + 1
         setIsCreating(nonUsedIndex)
         setEditPermissionId(permissionData[permissionData.length - 1].permission_id + 1);
-        getPermissionValues();
         isNewPermission.current = true;
     }
 

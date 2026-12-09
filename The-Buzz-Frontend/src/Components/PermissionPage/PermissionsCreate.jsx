@@ -6,6 +6,36 @@ function PermissionsEdit({permissionId, removeCreating} ) {
     const [ retrievedPermissions, setRetrievedPermissions ] = useState([]);
     const {permissionKeys, permissionVals, allPermissionKeys, allPermissionVals, isLoadingAllPermissionValues, editPermissionId} = useModeration();
 
+    const getPermissionValues = async () => {
+        if(permissionId !== null && permissionId !== undefined) {
+            return await fetch("/api/v1/permissions/defaults?permissionId=" + permissionId, {
+                method: "GET",
+                credentials: "include",
+            }).then((response) => {
+                if(response.status === 200) {
+                    return response.json().then((data) => {
+                        let permissionData = JSON.parse(data.permission).permission_data
+                        let defaultPermissionData = JSON.parse(data.default_permissions)
+
+                        let object = {success: true, permissionDataKeys: Object.keys(permissionData),
+                            permissionDataVals: Object.values(permissionData),
+                            permissionDefaultKeys: Object.keys(defaultPermissionData)
+                            , permissionDefaultVals: Object.values(defaultPermissionData)};
+
+                        console.log(object.permissionDataVals);
+
+                        setRetrievedPermissions(object);
+                        return object;
+                    })
+                } else if (response.status === 403 || response.status === 401) {
+                    return {success: false, error: "not authorized"};
+                }
+            })
+        } else {
+            return {success: false, error: "permissionId is null or undefined"};
+        }
+    }
+
     const submitPermissions = () => {
         const permissions = {};
         const permissionObject = {};
