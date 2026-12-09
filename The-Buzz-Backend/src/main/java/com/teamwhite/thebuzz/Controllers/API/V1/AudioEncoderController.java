@@ -174,6 +174,40 @@ public class AudioEncoderController {
         }
 
         if(!showService.getShowById(UUID.fromString(showId)).getDjId().equals(potentialDj.get().getDjId())) {
+            if(PermissionValues.ALLOWED.equals(requestingUser.getPermissions().getPermission("CAN_UPLOAD_ANY_PRERECORDED_SHOW_AUDIO"))) {
+                createdFileName = LocalStorage.addToAudioStorage(file, file.getOriginalFilename(), ResourcePaths.TEMP_DIRECTORY, showId);
+
+                final String fileName = createdFileName;
+        /* For long-running tasks, it is necessary to create a new Thread to run the tasks
+           Otherwise, further code will not be sent until the tasks are completed,
+           which can cause users to believe something is broken
+
+           Creating a new Thread solves this problem, as it allows the current thread to
+           finish execution and the new Thread will run the tasks separately as called.
+
+           Be careful when using this technique for requests that have received data,
+           make sure that data is saved elsewhere first, or else when the request finishes,
+           the data will be removed */
+                Executors.defaultThreadFactory().newThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            // Processing live stream audio clips is separate than prerecorded audio clips
+                            // Doesn't need to preserve any files upon processing
+                            AudioProcessingService.processPrerecordedAudioFiles(ffMpegController,
+                                    showId, fileName);
+                        } catch (IOException e) {
+                            // In the case the thread encounters an error
+                            throw new RuntimeException(e.getMessage());
+                        }
+                    }
+                }).start(); // Starts this thread
+
+                showService.modifyShowAudioStatus(UUID.fromString(showId), true);
+
+                return new ResponseEntity<>(HttpStatus.ACCEPTED);
+            }
+
             return ResponseEntity.status(403).body("You You do not own this show");
         }
 
