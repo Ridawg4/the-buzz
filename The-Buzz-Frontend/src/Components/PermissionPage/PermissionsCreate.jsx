@@ -97,7 +97,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                     <label>Permission Description
                         <input type="text" placeholder="Permission Description" id="permission-description-input" />
                     </label>
-                    {retrievedPermissions.permissionDefaultKeys.map((key, index) => (
+                    {retrievedPermissions.permissionDataKeys.map((key, index) => (
                         <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDataVals[index]}
                                            allKeys = {retrievedPermissions.permissionDefaultKeys}
                                            allVals = {retrievedPermissions.permissionDefaultVals} />
