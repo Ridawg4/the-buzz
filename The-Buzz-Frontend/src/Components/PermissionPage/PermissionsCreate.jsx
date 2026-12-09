@@ -27,7 +27,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                         console.log(object.permissionDataVals);
 
                         setRetrievedPermissions(object);
-                        setEditedPermissions(object.permissionDataVals)
+                        // setEditedPermissions(object.permissionDataVals)
                         setIsLoading(false)
                         return object;
                     })
@@ -100,7 +100,7 @@ function PermissionsEdit({permissionId, removeCreating} ) {
                     {retrievedPermissions.permissionDefaultKeys.map((key, index) => (
                         <PermissionEditBox keyName={key} key={key} value={retrievedPermissions.permissionDataVals[index]}
                                            allKeys = {retrievedPermissions.permissionDefaultKeys}
-                                           allVals = {retrievedPermissions.permissionDefaultVals} setValue={setEditedPermissions} />
+                                           allVals = {retrievedPermissions.permissionDefaultVals} />
                     ))}
                     <div id="permission-edit-actions">
                         <button onClick={submitPermissions}>Create Permissions</button>
