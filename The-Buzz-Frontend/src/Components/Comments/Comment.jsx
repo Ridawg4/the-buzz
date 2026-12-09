@@ -18,7 +18,8 @@ function Comment({comment, showReportButton = true, deleteComment}) {
                 <p>{new Date(comment.created_at).toLocaleDateString()}</p>
                 <div className="comment-header-options">
                     {showReportButton && <ReportButton content={comment} isVisible={true} />}
-                    {(showReportButton && comment.user_id === userId) && <button className="delete-comment-button" onClick={startDeleteComment}>
+                    {(showReportButton && comment.user_id === userId) &&
+                        <button className="delete-comment-button" onClick={startDeleteComment}>
                         <img className="delete-comment-img" src={deleteIcon} />
                     </button>}
                 </div>

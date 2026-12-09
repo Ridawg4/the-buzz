@@ -1,15 +1,18 @@
-import {useRef} from "react";
+import {useRef, useState} from "react";
 import "../../pages/css/Comments.css"
 
 function CreateComment({uploadComment}) {
     const textAreaRef = useRef(null)
+    const [uploadingComment, setUploadingComment] = useState(false)
 
     const postComment = async () => {
+        setUploadingComment(true)
         let result = await uploadComment(textAreaRef.current.value)
 
         if(result.success) {
             textAreaRef.current.value = "";
         }
+        setUploadingComment(false)
     }
 
     const cancelComment = () => {
@@ -22,7 +25,7 @@ function CreateComment({uploadComment}) {
         <textarea className="create-comment-textarea" id="create-comment-textarea" ref={textAreaRef} maxLength={999}></textarea>
         <div className="create-comment-options">
             <button onClick={cancelComment}>Clear comment</button>
-            <button onClick={postComment}>Post comment</button>
+            <button onClick={postComment} disabled={uploadingComment}>Post comment</button>
         </div>
     </div>)
 }

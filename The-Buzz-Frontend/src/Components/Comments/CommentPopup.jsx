@@ -1,9 +1,8 @@
-import "../../pages/css/Comments.css"
+import "../../pages/css/ModerationCommentsList.css"
 import ModerationAccountInfoPopup from "../AccountPage/ModerationAccountInfoPopup.jsx";
 import {useEffect, useState} from "react";
 import {useModeration} from "../../Contexts/ModerationContext.jsx";
 import LoadingCircle from "../LoadingCircle.jsx";
-import deleteIcon from "../../assets/deleteIcon.svg";
 
 function CommentPopup({commentId, reloadCommentList}) {
     const [isLoading, setIsLoading] = useState(true);

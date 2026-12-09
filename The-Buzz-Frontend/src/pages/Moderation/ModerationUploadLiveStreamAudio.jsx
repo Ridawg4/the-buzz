@@ -28,35 +28,39 @@ function ModerationUploadLiveStreamAudio() {
                 <h2>This uploads segments directly to the live stream. Be aware of the segments uploaded</h2>
 
                 <div className="show-form-audio-upload">
-                    {audioIsUploading ? <LoadingCircle /> : <>
                         <img src={uploadIcon} />
-                        <input type="file" id="upload-audio-div" onChange={changeFileNameShown} ref={audioUploadRef}/>
-                    </>}
+                        <input disabled={audioIsUploading} type="file" id="upload-audio-div" onChange={changeFileNameShown} ref={audioUploadRef}/>
                 </div>
                 <h3>File Name Waiting To Upload: {currentlyPresentFile}</h3>
-                <button onClick={startUploadLiveSegments}>Upload Audio</button>
+                <button disabled={audioIsUploading} onClick={startUploadLiveSegments}>Upload Audio</button>
             </div>)
         }
     }
 
     const changeFileNameShown = () => {
-        console.log(audioUploadRef.current.files[0])
         setCurrentlyPresentFile(audioUploadRef.current.files[0].name)
     }
 
     const startUploadLiveSegments = async () => {
         setAudioIsUploading(true)
 
-        let form = new FormData();
-        form.append("file", audioUploadRef.current.files[0]);
+        if(audioUploadRef.current.files.length === 0) {
+            setMessage("No file is prepared to be uploaded")
+        } else if(audioUploadRef.current.files.length > 1) {
+            setMessage("You can only upload one file, which is split into segments by the server")
+        } else {
+            let form = new FormData();
+            form.append("file", audioUploadRef.current.files[0]);
 
-        let result = await uploadLiveStreamAudio(form)
+            let result = await uploadLiveStreamAudio(form)
 
-        if(result.success) {
-            setMessage("Live stream segment added!", "success")
+            if (result.success) {
+                setMessage("Live stream segment added!", "success")
+            }
         }
-        setCurrentlyPresentFile(null);
-        setAudioIsUploading(false)
+            setCurrentlyPresentFile(null);
+        audioUploadRef.current.value = null;
+            setAudioIsUploading(false)
     }
 
     const doPermissionCheck = async () => {
