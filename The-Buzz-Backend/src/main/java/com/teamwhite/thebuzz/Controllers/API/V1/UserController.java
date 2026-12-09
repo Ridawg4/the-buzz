@@ -183,7 +183,7 @@ public class UserController {
 
         try {
             Optional<Resource> resourceOptional = LocalStorage.retrieveFileFromLocalStorage(
-                    user.getUserPfpLocation());
+                    userService.getUserRecordByUserId(user.getUserId()).getUserPfpLocation());
 
             if(resourceOptional.isPresent()) {
                 resp = new ResponseEntity<>(resourceOptional.get(), HttpStatus.OK);

@@ -56,10 +56,7 @@ class SecurityConfiguration {
             // Should only create a session if its required, but it considers every endpoint
             // as needing one, so I don't know how it's different
                     httpSecuritySessionManagementConfigurer
-                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                            .sessionFixation((sessionFixation) -> {
-                                sessionFixation.none();
-                            });
+                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED);
                 })
                 // Disables cross site request forgery for all endpoints
                 // This is not the correct solution, but makes testing easier
