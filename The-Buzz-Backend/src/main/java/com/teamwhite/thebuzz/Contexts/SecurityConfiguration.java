@@ -68,7 +68,7 @@ class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 // @TODO REINSTANTE CORS POLICY
                 .cors(cors -> {
-                    cors.configurationSource(corsConfigurationSource());
+                    cors.configurationSource(customCorsPolicy());
                 })
                 /**
                  * This is where we determine what is required to access an endpoint
@@ -141,7 +141,7 @@ class SecurityConfiguration {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource customCorsPolicy() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST"));
