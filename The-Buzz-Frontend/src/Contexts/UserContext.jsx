@@ -96,6 +96,9 @@ const checkUserAuth = async () => {
                 };
             }
             if(response.status === 403) {
+                response.text().then(text => {
+                    setMessage(text, "error")
+                })
                 setMessage("An unknown error has occurred", "error")
                 return response.json()
                     .then((data) => {
